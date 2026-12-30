@@ -461,8 +461,10 @@
   <script>
     const ASSET_BASE = './';
     const VIDEO_CANDIDATES = [
-      `${ASSET_BASE}Bird_animation_movement_description_c268700d.mp4`,
-      `${ASSET_BASE}assets/Bird_animation_movement_description_c268700d.mp4`
+      `${ASSET_BASE}intro%20bird.mp4`,
+      `${ASSET_BASE}intro bird.mp4`,
+      `${ASSET_BASE}assets/intro%20bird.mp4`,
+      `${ASSET_BASE}assets/intro bird.mp4`
     ];
     const DRIVE_VIDEO_FALLBACK = 'https://drive.google.com/uc?export=download&id=1dx3fNeNx4tnbgkOgHHjeeHJh0uUYNzYH';
 
@@ -577,8 +579,27 @@
       }
 
       let candidateIdx = 0;
+      let triedDriveFallback = false;
+
       function tryNextVideo() {
         if (candidateIdx >= VIDEO_CANDIDATES.length) {
+          if (!triedDriveFallback) {
+            triedDriveFallback = true;
+            video.src = DRIVE_VIDEO_FALLBACK;
+            video.play().then(() => {
+              fallbackImg.classList.add('hidden');
+              canvas.classList.add('hidden');
+              video.classList.remove('hidden');
+              runFlightPath();
+            }).catch(() => {
+              useCanvasKey = false;
+              video.classList.add('hidden');
+              canvas.classList.add('hidden');
+              fallbackImg.classList.remove('hidden');
+              runFlightPath();
+            });
+            return;
+          }
           useCanvasKey = false;
           video.classList.add('hidden');
           canvas.classList.add('hidden');
