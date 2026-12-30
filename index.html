@@ -75,11 +75,23 @@
       border-left: 2px solid rgba(255, 255, 255, 0.28);
     }
 
-    /* บังคับให้เส้นทางบินออกนอกกรอบ bay ได้โดยไม่ถูกตัดขอบสี่เหลี่ยม */
-    #doveIntroStage {
-      overflow: visible;
+    /* เลเยอร์บินข้ามหน้าจอ (เปิดเฉพาะตอน Intro แล้วซ่อนกลับเข้ากรอบ bay) */
+    .hero-flight-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 60;
+      overflow: hidden;
     }
-    .dove-black-key-blend {
+    .dove-flight-actor {
+      position: absolute;
+      width: 220px;
+      height: 220px;
+      transform-origin: center;
+      will-change: transform, opacity;
+      filter: drop-shadow(0 18px 32px rgba(0, 0, 0, 0.45));
+    }
+    .dove-screen-blend {
       mix-blend-mode: screen;
       filter: contrast(1.08) brightness(1.05);
     }
@@ -128,6 +140,15 @@
 </head>
 <body class="min-h-screen flex flex-col selection:bg-accentLight selection:text-primaryDark">
 
+  <!-- ==================== FLIGHT OVERLAY LAYER ==================== -->
+  <div id="doveFlightLayer" class="hero-flight-layer hidden">
+    <div id="doveFlightActor" class="dove-flight-actor">
+      <video id="doveFlightVideo" crossorigin="anonymous" muted playsinline preload="auto" class="dove-screen-blend w-full h-full object-contain"></video>
+      <canvas id="doveFlightCanvas" class="hidden w-full h-full object-contain"></canvas>
+      <img id="doveFlightFallbackImg" alt="พิราบบิน" class="hidden w-full h-full object-contain" />
+    </div>
+  </div>
+
   <!-- ==================== TOP NAVBAR ==================== -->
   <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-bordergray">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
@@ -162,7 +183,7 @@
       </div>
 
       <nav class="flex items-center gap-2 order-2 md:order-3 flex-wrap">
-        <div class="hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primaryLight/70 border border-primary/20 text-xs font-semibold text-primaryDark" title="จำนวนการเข้าชมเว็บไซต์">
+        <div class="hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primaryLight/70 border border-primary/20 text-xs font-semibold text-primaryDark">
           <span>👁️ เข้าชม:</span>
           <span id="visitorCounter" class="font-display text-sm font-bold text-primary">1,428</span>
         </div>
@@ -181,13 +202,13 @@
           <span>👤</span>
           <span>เข้าสู่ระบบ</span>
         </button>
-        <div id="userProfilePill" onclick="openProfileView()" class="hidden cursor-pointer items-center gap-2 px-2.5 py-1 rounded-full bg-gradient-to-r from-primaryLight to-accentLight border border-primary/20 text-xs font-semibold text-primaryDark hover:shadow-sm transition" title="คลิกเพื่อเปิดโปรไฟล์ส่วนตัว">
+        <div id="userProfilePill" onclick="openProfileView()" class="hidden cursor-pointer items-center gap-2 px-2.5 py-1 rounded-full bg-gradient-to-r from-primaryLight to-accentLight border border-primary/20 text-xs font-semibold text-primaryDark hover:shadow-sm transition">
           <div class="w-7 h-7 rounded-full overflow-hidden bg-white border border-primary/30 flex items-center justify-center shrink-0">
             <img id="navAvatarImg" src="" alt="avatar" class="hidden w-full h-full object-cover" />
             <span id="userAvatarEmoji">🎓</span>
           </div>
           <span id="userDisplayName" class="max-w-[110px] truncate">ผู้ใช้งาน</span>
-          <button onclick="event.stopPropagation(); logoutUser()" class="ml-1 text-[10px] text-accent hover:underline font-bold" title="ออกจากระบบ">ออก</button>
+          <button onclick="event.stopPropagation(); logoutUser()" class="ml-1 text-[10px] text-accent hover:underline font-bold">ออก</button>
         </div>
       </nav>
     </div>
@@ -215,7 +236,6 @@
 
   <!-- ==================== VIEW 1: HOME PAGE ==================== -->
   <main id="homeView" class="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-9">
-    <!-- Hero Banner -->
     <section class="ca-hero-stage relative rounded-[2.25rem] overflow-visible shadow-chat border border-white/20 text-white min-h-[460px] lg:min-h-[500px] grid grid-cols-1 lg:grid-cols-12 items-center px-6 sm:px-9 py-8 gap-6">
       <div class="pointer-events-none absolute -top-24 -left-16 w-72 h-72 rounded-full bg-fuchsia-400/20 blur-3xl"></div>
       <div class="pointer-events-none absolute -bottom-24 right-1/4 w-80 h-80 rounded-full bg-pink-400/25 blur-3xl"></div>
@@ -224,11 +244,7 @@
       <div id="hangingScrollWrap" class="hidden sm:block absolute top-0 left-[38.5%] lg:left-[40.5%] z-20 pointer-events-none select-none">
         <div class="scroll-sway-large flex flex-col items-center">
           <div class="w-0.5 h-8 bg-amber-100/85"></div>
-          <img
-            id="hangingScrollImg"
-            alt="สารม้วน CA-Lab"
-            class="w-28 lg:w-36 h-auto object-contain drop-shadow-2xl"
-          />
+          <img id="hangingScrollImg" alt="สารม้วน CA-Lab" class="w-28 lg:w-36 h-auto object-contain drop-shadow-2xl" />
         </div>
       </div>
 
@@ -276,18 +292,11 @@
 
       <!-- Center Column: 7-Discipline Emblem Wheel -->
       <div class="lg:col-span-3 relative z-10 flex flex-col items-center justify-center gap-2.5 my-2">
-        <button type="button" onclick="cycleHeroDiscipline(-1)" aria-label="ศาสตร์ก่อนหน้า" class="w-9 h-9 rounded-full bg-white/20 hover:bg-white/35 backdrop-blur-sm border border-white/40 flex items-center justify-center text-white text-xs shadow transition active:scale-90">
-          ▲
-        </button>
-
+        <button type="button" onclick="cycleHeroDiscipline(-1)" aria-label="ศาสตร์ก่อนหน้า" class="w-9 h-9 rounded-full bg-white/20 hover:bg-white/35 backdrop-blur-sm border border-white/40 flex items-center justify-center text-white text-xs shadow transition active:scale-90">▲</button>
         <div id="heroEmblemBtn" onclick="openCurrentHeroDiscipline()" role="button" tabindex="0" class="emblem-ring relative w-44 h-44 sm:w-52 sm:h-52 rounded-full p-2 bg-gradient-to-br from-amber-200 via-amber-400 to-yellow-600 cursor-pointer group transition-transform duration-300 hover:scale-105">
           <div id="heroEmblemInner" class="w-full h-full rounded-full bg-[#0F172A] border-2 border-amber-200/70 flex items-center justify-center overflow-hidden"></div>
         </div>
-
-        <button type="button" onclick="cycleHeroDiscipline(1)" aria-label="ศาสตร์ถัดไป" class="w-9 h-9 rounded-full bg-white/20 hover:bg-white/35 backdrop-blur-sm border border-white/40 flex items-center justify-center text-white text-xs shadow transition active:scale-90">
-          ▼
-        </button>
-
+        <button type="button" onclick="cycleHeroDiscipline(1)" aria-label="ศาสตร์ถัดไป" class="w-9 h-9 rounded-full bg-white/20 hover:bg-white/35 backdrop-blur-sm border border-white/40 flex items-center justify-center text-white text-xs shadow transition active:scale-90">▼</button>
         <div class="px-4 py-1 rounded-full bg-white/95 text-primaryDark text-xs font-bold shadow-md flex items-center gap-1.5">
           <span id="heroDiscLabel">Storytelling</span>
           <span class="text-muted">•</span>
@@ -295,42 +304,18 @@
         </div>
       </div>
 
-      <!-- Right Column: Curved Bay + Dove Intro Flight (Keyed Canvas + Blend Fallback) -->
+      <!-- Right Column: Curved Bay + Dove Stand Slot -->
       <div class="lg:col-span-4 relative z-20 dove-bay-curve p-5 sm:p-6 flex flex-col items-center justify-between min-h-[380px] gap-3 overflow-visible">
         <div class="px-4 py-1 rounded-full bg-white/15 backdrop-blur-sm border border-white/25 text-xs font-semibold tracking-wide">
           พิราบแชทบอท
         </div>
 
         <div id="heroSpeechBubble" onclick="openAiChat()" class="cursor-pointer px-4 py-2 rounded-2xl bg-white/95 text-primaryDark text-xs sm:text-sm font-semibold text-center shadow-lg max-w-[270px]">
-          สวัสดี! พิราบแชทบอทพร้อมช่วยแล้ว ✨
+          กำลังบินเข้าประจำจุด... ✨
         </div>
 
-        <div id="doveIntroStage" onclick="openAiChat()" class="relative w-full max-w-[280px] aspect-square flex items-center justify-center z-30 cursor-pointer">
-          <video
-            id="doveIntroVideo"
-            crossorigin="anonymous"
-            autoplay
-            muted
-            loop
-            playsinline
-            preload="auto"
-            class="hidden"
-          ></video>
-
-          <canvas
-            id="doveKeyedCanvas"
-            class="w-full h-full object-contain drop-shadow-2xl will-change-transform pointer-events-none"
-          ></canvas>
-
-          <video
-            id="doveBlendFallback"
-            autoplay
-            muted
-            loop
-            playsinline
-            preload="auto"
-            class="hidden dove-black-key-blend w-full h-full object-contain drop-shadow-2xl will-change-transform pointer-events-none"
-          ></video>
+        <div id="doveBaySlot" onclick="openAiChat()" class="relative w-full max-w-[240px] aspect-square flex items-center justify-center cursor-pointer">
+          <img id="doveStandImg" alt="พิราบแชทบอท" class="w-full h-full object-contain drop-shadow-2xl animate-float" />
         </div>
 
         <button type="button" onclick="openAiChat()" class="w-full py-2.5 px-4 rounded-full bg-gradient-to-r from-primary to-accent text-white font-bold text-xs sm:text-sm shadow-lg hover:opacity-95 transition border border-white/30 flex items-center justify-center gap-2">
@@ -375,12 +360,10 @@
         <span>🤖</span><span>ถาม AI เกี่ยวกับศาสตร์นี้</span>
       </button>
     </div>
-
     <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-2 rounded-2xl border border-bordergray shadow-sm">
       <div class="flex flex-wrap items-center gap-1.5" id="subSectionTabs"></div>
       <div id="discItemCountBadge" class="px-3 py-1 rounded-xl bg-canvas text-xs font-semibold text-muted">0 รายการ</div>
     </div>
-
     <div id="disciplineContentArea" class="space-y-8"></div>
   </section>
 
@@ -388,394 +371,78 @@
   <section id="liveClassroomView" class="hidden flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 space-y-6">
     <div class="rounded-[2rem] p-6 sm:p-8 border border-bordergray shadow-soft bg-gradient-to-r from-[#2E1065] via-primary to-accent text-white flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
       <div class="space-y-1.5">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 text-xs font-semibold">
-          <span class="w-2.5 h-2.5 rounded-full bg-red-400 animate-pulse"></span>
-          <span>CA-Lab Live Studio • ระบบห้องเรียนและกิจกรรมสด</span>
-        </div>
         <h1 class="text-2xl sm:text-3xl font-bold">ห้องเรียนสด (Live สอนสด &amp; ห้องกิจกรรมสด)</h1>
-        <p class="text-xs sm:text-sm text-white/85">บังคับล็อกอินเพื่อระบุตัวตน ความปลอดภัย และเช็กชื่อเข้าเรียนอัตโนมัติเข้าโปรไฟล์อาจารย์</p>
+        <p class="text-xs sm:text-sm text-white/85">ระบบห้องเรียนและกิจกรรมสด CA-Lab</p>
       </div>
-      <div class="flex flex-wrap items-center gap-2.5">
-        <div class="px-3.5 py-2 rounded-xl bg-white/15 border border-white/25 text-xs font-mono">
-          รหัสห้อง: <span id="liveRoomCode" class="font-bold">CA-LAB-2026</span>
-        </div>
-        <button onclick="copyLiveRoomLink()" class="px-4 py-2 rounded-xl bg-white text-primaryDark font-bold text-xs hover:bg-primaryLight transition shadow-sm">
-          🔗 คัดลอกลิงก์เชิญ
-        </button>
-      </div>
+      <button onclick="copyLiveRoomLink()" class="px-4 py-2 rounded-xl bg-white text-primaryDark font-bold text-xs">🔗 คัดลอกลิงก์เชิญ</button>
     </div>
-
-    <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-2 rounded-2xl border border-bordergray shadow-sm">
-      <div class="flex items-center gap-2">
-        <button onclick="switchLiveMode('teach')" id="btnLiveModeTeach" class="px-5 py-2.5 rounded-xl bg-primary text-white text-xs sm:text-sm font-semibold transition">
-          👩‍🏫 Live สอนสด (กล้อง/แชร์จอ)
-        </button>
-        <button onclick="switchLiveMode('event')" id="btnLiveModeEvent" class="px-5 py-2.5 rounded-xl bg-canvas text-ink hover:bg-accentLight hover:text-accent text-xs sm:text-sm font-semibold transition">
-          🎬 ห้องกิจกรรมสด (OBS / Showcase)
-        </button>
-      </div>
-      <div class="flex items-center gap-2 pr-2">
-        <span class="text-xs text-muted">สถานะแชทและไลฟ์:</span>
-        <button onclick="toggleLiveSessionActive()" id="btnToggleLiveActive" class="px-3.5 py-1.5 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold border border-emerald-300 transition">
-          🟢 กำลังมีการสอน (แชทเปิดอยู่)
-        </button>
-      </div>
-    </div>
-
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      <div class="lg:col-span-8 space-y-5">
-        <div id="liveTeachPanel" class="space-y-4">
-          <div class="bg-[#111827] rounded-3xl overflow-hidden border border-bordergray shadow-soft relative aspect-video flex items-center justify-center">
-            <video id="screenVideo" autoplay playsinline class="hidden w-full h-full object-contain bg-black"></video>
-            <video id="cameraVideo" autoplay muted playsinline class="hidden w-full h-full object-cover"></video>
-            <div id="liveEmptyState" class="text-center text-white/80 p-6 space-y-3">
-              <div class="w-20 h-20 rounded-full bg-white/10 mx-auto flex items-center justify-center text-4xl">🎥</div>
-              <h3 class="font-bold text-lg text-white">ยังไม่ได้เปิดกล้องหรือแชร์หน้าจอ</h3>
-              <p class="text-xs text-white/70 max-w-sm mx-auto">กดปุ่มด้านล่างเพื่อเปิดใช้งานกล้องเว็บแคม ไมโครโฟน หรือแชร์หน้าจอสำหรับสอนสด</p>
-            </div>
-            <div class="absolute top-4 left-4 flex items-center gap-2 z-10">
-              <span id="liveCamBadge" class="hidden px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-sm text-white text-[11px] font-semibold">📹 กล้องเปิดอยู่</span>
-              <span id="liveMicBadge" class="hidden px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-sm text-white text-[11px] font-semibold">🎙️ ไมค์เปิดอยู่</span>
-              <span id="liveScreenBadge" class="hidden px-2.5 py-1 rounded-full bg-accent/90 text-white text-[11px] font-semibold">🖥️ กำลังแชร์หน้าจอ</span>
-            </div>
-          </div>
-
-          <div class="bg-white rounded-2xl p-4 border border-bordergray shadow-sm flex flex-wrap items-center justify-center gap-3">
-            <button onclick="toggleLiveCamera()" id="btnToggleCam" class="px-4 py-2 rounded-full bg-primaryLight text-primaryDark hover:bg-primary hover:text-white font-semibold text-xs transition flex items-center gap-1.5"><span>📹</span><span>เปิดกล้อง</span></button>
-            <button onclick="toggleLiveMic()" id="btnToggleMic" class="px-4 py-2 rounded-full bg-primaryLight text-primaryDark hover:bg-primary hover:text-white font-semibold text-xs transition flex items-center gap-1.5"><span>🎙️</span><span>เปิดไมค์</span></button>
-            <button onclick="toggleScreenShare()" id="btnToggleScreen" class="px-4 py-2 rounded-full bg-accentLight text-accent hover:bg-accent hover:text-white font-semibold text-xs transition flex items-center gap-1.5"><span>🖥️</span><span>แชร์หน้าจอสอน</span></button>
-            <button onclick="stopAllLiveMedia()" class="px-4 py-2 rounded-full bg-canvas text-muted hover:bg-red-500 hover:text-white font-semibold text-xs transition flex items-center gap-1.5"><span>⏹️</span><span>ปิดทั้งหมด</span></button>
-          </div>
-
-          <div class="bg-white rounded-3xl border border-bordergray p-5 shadow-sm space-y-3">
-            <h3 class="font-bold text-sm text-ink flex items-center gap-2">📅 ตารางเวลา Live สอนสด</h3>
-            <div class="overflow-x-auto">
-              <table class="w-full text-xs text-left border-collapse">
-                <thead class="bg-canvas text-muted">
-                  <tr>
-                    <th class="p-3 rounded-l-xl">วัน / เวลา</th>
-                    <th class="p-3">รายวิชา / หัวข้อ</th>
-                    <th class="p-3">ผู้สอน</th>
-                    <th class="p-3 rounded-r-xl">สถานะ</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-bordergray/60">
-                  <tr>
-                    <td class="p-3 font-medium">พฤหัสบดี 10:00 - 12:00</td>
-                    <td class="p-3">การเล่าเรื่อง Storytelling &amp; Hook</td>
-                    <td class="p-3 text-primaryDark font-semibold">อ.พรหมศิริ สว่างแข</td>
-                    <td class="p-3"><span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold">กำลังสอน</span></td>
-                  </tr>
-                  <tr>
-                    <td class="p-3 font-medium">ศุกร์ 13:30 - 15:30</td>
-                    <td class="p-3">Workshop กราฟิกดีไซน์ &amp; โมชัน</td>
-                    <td class="p-3 text-primaryDark font-semibold">อ.แพรว นิเทศศาสตร์</td>
-                    <td class="p-3"><span class="px-2.5 py-0.5 rounded-full bg-primaryLight text-primaryDark font-bold">เร็วๆ นี้</span></td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-
-        <div id="liveEventPanel" class="hidden space-y-4">
-          <div class="bg-gradient-to-br from-[#1F2937] to-[#3B0764] rounded-3xl p-8 text-white border border-bordergray shadow-soft aspect-video flex flex-col items-center justify-center text-center space-y-3 relative overflow-hidden">
-            <span class="px-3 py-1 rounded-full bg-accent text-white text-[11px] font-bold">📡 สัญญาณออกอากาศจาก OBS / Switcher</span>
-            <h3 class="text-xl sm:text-2xl font-bold">CA-Lab Showcase Live Broadcast</h3>
-            <p class="text-xs text-white/80 max-w-md">พื้นที่รับชมการถ่ายทอดสดกิจกรรมพิเศษ งานเสวนา และโชว์เคสผลงานนักศึกษา</p>
-          </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div class="bg-white rounded-3xl border border-bordergray p-5 shadow-sm space-y-3">
-              <h3 class="font-bold text-sm text-ink">🎉 กิจกรรมสดที่กำลังจะเกิดขึ้น</h3>
-              <div id="liveEventsList" class="space-y-2.5 text-xs"></div>
-            </div>
-            <form onsubmit="registerLiveEvent(event)" class="bg-white rounded-3xl border border-bordergray p-5 shadow-sm space-y-3">
-              <h3 class="font-bold text-sm text-ink">📝 ลงทะเบียนขอใช้ห้องกิจกรรมสด</h3>
-              <input id="eventTopicInput" type="text" required placeholder="หัวข้อกิจกรรม / โชว์เคส" class="w-full px-3.5 py-2 rounded-xl bg-canvas border border-bordergray text-xs" />
-              <div class="grid grid-cols-2 gap-2">
-                <input id="eventDateInput" type="date" required class="w-full px-3.5 py-2 rounded-xl bg-canvas border border-bordergray text-xs" />
-                <input id="eventTimeInput" type="time" required class="w-full px-3.5 py-2 rounded-xl bg-canvas border border-bordergray text-xs" />
-              </div>
-              <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-primary to-accent text-white text-xs font-bold shadow-sm hover:opacity-95 transition">
-                ยืนยันลงทะเบียนกิจกรรม
-              </button>
-            </form>
-          </div>
-        </div>
-      </div>
-
-      <div class="lg:col-span-4 space-y-4">
-        <div class="bg-white rounded-3xl border border-bordergray shadow-soft flex flex-col h-[460px] overflow-hidden">
-          <div class="px-4 py-3.5 bg-gradient-to-r from-primaryLight to-accentLight border-b border-bordergray flex items-center justify-between">
-            <div class="font-bold text-sm text-primaryDark flex items-center gap-2"><span>💬</span><span>แชทในห้องสด</span></div>
-            <span id="liveChatStatusPill" class="text-[11px] font-semibold bg-white px-2.5 py-0.5 rounded-full text-emerald-600">เปิดใช้งาน</span>
-          </div>
-          <div id="liveChatMessages" class="flex-1 p-4 overflow-y-auto space-y-2.5 bg-canvas/50 text-xs">
-            <div class="bg-white border border-bordergray rounded-2xl p-3">
-              <span class="font-bold text-primary">อาจารย์พรหมศิริ:</span>
-              <p class="text-ink mt-0.5">ยินดีต้อนรับสู่ห้องเรียนสด CA-Lab ครับ ระบบได้เช็กชื่อเข้าเรียนของคุณอัตโนมัติแล้ว!</p>
-            </div>
-          </div>
-          <div class="px-3 py-2 bg-primaryLight/40 border-t border-bordergray flex items-center justify-between gap-2">
-            <label class="cursor-pointer flex items-center gap-1.5 text-[11px] font-semibold text-primaryDark hover:text-accent transition">
-              <span>📎 อัปโหลดไฟล์แจกสด</span>
-              <input type="file" onchange="handleLiveFileUpload(event)" class="hidden" />
-            </label>
-            <span class="text-[10px] text-muted">สำหรับผู้สอน/ผู้ไลฟ์</span>
-          </div>
-          <form id="liveChatForm" onsubmit="sendLiveChatMessage(event)" class="p-3 bg-white border-t border-bordergray flex items-center gap-2">
-            <input id="liveChatInput" type="text" placeholder="พิมพ์ข้อความพูดคุยในห้อง..." class="flex-1 px-3.5 py-2 rounded-full bg-canvas border border-bordergray text-xs focus:outline-none focus:border-primary" />
-            <button id="liveChatSendBtn" type="submit" class="px-4 py-2 rounded-full bg-primary text-white text-xs font-semibold hover:bg-primaryDark transition">ส่ง</button>
-          </form>
-        </div>
-
-        <div class="bg-white rounded-3xl border border-bordergray p-4 shadow-sm space-y-2.5">
-          <h4 class="font-bold text-xs text-ink flex items-center gap-1.5">📂 ไฟล์แจกสดในห้องนี้</h4>
-          <div id="liveSharedFilesList" class="space-y-2 text-[11px] text-muted">
-            ยังไม่มีไฟล์ที่อัปโหลดในขณะนี้
-          </div>
-        </div>
-      </div>
-    </div>
+    <div id="liveEventsList" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs"></div>
   </section>
 
   <!-- ==================== VIEW 4: GLOSSARY ==================== -->
   <section id="glossaryView" class="hidden flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 space-y-6">
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-bordergray pb-5">
-      <div>
-        <h1 class="text-2xl sm:text-3xl font-bold text-ink">📖 คำศัพท์ศาสตร์นิเทศฯ (Communication Arts Dictionary)</h1>
-        <p class="text-xs sm:text-sm text-muted mt-1">พจนานุกรมรวบรวมคำศัพท์ภาษาอังกฤษ - ไทย</p>
-      </div>
-      <div class="flex items-center gap-3 w-full md:w-auto">
-        <span id="glossaryCountBadge" class="shrink-0 px-3 py-1.5 rounded-full bg-primaryLight text-primaryDark text-xs font-bold">0 คำ</span>
-        <input id="glossarySearchInput" oninput="filterGlossary()" type="text" placeholder="ค้นหาคำศัพท์ EN / TH..." class="px-4 py-2.5 rounded-full bg-white border border-bordergray text-xs sm:text-sm w-full md:w-72 focus:outline-none focus:border-primary" />
+      <h1 class="text-2xl sm:text-3xl font-bold text-ink">📖 คำศัพท์ศาสตร์นิเทศฯ</h1>
+      <div class="flex items-center gap-3">
+        <span id="glossaryCountBadge" class="px-3 py-1.5 rounded-full bg-primaryLight text-primaryDark text-xs font-bold">0 คำ</span>
+        <input id="glossarySearchInput" oninput="filterGlossary()" type="text" placeholder="ค้นหาคำศัพท์ EN / TH..." class="px-4 py-2.5 rounded-full bg-white border border-bordergray text-xs sm:text-sm w-72" />
       </div>
     </div>
-
-    <div class="bg-white rounded-3xl border border-bordergray p-4 sm:p-5 shadow-sm space-y-3">
-      <div class="flex flex-wrap items-center gap-2">
-        <button onclick="setGlossaryLetter('ALL')" id="gLetter-ALL" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-primary text-white shadow-xs transition">ทั้งหมด</button>
-        <span class="text-[11px] font-semibold text-muted ml-1">ภาษาอังกฤษ (A–Z):</span>
-      </div>
-      <div id="glossaryAlphaEn" class="flex flex-wrap gap-1.5"></div>
-      <div class="border-t border-bordergray/60 pt-3 space-y-2">
-        <span class="text-[11px] font-semibold text-muted block">ภาษาไทย (ก–ฮ):</span>
-        <div id="glossaryAlphaTh" class="flex flex-wrap gap-1.5"></div>
-      </div>
-    </div>
-
+    <div id="glossaryAlphaEn" class="flex flex-wrap gap-1.5"></div>
+    <div id="glossaryAlphaTh" class="flex flex-wrap gap-1.5"></div>
     <div class="bg-white rounded-3xl border border-bordergray shadow-soft overflow-hidden">
-      <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse text-xs sm:text-sm">
-          <thead class="bg-canvas text-ink font-bold border-b border-bordergray">
-            <tr>
-              <th class="p-4 w-48">คำศัพท์ (English)</th>
-              <th class="p-4 w-48">คำแปล (ภาษาไทย)</th>
-              <th class="p-4 w-40">หมวดหมู่</th>
-              <th class="p-4">ความหมายและคำอธิบาย</th>
-            </tr>
-          </thead>
-          <tbody id="glossaryTableBody" class="divide-y divide-bordergray/70"></tbody>
-        </table>
-      </div>
+      <table class="w-full text-left border-collapse text-xs sm:text-sm">
+        <thead class="bg-canvas text-ink font-bold border-b border-bordergray">
+          <tr><th class="p-4">English</th><th class="p-4">ภาษาไทย</th><th class="p-4">หมวดหมู่</th><th class="p-4">ความหมาย</th></tr>
+        </thead>
+        <tbody id="glossaryTableBody" class="divide-y divide-bordergray/70"></tbody>
+      </table>
     </div>
   </section>
 
   <!-- ==================== VIEW 5: USER PROFILE ==================== -->
   <section id="profileView" class="hidden flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-    <div class="bg-white rounded-[2rem] border border-bordergray shadow-soft p-6 sm:p-8 flex flex-col md:flex-row items-center gap-6">
-      <div class="relative group">
-        <div class="w-24 h-24 rounded-full overflow-hidden bg-gradient-to-br from-primaryLight to-accentLight border-4 border-white shadow-md flex items-center justify-center text-4xl">
-          <img id="profileAvatarImg" src="" alt="Profile" class="hidden w-full h-full object-cover" />
-          <span id="profileAvatarEmoji">🎓</span>
-        </div>
-        <label class="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center text-xs cursor-pointer shadow hover:bg-accent transition" title="เปลี่ยนรูปโปรไฟล์">
-          📷
-          <input type="file" accept="image/*" onchange="handleProfileAvatarUpload(event)" class="hidden" />
-        </label>
-      </div>
-      <div class="text-center md:text-left space-y-1 flex-1">
-        <span id="profileRoleBadge" class="text-[11px] font-bold px-3 py-0.5 rounded-full bg-primaryLight text-primaryDark">นักศึกษา</span>
-        <h1 id="profileFullName" class="text-2xl font-bold text-ink">ชื่อผู้ใช้งาน</h1>
-        <p id="profileMetaInfo" class="text-xs text-muted">username • จุดประสงค์การใช้งาน</p>
-      </div>
-      <button onclick="openCertificatePreview('พื้นฐานการเล่าเรื่อง Storytelling')" class="px-5 py-3 rounded-2xl bg-gradient-to-r from-primary to-accent text-white text-xs font-bold shadow-sm hover:opacity-95 transition">
-        🏆 ดู/ดาวน์โหลดใบ Certificate (PDF)
-      </button>
-    </div>
-
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <div class="bg-white rounded-3xl border border-bordergray p-6 shadow-sm space-y-4">
-        <h3 class="font-bold text-base text-ink flex items-center gap-2">🔖 บทเรียนที่บันทึกไว้และเรียนค้างอยู่</h3>
-        <div id="profileSavedLessons" class="space-y-3 text-xs">
-          <div class="p-3.5 rounded-2xl bg-canvas border border-bordergray flex items-center justify-between">
-            <div>
-              <div class="font-bold text-ink">โครงสร้างการเล่าเรื่อง 3 องก์</div>
-              <div class="text-muted mt-0.5">เรียนจบแล้ว 100% • พร้อมออกใบ Certificate</div>
-            </div>
-            <button onclick="openCertificatePreview('โครงสร้างการเล่าเรื่อง 3 องก์')" class="px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-700 font-bold hover:bg-emerald-200">รับใบ Cert</button>
-          </div>
-          <div class="p-3.5 rounded-2xl bg-canvas border border-bordergray flex items-center justify-between">
-            <div>
-              <div class="font-bold text-ink">หลักการจัดวางภาพและตัวอักษร (Hierarchy)</div>
-              <div class="text-muted mt-0.5">เรียนค้างไว้ 60%</div>
-            </div>
-            <button onclick="openDiscipline('graphic')" class="px-3 py-1.5 rounded-xl bg-primaryLight text-primaryDark font-bold hover:bg-primary hover:text-white">เรียนต่อ</button>
-          </div>
-        </div>
-      </div>
-
-      <form onsubmit="handleUserUploadLesson(event)" class="bg-white rounded-3xl border border-bordergray p-6 shadow-sm space-y-3.5">
-        <h3 class="font-bold text-base text-ink flex items-center gap-2">📤 อัปโหลดบทเรียน / วิดีโอใหม่เข้าคลัง</h3>
-        <input id="uploadLessonTitle" type="text" required placeholder="ชื่อบทเรียนหรือวิดีโอ" class="w-full px-3.5 py-2.5 rounded-xl bg-canvas border border-bordergray text-xs" />
-        <div>
-          <select id="uploadLessonDisc" required onchange="checkUploadDiscSelection()" class="w-full px-3.5 py-2.5 rounded-xl bg-canvas border border-bordergray text-xs focus:outline-none focus:border-primary">
-            <option value="" disabled selected>-- กรุณาเลือกศาสตร์ --</option>
-            <option value="storytelling">📖 การเล่าเรื่อง (Storytelling)</option>
-            <option value="script">✍️ การเขียนบท (Screenwriting)</option>
-            <option value="graphic">🎨 กราฟิกดีไซน์ (Graphic Design)</option>
-            <option value="animation">✨ แอนิเมชัน &amp; โมชัน</option>
-            <option value="film">🎬 ภาพยนตร์ &amp; ตัดต่อ</option>
-            <option value="audio">🎧 เสียง &amp; พอดแคสต์</option>
-            <option value="pr">📢 ประชาสัมพันธ์ &amp; แบรนด์</option>
-          </select>
-          <p id="uploadDiscWarning" class="text-[11px] text-red-500 mt-1 hidden">* กรุณาเลือกศาสตร์ก่อนทำการอัปโหลดไฟล์หรือเผยแพร่</p>
-        </div>
-        <input id="uploadLessonDesc" type="text" required placeholder="คำอธิบายสั้นๆ หรือ URL วิดีโอ" class="w-full px-3.5 py-2.5 rounded-xl bg-canvas border border-bordergray text-xs" />
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
-          <label onclick="return guardUploadClick(event)" class="cursor-pointer flex flex-col items-center justify-center p-3 rounded-2xl border-2 border-dashed border-primary/30 bg-primaryLight/30 hover:bg-primaryLight/70 hover:border-primary transition text-center gap-1">
-            <span class="text-lg">🎬</span>
-            <span class="text-[11px] font-bold text-primaryDark">Upload: Video</span>
-            <span id="uploadVideoFileName" class="text-[10px] text-muted truncate max-w-full">.mp4, .mov, .webm</span>
-            <input id="uploadVideoFile" type="file" accept="video/*" onchange="handleUploadFileSelect(this, 'uploadVideoFileName', 'video')" class="hidden" />
-          </label>
-          <label onclick="return guardUploadClick(event)" class="cursor-pointer flex flex-col items-center justify-center p-3 rounded-2xl border-2 border-dashed border-accent/30 bg-accentLight/30 hover:bg-accentLight/70 hover:border-accent transition text-center gap-1">
-            <span class="text-lg">📘</span>
-            <span class="text-[11px] font-bold text-accent">Upload: E-Book</span>
-            <span id="uploadEbookFileName" class="text-[10px] text-muted truncate max-w-full">.pdf, .epub</span>
-            <input id="uploadEbookFile" type="file" accept=".pdf,.epub" onchange="handleUploadFileSelect(this, 'uploadEbookFileName', 'ebook')" class="hidden" />
-          </label>
-          <label onclick="return guardUploadClick(event)" class="cursor-pointer flex flex-col items-center justify-center p-3 rounded-2xl border-2 border-dashed border-emerald-400/50 bg-emerald-50 hover:bg-emerald-100/80 hover:border-emerald-500 transition text-center gap-1">
-            <span class="text-lg">📄</span>
-            <span class="text-[11px] font-bold text-emerald-700">Upload: ไฟล์บทเรียน</span>
-            <span id="uploadLessonFileName" class="text-[10px] text-muted truncate max-w-full">.pdf, .pptx, .docx</span>
-            <input id="uploadLessonFile" type="file" accept=".pdf,.ppt,.pptx,.doc,.docx,.txt,.zip" onchange="handleUploadFileSelect(this, 'uploadLessonFileName', 'lesson')" class="hidden" />
-          </label>
-        </div>
-
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-primary text-white font-bold text-xs hover:bg-primaryDark transition">
-          เผยแพร่เข้าสู่ศาสตร์ที่เลือก
-        </button>
-      </form>
-    </div>
-
-    <div id="teacherAttendanceBox" class="bg-white rounded-3xl border border-bordergray p-6 shadow-sm space-y-3">
-      <h3 class="font-bold text-base text-ink flex items-center gap-2">✅ รายชื่อผู้เข้าเรียนห้องสดอัตโนมัติ (ฐานข้อมูลอาจารย์ผู้สอน)</h3>
-      <div id="attendanceSessionsList" class="space-y-3 pt-2"></div>
+    <div class="bg-white rounded-[2rem] border border-bordergray p-6">
+      <h1 id="profileFullName" class="text-2xl font-bold text-ink">ชื่อผู้ใช้งาน</h1>
+      <p id="profileMetaInfo" class="text-xs text-muted mt-1"></p>
+      <div id="attendanceSessionsList" class="space-y-2 mt-4"></div>
     </div>
   </section>
 
   <!-- ==================== MODALS & FLOATING CHAT ==================== -->
-  <div id="contentModal" class="hidden fixed inset-0 z-50 bg-ink/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[88vh] flex flex-col border border-bordergray shadow-2xl overflow-hidden">
-      <div class="bg-gradient-to-r from-primaryLight to-accentLight px-6 py-4 flex items-center justify-between border-b border-bordergray">
-        <div class="flex items-center gap-3">
-          <span id="modalIcon" class="text-2xl">📚</span>
-          <div>
-            <h3 id="modalTitle" class="font-bold text-base sm:text-lg text-ink leading-tight">หัวข้อ</h3>
-            <span id="modalMeta" class="text-xs text-muted">รายละเอียด</span>
-          </div>
-        </div>
-        <button onclick="closeContentModal()" class="w-8 h-8 rounded-full bg-white text-ink hover:bg-primary hover:text-white font-bold transition shadow-xs">✕</button>
-      </div>
-      <div id="modalBody" class="p-6 overflow-y-auto space-y-4 text-sm text-ink leading-relaxed"></div>
-      <div class="px-6 py-4 bg-canvas border-t border-bordergray flex justify-end gap-3">
-        <button onclick="closeContentModal()" class="px-4 py-2 rounded-full text-xs font-semibold text-muted hover:text-ink">ปิด</button>
-        <button id="modalActionBtn" class="hidden px-5 py-2 rounded-full bg-gradient-to-r from-primary to-accent text-white text-xs font-bold shadow-sm hover:opacity-95 transition">📥 ดาวน์โหลดสรุปบทเรียน</button>
-      </div>
+  <div id="contentModal" class="hidden fixed inset-0 z-50 bg-ink/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-6 space-y-3">
+      <div class="flex justify-between items-center"><h3 id="modalTitle" class="font-bold text-lg">หัวข้อ</h3><button onclick="closeContentModal()">✕</button></div>
+      <div id="modalMeta" class="text-xs text-muted"></div>
+      <div id="modalBody" class="text-sm"></div>
     </div>
   </div>
 
-  <div id="authModal" class="hidden fixed inset-0 z-50 bg-ink/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-lg w-full max-h-[92vh] overflow-y-auto border border-bordergray shadow-2xl">
-      <div class="bg-gradient-to-r from-primary to-accent px-6 py-4 text-white flex items-center justify-between sticky top-0 z-10">
-        <div>
-          <h3 id="authModalTitle" class="font-bold text-lg">เข้าสู่ระบบ CA-Lab</h3>
-          <p class="text-xs text-white/85">เชื่อมต่อเพื่อเรียนต่อ ออกใบ Certificate และเข้าห้องเรียนสด</p>
-        </div>
-        <button onclick="closeAuthModal()" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 font-bold transition">✕</button>
-      </div>
-      <div class="p-6 space-y-4">
-        <div class="grid grid-cols-2 gap-1.5 bg-canvas p-1 rounded-2xl text-xs font-semibold">
-          <button type="button" onclick="switchAuthMode('login')" id="tabAuthLogin" class="py-2 rounded-xl bg-white text-primaryDark shadow-xs transition">เข้าสู่ระบบ</button>
-          <button type="button" onclick="switchAuthMode('register')" id="tabAuthRegister" class="py-2 rounded-xl text-muted hover:text-ink transition">สมัครสมาชิก</button>
-        </div>
-        <form onsubmit="handleEmailAuthSubmit(event)" class="space-y-3 text-xs">
-          <div id="registerExtraFields" class="hidden space-y-3">
-            <div class="grid grid-cols-3 gap-2">
-              <select id="authPrefix" class="w-full px-2.5 py-2 rounded-xl bg-canvas border border-bordergray"><option value="นาย">นาย</option><option value="นางสาว">นางสาว</option><option value="นาง">นาง</option><option value="อาจารย์">อาจารย์</option></select>
-              <input id="authFirstName" type="text" placeholder="ชื่อจริง" class="w-full px-3 py-2 rounded-xl bg-canvas border border-bordergray" />
-              <input id="authLastName" type="text" placeholder="นามสกุล" class="w-full px-3 py-2 rounded-xl bg-canvas border border-bordergray" />
-            </div>
-            <input id="authEmail" type="email" placeholder="name@hu.ac.th" class="w-full px-3.5 py-2 rounded-xl bg-canvas border border-bordergray" />
-            <select id="authPurpose" class="w-full px-3.5 py-2 rounded-xl bg-canvas border border-bordergray">
-              <option value="ศึกษาเรียนรู้ด้วยตนเอง">ศึกษาเรียนรู้ด้วยตนเอง</option>
-              <option value="เข้าเรียนรายวิชา/ส่งงาน">เข้าเรียนรายวิชา / ส่งงาน</option>
-              <option value="ใช้เป็นสื่อการสอน">ใช้เป็นสื่อการสอน</option>
-            </select>
-          </div>
-          <input id="authUsername" type="text" required placeholder="Username" class="w-full px-3.5 py-2 rounded-xl bg-canvas border border-bordergray" />
-          <input id="authPassword" type="password" required placeholder="••••••••" class="w-full px-3.5 py-2 rounded-xl bg-canvas border border-bordergray" />
-          <div class="flex items-center gap-4 pt-1">
-            <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="authRole" value="นักศึกษา" checked class="accent-primary" /><span>นักศึกษา / ผู้เรียน</span></label>
-            <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="authRole" value="อาจารย์" class="accent-accent" /><span>อาจารย์ / แอดมิน</span></label>
-          </div>
-          <button type="submit" id="authSubmitBtn" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-primary to-accent text-white font-bold text-sm">เข้าสู่ระบบ</button>
-        </form>
-      </div>
+  <div id="contactModal" class="hidden fixed inset-0 z-50 bg-ink/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-3">
+      <h3 class="font-bold text-lg">ติดต่อผู้จัดทำคลังสื่อ</h3>
+      <p class="text-xs text-muted">อาจารย์พรหมศิริ สว่างแข • มหาวิทยาลัยหาดใหญ่</p>
+      <button onclick="closeContactModal()" class="px-4 py-2 rounded-full bg-primary text-white text-xs font-bold">ปิด</button>
     </div>
   </div>
 
-  <div id="certModal" class="hidden fixed inset-0 z-50 bg-ink/70 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-2xl w-full border border-bordergray shadow-2xl overflow-hidden">
-      <div class="bg-gradient-to-r from-primary to-accent px-6 py-3 text-white flex items-center justify-between">
-        <span class="font-bold text-sm">🏆 ใบประกาศนียบัตรอิเล็กทรอนิกส์</span>
-        <button onclick="document.getElementById('certModal').classList.add('hidden')" class="font-bold">✕</button>
-      </div>
-      <div class="p-8 text-center space-y-3">
-        <h2 class="text-2xl font-bold text-primaryDark">ใบประกาศนียบัตรรับรองการเรียนรู้</h2>
-        <div id="certUserName" class="text-xl font-bold text-ink">ผู้เรียน CA-Lab</div>
-        <div id="certCourseName" class="text-base font-bold text-primary">พื้นฐานการเล่าเรื่อง Storytelling</div>
-      </div>
-      <div class="px-6 py-4 bg-canvas border-t border-bordergray flex justify-end gap-3">
-        <button onclick="document.getElementById('certModal').classList.add('hidden')" class="px-4 py-2 rounded-full text-xs font-semibold text-muted">ปิด</button>
-        <button onclick="window.print()" class="px-5 py-2 rounded-full bg-primary text-white text-xs font-bold">🖨️ พิมพ์เป็น PDF</button>
-      </div>
+  <div id="authModal" class="hidden fixed inset-0 z-50 bg-ink/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-3">
+      <h3 class="font-bold text-lg">เข้าสู่ระบบ CA-Lab</h3>
+      <form onsubmit="handleEmailAuthSubmit(event)" class="space-y-2 text-xs">
+        <input id="authUsername" type="text" required placeholder="Username" class="w-full px-3 py-2 rounded-xl bg-canvas border border-bordergray" />
+        <input id="authPassword" type="password" required placeholder="Password" class="w-full px-3 py-2 rounded-xl bg-canvas border border-bordergray" />
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-primary text-white font-bold">เข้าสู่ระบบ</button>
+      </form>
+      <button onclick="closeAuthModal()" class="text-xs text-muted">ปิด</button>
     </div>
   </div>
 
-  <div id="contactModal" class="hidden fixed inset-0 z-50 bg-ink/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full border border-bordergray shadow-2xl overflow-hidden">
-      <div class="bg-gradient-to-r from-[#2E1065] via-primary to-accent px-6 py-5 text-white flex items-center justify-between">
-        <div><h3 class="font-bold text-lg">ติดต่อผู้จัดทำคลังสื่อ</h3><p class="text-xs text-white/85">CA-Lab • มหาวิทยาลัยหาดใหญ่</p></div>
-        <button onclick="closeContactModal()" class="w-8 h-8 rounded-full bg-white/20 font-bold">✕</button>
-      </div>
-      <div class="p-6 space-y-3 text-xs sm:text-sm">
-        <div class="font-bold text-ink">อาจารย์พรหมศิริ สว่างแข</div>
-        <a href="mailto:phromsiri_s@hu.ac.th" class="block p-3 rounded-2xl bg-canvas border border-bordergray">✉️ phromsiri_s@hu.ac.th</a>
-        <a href="tel:074200300,210" class="block p-3 rounded-2xl bg-canvas border border-bordergray">📞 074-200-300 ต่อ 210</a>
-        <button type="button" onclick="copyTextToClipboard('calypsokiz', 'คัดลอก Line ID แล้ว')" class="w-full text-left p-3 rounded-2xl bg-canvas border border-bordergray">💬 Line ID: calypsokiz</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Floating AI Assistant -->
   <div class="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-3">
-    <div id="aiHoverTooltip" class="hidden bg-white text-primaryDark border-2 border-primary/30 px-4 py-2.5 rounded-2xl shadow-hover text-xs sm:text-sm font-semibold max-w-[230px] text-center">คุณต้องการทราบอะไร?</div>
+    <div id="aiHoverTooltip" class="hidden bg-white text-primaryDark border-2 border-primary/30 px-4 py-2.5 rounded-2xl shadow-hover text-xs sm:text-sm font-semibold">คุณต้องการทราบอะไร?</div>
     <div id="aiChatWindow" class="hidden w-[340px] sm:w-[390px] h-[500px] bg-white rounded-3xl border border-bordergray shadow-chat flex flex-col overflow-hidden">
       <div class="bg-gradient-to-r from-primary to-accent p-4 text-white flex items-center justify-between">
-        <span class="font-bold text-sm">🤖 CA-Lab AI Tutor</span>
+        <span class="font-bold text-sm">🕊️ CA-Lab AI Tutor</span>
         <button onclick="toggleAiChat()" class="w-8 h-8 rounded-full bg-white/20 font-bold">✕</button>
       </div>
       <div id="aiChatMessages" class="flex-1 p-4 overflow-y-auto space-y-3 bg-canvas/60 text-xs sm:text-sm">
@@ -786,77 +453,43 @@
         <button type="submit" class="w-9 h-9 rounded-full bg-gradient-to-r from-primary to-accent text-white font-bold">➤</button>
       </form>
     </div>
-    <button onclick="toggleAiChat()" onmouseenter="showAiHoverTooltip(true)" onmouseleave="showAiHoverTooltip(false)" class="w-16 h-16 rounded-full bg-gradient-to-br from-primary to-accent text-white shadow-hover flex items-center justify-center text-3xl border-4 border-white">🤖</button>
+    <button onclick="toggleAiChat()" onmouseenter="showAiHoverTooltip(true)" onmouseleave="showAiHoverTooltip(false)" class="w-16 h-16 rounded-full bg-gradient-to-br from-primary to-accent text-white shadow-hover flex items-center justify-center text-3xl border-4 border-white">🕊️</button>
   </div>
 
   <div id="toastContainer" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 max-w-sm"></div>
 
-  <section id="feedbackSection" class="mt-12 bg-white border-t border-bordergray">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-6">
-      <h2 class="text-2xl font-bold text-ink text-center">💬 ความคิดเห็นและข้อเสนอแนะเกี่ยวกับเว็บไซต์</h2>
-      <form onsubmit="submitSiteFeedback(event)" class="bg-canvas rounded-3xl p-5 border border-bordergray space-y-3">
-        <textarea id="feedbackInput" rows="2" required placeholder="แสดงความคิดเห็นหรือข้อเสนอแนะ..." class="w-full px-4 py-3 rounded-2xl bg-white border border-bordergray text-xs sm:text-sm"></textarea>
-        <div class="flex justify-end"><button type="submit" class="px-6 py-2.5 rounded-full bg-gradient-to-r from-primary to-accent text-white text-xs font-bold">ส่งความคิดเห็น</button></div>
-      </form>
-      <div id="feedbackList" class="space-y-4"></div>
-    </div>
-  </section>
-
-  <footer class="border-t border-bordergray bg-white py-6">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted">
-      <div><span class="font-display font-bold text-primary text-sm">CA-Lab</span> • มหาวิทยาลัยหาดใหญ่</div>
-      <div>รองรับทั้งบทเรียน วิดีโอสอน ห้องเรียนสด พจนานุกรม และผู้ช่วย AI</div>
-    </div>
-  </footer>
-
   <script>
     const ASSET_BASE = './';
-    const VIDEO_SRC = `${ASSET_BASE}Bird_animation_movement_description_c268700d.mp4`;
-    const DRIVE_FALLBACK_SRC = 'https://drive.google.com/uc?export=download&id=1dx3fNeNx4tnbgkOgHHjeeHJh0uUYNzYH';
+    const VIDEO_CANDIDATES = [
+      `${ASSET_BASE}Bird_animation_movement_description_c268700d.mp4`,
+      `${ASSET_BASE}assets/Bird_animation_movement_description_c268700d.mp4`
+    ];
+    const DRIVE_VIDEO_FALLBACK = 'https://drive.google.com/uc?export=download&id=1dx3fNeNx4tnbgkOgHHjeeHJh0uUYNzYH';
 
     const ASSETS = {
       scrollLocal: `${ASSET_BASE}Rolled_paper_scroll_hanging_623492c7.png`,
       scrollDrive: 'https://drive.google.com/thumbnail?id=1jEWCciJsQmYXVhZ33nEneHj2a_QN9eCe&sz=w1000',
+      standLocal: `${ASSET_BASE}dove_stand.png`,
+      standDrive: 'https://drive.google.com/thumbnail?id=1rXmJQWqv2NZkWdd7GMaSg9O7rqCGqR2L&sz=w800',
       emblems: {
-        storytelling: {
-          local: `${ASSET_BASE}emblems/Circular_emblem_illustrating_sto…_18fe733c.png`,
-          drive: 'https://drive.google.com/thumbnail?id=1LvWeLvE9T-uHLA7AR3Tj-6ruKZhf2EcN&sz=w800'
-        },
-        script: {
-          local: `${ASSET_BASE}emblems/Emblem_representing_scriptwriting_398a30d0.png`,
-          drive: 'https://drive.google.com/thumbnail?id=1XdIrPxzcWNIutDx4ckC_Z0bw6_gZT_lM&sz=w800'
-        },
-        graphic: {
-          local: `${ASSET_BASE}emblems/Graphic_design_emblem_illustration_b0aebe53.png`,
-          drive: 'https://drive.google.com/thumbnail?id=1xclORpa8kFvT23sTqmmpW-Ce90tTuk61&sz=w800'
-        },
-        animation: {
-          local: `${ASSET_BASE}emblems/Emblem_representing_Animation_an…_40efcc03.png`,
-          drive: 'https://drive.google.com/thumbnail?id=1xRICdSxmmkpXsol-VgGb1Ay8xHJMFkon&sz=w800'
-        },
-        film: {
-          local: `${ASSET_BASE}emblems/Emblem_representing_film_and_edi…_8e6802a0.png`,
-          drive: 'https://drive.google.com/thumbnail?id=1DrQTxhCnHx7GRJboF4Epg2jYmWHNb-zK&sz=w800'
-        },
-        audio: {
-          local: `${ASSET_BASE}emblems/Microphone_with_audio_waveforms_…_0d1099f4.png`,
-          drive: 'https://drive.google.com/thumbnail?id=18BBDfdaY_UQ7T4liOnGbwOzcFP_dQ_4y&sz=w800'
-        },
-        pr: {
-          local: `${ASSET_BASE}emblems/Circular_emblem_representing_PR_…_77bb5a51.png`,
-          drive: 'https://drive.google.com/thumbnail?id=1tVP9jVTcYetd3BVa9aUmbHJis6Cq9vI_&sz=w800'
-        }
+        storytelling: { local: `${ASSET_BASE}emblems/storytelling.png`, drive: 'https://drive.google.com/thumbnail?id=1LvWeLvE9T-uHLA7AR3Tj-6ruKZhf2EcN&sz=w800' },
+        script: { local: `${ASSET_BASE}emblems/scriptwriting.png`, drive: 'https://drive.google.com/thumbnail?id=1XdIrPxzcWNIutDx4ckC_Z0bw6_gZT_lM&sz=w800' },
+        graphic: { local: `${ASSET_BASE}emblems/graphic.png`, drive: 'https://drive.google.com/thumbnail?id=1xclORpa8kFvT23sTqmmpW-Ce90tTuk61&sz=w800' },
+        animation: { local: `${ASSET_BASE}emblems/animation.png`, drive: 'https://drive.google.com/thumbnail?id=1xRICdSxmmkpXsol-VgGb1Ay8xHJMFkon&sz=w800' },
+        film: { local: `${ASSET_BASE}emblems/film.png`, drive: 'https://drive.google.com/thumbnail?id=1DrQTxhCnHx7GRJboF4Epg2jYmWHNb-zK&sz=w800' },
+        audio: { local: `${ASSET_BASE}emblems/audio.png`, drive: 'https://drive.google.com/thumbnail?id=18BBDfdaY_UQ7T4liOnGbwOzcFP_dQ_4y&sz=w800' },
+        pr: { local: `${ASSET_BASE}emblems/pr.png`, drive: 'https://drive.google.com/thumbnail?id=1tVP9jVTcYetd3BVa9aUmbHJis6Cq9vI_&sz=w800' }
       }
     };
 
     const DISCIPLINES = [
-      { id: 'storytelling', name: 'การเล่าเรื่อง', engName: 'Storytelling', emoji: '📖', badge: 'ศาสตร์หลัก', desc: 'โครงสร้าง 3 องก์, Hero’s Journey และ Hook', knowledge: [{ id: 'st-k1', title: 'โครงสร้าง 3 องก์', summary: 'Setup, Confrontation, Resolution' }], videos: [], downloads: [] },
-      { id: 'script', name: 'การเขียนบท', engName: 'Screenwriting', emoji: '✍️', badge: 'ศาสตร์หลัก', desc: 'บทภาพยนตร์ โฆษณา และ Storyboard', knowledge: [], videos: [], downloads: [] },
-      { id: 'graphic', name: 'กราฟิกดีไซน์', engName: 'Graphic Design', emoji: '🎨', badge: 'วิดีโอ + โหลดไฟล์', desc: 'ทฤษฎีสี Typography และเวกเตอร์', knowledge: [], videos: [], downloads: [] },
-      { id: 'animation', name: 'แอนิเมชัน & โมชัน', engName: 'Animation', emoji: '✨', badge: 'วิดีโอ + โหลดไฟล์', desc: 'หลัก 12 ประการ และ Keyframe Easing', knowledge: [], videos: [], downloads: [] },
-      { id: 'film', name: 'ภาพยนตร์ & ตัดต่อ', engName: 'Film & Editing', emoji: '🎬', badge: 'คลังสื่อ + LUTs', desc: 'ขนาดภาพ J-Cut/L-Cut และ LUTs', knowledge: [], videos: [], downloads: [] },
-      { id: 'audio', name: 'เสียง & พอดแคสต์', engName: 'Audio & Podcast', emoji: '🎧', badge: 'ทดสอบเสียงได้', desc: 'Foley การบันทึกเสียง และ SFX', knowledge: [], videos: [], downloads: [] },
-      { id: 'pr', name: 'ประชาสัมพันธ์ & แบรนด์', engName: 'PR & Branding', emoji: '📢', badge: 'กลยุทธ์สื่อสาร', desc: 'อัตลักษณ์แบรนด์ และข่าว PR', knowledge: [], videos: [], downloads: [] }
+      { id: 'storytelling', name: 'การเล่าเรื่อง', engName: 'Storytelling', emoji: '📖', badge: 'ศาสตร์หลัก', desc: 'โครงสร้าง 3 องก์, Hero’s Journey และ Hook' },
+      { id: 'script', name: 'การเขียนบท', engName: 'Screenwriting', emoji: '✍️', badge: 'ศาสตร์หลัก', desc: 'บทภาพยนตร์ โฆษณา และ Storyboard' },
+      { id: 'graphic', name: 'กราฟิกดีไซน์', engName: 'Graphic Design', emoji: '🎨', badge: 'วิดีโอ + โหลดไฟล์', desc: 'ทฤษฎีสี Typography และเวกเตอร์' },
+      { id: 'animation', name: 'แอนิเมชัน & โมชัน', engName: 'Animation', emoji: '✨', badge: 'วิดีโอ + โหลดไฟล์', desc: 'หลัก 12 ประการ และ Keyframe Easing' },
+      { id: 'film', name: 'ภาพยนตร์ & ตัดต่อ', engName: 'Film & Editing', emoji: '🎬', badge: 'คลังสื่อ + LUTs', desc: 'ขนาดภาพ J-Cut/L-Cut และ LUTs' },
+      { id: 'audio', name: 'เสียง & พอดแคสต์', engName: 'Audio & Podcast', emoji: '🎧', badge: 'ทดสอบเสียงได้', desc: 'Foley การบันทึกเสียง และ SFX' },
+      { id: 'pr', name: 'ประชาสัมพันธ์ & แบรนด์', engName: 'PR & Branding', emoji: '📢', badge: 'กลยุทธ์สื่อสาร', desc: 'อัตลักษณ์แบรนด์ และข่าว PR' }
     ];
 
     const GLOSSARY_TERMS = [
@@ -867,52 +500,59 @@
 
     let currentDiscipline = null;
     let heroDiscIndex = 0;
-    let totalDownloaded = 0;
-    let authMode = 'login';
     let currentUser = null;
-    let isLiveSessionActive = true;
-    let attendanceSessions = [
-      { id: 'sess-1', sessionNo: 1, date: '17 ธ.ค. 2569', topic: 'Storytelling & Hook', attendees: [{ fullName: 'นายธนากร สุขใจ', username: 'thanakorn_ca', role: 'นักศึกษา', time: '10:02' }] }
-    ];
-    let liveEvents = [{ topic: 'CA-Lab Creative Talk', date: '2026-12-28', time: '14:00', host: 'อ.พรหมศิริ สว่างแข' }];
-    let siteFeedbacks = [{ id: 1, author: 'นักศึกษานิเทศศาสตร์', role: 'นักศึกษา', text: 'เว็บ CA-Lab ใช้งานง่ายมากครับ', reply: 'ขอบคุณครับ — แอดมิน' }];
 
-    // ==================== DOVE INTRO KEYED FLIGHT ====================
+    // ==================== FLIGHT & BLACK-KEY CANVAS ====================
     (() => {
-      const video = document.getElementById('doveIntroVideo');
-      const canvas = document.getElementById('doveKeyedCanvas');
-      const blendFallback = document.getElementById('doveBlendFallback');
-      if (!video || !canvas || !blendFallback) return;
+      const layer = document.getElementById('doveFlightLayer');
+      const actor = document.getElementById('doveFlightActor');
+      const video = document.getElementById('doveFlightVideo');
+      const canvas = document.getElementById('doveFlightCanvas');
+      const fallbackImg = document.getElementById('doveFlightFallbackImg');
+      const baySlot = document.getElementById('doveBaySlot');
+      const bubble = document.getElementById('heroSpeechBubble');
+      if (!layer || !actor || !video || !canvas || !fallbackImg || !baySlot) return;
 
       const ctx = canvas.getContext('2d', { willReadFrequently: true });
       let useCanvasKey = true;
       let rafId = null;
-      let flightTimeout = null;
 
-      function playFlightPath() {
-        clearTimeout(flightTimeout);
-        const target = useCanvasKey ? canvas : blendFallback;
-        target.style.transition = 'none';
-        target.style.transform = 'translate3d(520px, -90px, 0) scaleX(1) scale(0.82)';
-        target.style.opacity = '0.2';
+      function runFlightPath() {
+        const r = baySlot.getBoundingClientRect();
+        const targetX = r.left + r.width / 2 - 110;
+        const targetY = r.top + r.height / 2 - 110;
+
+        layer.classList.remove('hidden');
+        actor.style.transition = 'none';
+        actor.style.opacity = '0';
+        actor.style.transform = `translate3d(${window.innerWidth + 180}px, ${Math.max(40, targetY - 110)}px, 0) scale(0.85)`;
 
         requestAnimationFrame(() => {
-          target.style.transition = 'transform 1.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease-out';
-          target.style.transform = 'translate3d(-460px, -35px, 0) scaleX(-1) scale(0.95)';
-          target.style.opacity = '1';
+          actor.style.transition = 'transform 1.15s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease-out';
+          actor.style.opacity = '1';
+          actor.style.transform = `translate3d(80px, ${Math.max(60, targetY - 40)}px, 0) scaleX(-1) scale(0.95)`;
 
-          flightTimeout = setTimeout(() => {
-            target.style.transition = 'transform 1.35s cubic-bezier(0.22, 1, 0.36, 1)';
-            target.style.transform = 'translate3d(0px, 0px, 0) scaleX(1) scale(1)';
-          }, 1520);
+          setTimeout(() => {
+            actor.style.transition = 'transform 1.05s cubic-bezier(0.22, 1, 0.36, 1)';
+            actor.style.transform = `translate3d(${targetX}px, ${targetY}px, 0) scaleX(1) scale(1)`;
+          }, 1220);
+
+          setTimeout(() => {
+            actor.style.opacity = '0';
+            cancelAnimationFrame(rafId);
+            setTimeout(() => {
+              layer.classList.add('hidden');
+              if (bubble) bubble.textContent = 'สวัสดี! พิราบแชทบอทพร้อมช่วยแล้ว ✨';
+            }, 250);
+          }, 2350);
         });
       }
 
       function renderKeyedFrame() {
         if (!useCanvasKey) return;
         if (video.readyState >= 2 && !video.paused && !video.ended) {
-          const w = video.videoWidth || 512;
-          const h = video.videoHeight || 512;
+          const w = video.videoWidth || 320;
+          const h = video.videoHeight || 320;
           if (canvas.width !== w || canvas.height !== h) {
             canvas.width = w;
             canvas.height = h;
@@ -920,52 +560,53 @@
           try {
             ctx.drawImage(video, 0, 0, w, h);
             const imgData = ctx.getImageData(0, 0, w, h);
-            const data = imgData.data;
-
-            for (let i = 0; i < data.length; i += 4) {
-              const maxCh = Math.max(data[i], data[i + 1], data[i + 2]);
-              if (maxCh < 22) {
-                data[i + 3] = 0;
-              } else if (maxCh < 68) {
-                const alphaFactor = (maxCh - 22) / (68 - 22);
-                data[i + 3] = Math.round(data[i + 3] * Math.pow(alphaFactor, 1.35));
-              }
+            const d = imgData.data;
+            for (let i = 0; i < d.length; i += 4) {
+              const maxCh = Math.max(d[i], d[i + 1], d[i + 2]);
+              if (maxCh < 22) d[i + 3] = 0;
+              else if (maxCh < 68) d[i + 3] = Math.round(d[i + 3] * Math.pow((maxCh - 22) / 46, 1.35));
             }
             ctx.putImageData(imgData, 0, 0);
-          } catch (err) {
+          } catch (e) {
             useCanvasKey = false;
-            cancelAnimationFrame(rafId);
             canvas.classList.add('hidden');
-            blendFallback.classList.remove('hidden');
-            blendFallback.src = VIDEO_SRC;
-            blendFallback.play().catch(() => {});
-            playFlightPath();
-            return;
+            video.classList.remove('hidden');
           }
         }
         rafId = requestAnimationFrame(renderKeyedFrame);
       }
 
-      video.src = VIDEO_SRC;
-      video.addEventListener('error', () => {
-        useCanvasKey = false;
-        cancelAnimationFrame(rafId);
-        canvas.classList.add('hidden');
-        blendFallback.classList.remove('hidden');
-        blendFallback.src = DRIVE_FALLBACK_SRC;
-        blendFallback.play().catch(() => {});
-        playFlightPath();
-      }, { once: true });
+      let candidateIdx = 0;
+      function tryNextVideo() {
+        if (candidateIdx >= VIDEO_CANDIDATES.length) {
+          useCanvasKey = false;
+          video.classList.add('hidden');
+          canvas.classList.add('hidden');
+          fallbackImg.classList.remove('hidden');
+          runFlightPath();
+          return;
+        }
+        video.src = VIDEO_CANDIDATES[candidateIdx++];
+        video.play().then(() => {
+          fallbackImg.classList.add('hidden');
+          try {
+            canvas.classList.remove('hidden');
+            video.classList.add('hidden');
+            cancelAnimationFrame(rafId);
+            rafId = requestAnimationFrame(renderKeyedFrame);
+          } catch (e) {
+            useCanvasKey = false;
+            video.classList.remove('hidden');
+          }
+          runFlightPath();
+        }).catch(() => tryNextVideo());
+      }
 
-      video.addEventListener('play', () => {
-        playFlightPath();
-        cancelAnimationFrame(rafId);
-        rafId = requestAnimationFrame(renderKeyedFrame);
-      });
-
-      video.play().catch(() => {
-        video.src = DRIVE_FALLBACK_SRC;
-        video.play().catch(() => {});
+      video.addEventListener('error', tryNextVideo);
+      window.addEventListener('DOMContentLoaded', () => {
+        fallbackImg.onerror = () => { fallbackImg.onerror = null; fallbackImg.src = ASSETS.standDrive; };
+        fallbackImg.src = ASSETS.standLocal;
+        setTimeout(tryNextVideo, 150);
       });
     })();
 
@@ -974,6 +615,11 @@
       if (scrollImg) {
         scrollImg.onerror = () => { scrollImg.onerror = null; scrollImg.src = ASSETS.scrollDrive; };
         scrollImg.src = ASSETS.scrollLocal;
+      }
+      const standImg = document.getElementById('doveStandImg');
+      if (standImg) {
+        standImg.onerror = () => { standImg.onerror = null; standImg.src = ASSETS.standDrive; };
+        standImg.src = ASSETS.standLocal;
       }
     }
 
@@ -989,14 +635,8 @@
       document.getElementById('heroDiscCounter').textContent = `${heroDiscIndex + 1} / ${DISCIPLINES.length}`;
     }
 
-    function cycleHeroDiscipline(delta) {
-      heroDiscIndex = (heroDiscIndex + delta + DISCIPLINES.length) % DISCIPLINES.length;
-      renderHeroEmblem();
-    }
-    function openCurrentHeroDiscipline() {
-      const d = DISCIPLINES[heroDiscIndex];
-      if (d) openDiscipline(d.id);
-    }
+    function cycleHeroDiscipline(delta) { heroDiscIndex = (heroDiscIndex + delta + DISCIPLINES.length) % DISCIPLINES.length; renderHeroEmblem(); }
+    function openCurrentHeroDiscipline() { const d = DISCIPLINES[heroDiscIndex]; if (d) openDiscipline(d.id); }
 
     function renderDisciplineTabBar() {
       const bar = document.getElementById('disciplineTabBar');
@@ -1019,8 +659,8 @@
     function hideAllViews() { ['homeView', 'disciplineView', 'liveClassroomView', 'glossaryView', 'profileView'].forEach(id => document.getElementById(id).classList.add('hidden')); }
     function navigateHome() { currentDiscipline = null; hideAllViews(); document.getElementById('homeView').classList.remove('hidden'); renderDisciplineTabBar(); }
     function openGlossaryView() { currentDiscipline = null; hideAllViews(); document.getElementById('glossaryView').classList.remove('hidden'); filterGlossary(); renderDisciplineTabBar(); }
-    function openLiveClassroom() { currentDiscipline = null; hideAllViews(); document.getElementById('liveClassroomView').classList.remove('hidden'); renderAttendanceTable(); renderLiveEventsList(); renderDisciplineTabBar(); }
-    function openProfileView() { currentDiscipline = null; hideAllViews(); document.getElementById('profileView').classList.remove('hidden'); renderAttendanceTable(); renderDisciplineTabBar(); }
+    function openLiveClassroom() { currentDiscipline = null; hideAllViews(); document.getElementById('liveClassroomView').classList.remove('hidden'); renderDisciplineTabBar(); }
+    function openProfileView() { currentDiscipline = null; hideAllViews(); document.getElementById('profileView').classList.remove('hidden'); renderDisciplineTabBar(); }
     function openDiscipline(id) {
       const d = DISCIPLINES.find(x => x.id === id);
       if (!d) return;
@@ -1035,39 +675,18 @@
       renderDisciplineTabBar();
     }
 
-    function initGlossaryAlphabetBars() {
-      document.getElementById('glossaryAlphaEn').innerHTML = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(l => `<button onclick="setGlossaryLetter('${l}')" id="gLetter-${l}" class="w-7 h-7 rounded-lg text-[11px] font-bold bg-canvas border border-bordergray/60">${l}</button>`).join('');
-      document.getElementById('glossaryAlphaTh').innerHTML = 'กขคฆงจฉชซญฎฏฐฑฒณดตถทธนบปผฝพฟภมยรลวศษสหฬอฮ'.split('').map(l => `<button onclick="setGlossaryLetter('${l}')" id="gLetter-${l}" class="w-7 h-7 rounded-lg text-[11px] font-bold bg-canvas border border-bordergray/60">${l}</button>`).join('');
-    }
-    function setGlossaryLetter() { filterGlossary(); }
     function filterGlossary() {
       const q = (document.getElementById('glossarySearchInput')?.value || '').trim().toLowerCase();
       const rows = GLOSSARY_TERMS.filter(t => !q || t.en.toLowerCase().includes(q) || t.th.includes(q));
       document.getElementById('glossaryCountBadge').textContent = `${rows.length} คำ`;
       document.getElementById('glossaryTableBody').innerHTML = rows.map(t => `<tr><td class="p-4 font-bold text-primaryDark">${t.en}</td><td class="p-4">${t.th}</td><td class="p-4">${t.cat}</td><td class="p-4 text-muted">${t.desc}</td></tr>`).join('');
     }
-
-    function renderAttendanceTable() {
-      const el = document.getElementById('attendanceSessionsList');
-      if (el) el.innerHTML = attendanceSessions.map(s => `<div class="p-3 rounded-xl bg-canvas border border-bordergray text-xs">ครั้งที่ ${s.sessionNo} • ${s.topic} (${s.attendees.length} คน)</div>`).join('');
-    }
-    function renderLiveEventsList() {
-      const el = document.getElementById('liveEventsList');
-      if (el) el.innerHTML = liveEvents.map(ev => `<div class="p-2.5 rounded-xl bg-canvas border border-bordergray">${ev.topic}</div>`).join('');
-    }
-    function renderFeedbackList() {
-      const el = document.getElementById('feedbackList');
-      if (el) el.innerHTML = siteFeedbacks.map(fb => `<div class="bg-canvas rounded-3xl p-4 border border-bordergray text-xs"><b>${fb.author}:</b> ${fb.text}</div>`).join('');
-    }
-    function submitSiteFeedback(e) { e.preventDefault(); siteFeedbacks.unshift({ id: Date.now(), author: currentUser?.name || 'ผู้เยี่ยมชม', role: 'สมาชิก', text: document.getElementById('feedbackInput').value }); document.getElementById('feedbackInput').value = ''; renderFeedbackList(); }
-
     function handleGlobalSearch(q) { document.getElementById('clearSearchBtn').classList.toggle('hidden', !q.trim()); }
     function clearGlobalSearch() { document.getElementById('globalSearchInput').value = ''; document.getElementById('clearSearchBtn').classList.add('hidden'); }
     function openContactModal() { document.getElementById('contactModal').classList.remove('hidden'); }
     function closeContactModal() { document.getElementById('contactModal').classList.add('hidden'); }
     function openAuthModal() { document.getElementById('authModal').classList.remove('hidden'); }
     function closeAuthModal() { document.getElementById('authModal').classList.add('hidden'); }
-    function switchAuthMode(m) { authMode = m; document.getElementById('registerExtraFields').classList.toggle('hidden', m !== 'register'); }
     function handleEmailAuthSubmit(e) { e.preventDefault(); currentUser = { name: document.getElementById('authUsername').value }; document.getElementById('userDisplayName').textContent = currentUser.name; document.getElementById('authNavBtn').classList.add('hidden'); document.getElementById('userProfilePill').classList.remove('hidden'); document.getElementById('userProfilePill').classList.add('flex'); closeAuthModal(); }
     function logoutUser() { currentUser = null; document.getElementById('authNavBtn').classList.remove('hidden'); document.getElementById('userProfilePill').classList.add('hidden'); }
     function showAiHoverTooltip(s) { const open = !document.getElementById('aiChatWindow').classList.contains('hidden'); document.getElementById('aiHoverTooltip').classList.toggle('hidden', !(s && !open)); }
@@ -1076,31 +695,14 @@
     function askAiAboutCurrentDiscipline() { openAiChat(); }
     function handleAiChatSubmit(e) { e.preventDefault(); const inp = document.getElementById('aiChatInput'); if (!inp.value.trim()) return; document.getElementById('aiChatMessages').innerHTML += `<div class="bg-primary text-white rounded-2xl p-2.5 text-right">${inp.value}</div>`; inp.value = ''; }
     function copyLiveRoomLink() { navigator.clipboard?.writeText('CA-LAB-2026').catch(() => {}); }
-    function checkUploadDiscSelection() {}
-    function guardUploadClick() { return true; }
-    function handleUploadFileSelect(inp, id) { document.getElementById(id).textContent = inp.files?.[0]?.name || ''; }
-    function handleUserUploadLesson(e) { e.preventDefault(); e.target.reset(); }
-    function openCertificatePreview(c) { document.getElementById('certCourseName').textContent = c; document.getElementById('certModal').classList.remove('hidden'); }
-    function updateLiveStageVisibility() {}
-    async function toggleLiveCamera() {}
-    async function toggleLiveMic() {}
-    async function toggleScreenShare() {}
-    function stopAllLiveMedia() {}
-    function sendLiveChatMessage(e) { e.preventDefault(); }
-    function switchLiveMode() {}
-    function toggleLiveSessionActive() { isLiveSessionActive = !isLiveSessionActive; }
-    function handleLiveFileUpload() {}
-    function registerLiveEvent(e) { e.preventDefault(); renderLiveEventsList(); e.target.reset(); }
+    function closeContentModal() { document.getElementById('contentModal').classList.add('hidden'); }
 
     window.addEventListener('DOMContentLoaded', () => {
       initMediaAssets();
       renderDisciplineTabBar();
       renderHomeDisciplinesGrid();
       renderHeroEmblem();
-      initGlossaryAlphabetBars();
       filterGlossary();
-      renderLiveEventsList();
-      renderFeedbackList();
     });
   </script>
 </body>
