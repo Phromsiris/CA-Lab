@@ -46,7 +46,6 @@
 
     .hero-unified { background: linear-gradient(125deg, #4C1D95 0%, #6D28D9 42%, #9333EA 74%, #DB2777 100%); }
 
-    /* Swinging Hanging Scroll between left text and center emblems */
     @keyframes scrollSwing {
       0%, 100% { transform: rotate(-7.5deg); }
       50% { transform: rotate(7.5deg); }
@@ -69,7 +68,6 @@
       animation: scrollShakeHardThenDrop 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
-    /* Discipline Carousel */
     .emblem-stage {
       position: relative;
       width: 248px;
@@ -117,7 +115,6 @@
       box-shadow: 0 20px 46px rgba(15, 6, 40, 0.52), 0 0 30px rgba(250, 204, 21, 0.88);
     }
 
-    /* Pigeon Bot */
     @keyframes pigeonBreathe {
       0%, 100% { transform: translateY(0px); }
       50%      { transform: translateY(-3px); }
@@ -156,13 +153,8 @@
       animation: pigeonBreathe 3.2s ease-in-out infinite;
       filter: drop-shadow(0 16px 24px rgba(25, 8, 56, 0.45));
     }
-    .pigeon-sprite-wrap.is-sleeping {
-      animation: pigeonBreathe 4.2s ease-in-out infinite;
-    }
-    .pigeon-sprite-wrap.is-flapping-zoom {
-      animation: none !important;
-      z-index: 95;
-    }
+    .pigeon-sprite-wrap.is-sleeping { animation: pigeonBreathe 4.2s ease-in-out infinite; }
+    .pigeon-sprite-wrap.is-flapping-zoom { animation: none !important; z-index: 95; }
     .pigeon-sprite-wrap.is-flapping-zoom #pigeonBotImg {
       animation: pigeonFlapInPlace 0.92s ease-in-out 1 forwards !important;
       filter: drop-shadow(0 0 22px rgba(250, 204, 21, 0.68));
@@ -303,7 +295,6 @@
       <div class="w-72 h-72 rounded-full bg-white/10 absolute -top-24 -left-16 pointer-events-none blur-2xl"></div>
       <div class="w-64 h-64 rounded-full bg-accent/25 absolute -bottom-16 left-1/3 pointer-events-none blur-2xl"></div>
 
-      <!-- Large Hanging Scroll -->
       <div class="hidden lg:flex justify-center pointer-events-none absolute top-0 z-20" style="left: 31.8%; width: 256px;" aria-hidden="true">
         <div id="heroScrollPendulum" class="scroll-pendulum flex flex-col items-center">
           <img id="heroScrollImg" src="" alt="ม้วนสารแขวน" class="w-[232px] xl:w-[254px] h-auto select-none" />
@@ -311,7 +302,6 @@
       </div>
 
       <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
-        <!-- ตัวอักษรด้านซ้าย -->
         <div class="lg:col-span-5 h-[580px] flex flex-col justify-between lg:pr-5 pt-0 pb-4">
           <div class="space-y-4">
             <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 text-white text-xs font-semibold border border-white/20 w-fit -mt-1">
@@ -352,7 +342,6 @@
           </div>
         </div>
 
-        <!-- พื้นที่สีม่วงตรงกลาง -->
         <div class="lg:col-span-3 flex flex-col items-center justify-center relative py-2">
           <button type="button" onclick="stepEmblemCarousel(-1)" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/30 border border-white/25 text-white flex items-center justify-center text-xs mb-1.5 z-20">▲</button>
           <div id="emblemCarouselStage" class="emblem-stage select-none"></div>
@@ -360,7 +349,6 @@
           <button type="button" id="emblemActivePill" onclick="openActiveCarouselDiscipline()" class="mt-2.5 px-3.5 py-1.5 rounded-full bg-white text-primaryDark text-[11px] font-bold shadow-md z-20 whitespace-nowrap">📖 การเล่าเรื่อง • 1 / 7</button>
         </div>
 
-        <!-- บับเบิลคำพูด AI + พิราบ -->
         <div class="lg:col-span-4 pigeon-panel p-5 flex flex-col items-center justify-between gap-2 group">
           <button type="button" onclick="openAiChat()" class="relative z-40 shrink-0 text-xs font-bold px-4 py-1 rounded-full bg-white/15 border border-white/20 text-white hover:bg-white/25 transition translate-x-[10px]">พิราบแชทบอท</button>
           <div id="heroSpeechBubble" onclick="openAiChat()" class="shrink-0 cursor-pointer w-full max-w-[290px] px-4 py-1.5 rounded-2xl bg-white text-primaryDark text-xs font-semibold text-center shadow-md hover:scale-[1.02] transition line-clamp-2">สวัสดี! พิราบแชทบอทพร้อมช่วยแล้ว ✨</div>
@@ -404,7 +392,7 @@
     <div id="disciplineContentArea" class="bg-white rounded-3xl p-6 border border-bordergray text-sm text-muted space-y-5"></div>
   </section>
 
-  <!-- VIEW 3: LIVE CLASSROOM (LIVE TEACH + LIVE EVENT) -->
+  <!-- VIEW 3: LIVE CLASSROOM -->
   <section id="liveClassroomView" class="hidden flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 space-y-6">
     <div class="rounded-[2rem] p-6 sm:p-8 border border-bordergray shadow-soft bg-gradient-to-r from-[#2E1065] via-primary to-accent text-white flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
       <div class="space-y-1.5">
@@ -606,31 +594,36 @@
       <div class="bg-gradient-to-r from-primary to-accent px-6 py-4 text-white flex items-center justify-between sticky top-0 z-10">
         <div>
           <h3 id="authModalTitle" class="font-bold text-lg">เข้าสู่ระบบ CA-Lab</h3>
-          <p class="text-xs text-white/85">เชื่อมต่อเพื่อเรียนต่อ เช็กชื่อเข้าห้องสด และจัดการข้อมูลจริง</p>
+          <p class="text-xs text-white/85">ลำดับแรก: เข้าสู่ระบบผ่าน Google, Apple หรือ Outlook (Microsoft)</p>
         </div>
         <button onclick="closeAuthModal()" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 font-bold transition">✕</button>
       </div>
 
       <div class="p-6 space-y-4">
+        <div id="oauthProviderStatus" class="px-3.5 py-2 rounded-2xl bg-primaryLight/60 border border-primary/20 text-[11px] text-primaryDark font-medium">
+          กำลังตรวจสอบการตั้งค่า OAuth...
+        </div>
+
         <div class="grid grid-cols-2 gap-1.5 bg-canvas p-1 rounded-2xl text-xs font-semibold">
           <button type="button" onclick="switchAuthMode('login')" id="tabAuthLogin" class="py-2 rounded-xl bg-white text-primaryDark shadow-xs transition">เข้าสู่ระบบ</button>
           <button type="button" onclick="switchAuthMode('register')" id="tabAuthRegister" class="py-2 rounded-xl text-muted hover:text-ink transition">สมัครสมาชิก</button>
         </div>
 
+        <!-- PRIMARY OAUTH: GOOGLE, APPLE, OUTLOOK -->
         <div class="space-y-2.5">
-          <button type="button" onclick="handleSocialLogin('Gmail / Google', '📧')" class="w-full py-2.5 px-4 rounded-xl border border-bordergray bg-white hover:bg-canvas text-ink text-xs font-semibold transition flex items-center justify-center gap-2.5 shadow-xs">
+          <button type="button" onclick="handleOAuthLogin('google')" class="w-full py-2.5 px-4 rounded-xl border border-bordergray bg-white hover:bg-canvas text-ink text-xs font-semibold transition flex items-center justify-center gap-2.5 shadow-xs">
             <svg class="w-4 h-4" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.2-.9 2.3-2 3l3.2 2.5c1.9-1.7 3-4.3 3-7.4 0-.7-.1-1.4-.2-2H12z"/><path fill="#34A853" d="M12 22c2.7 0 5-.9 6.7-2.4l-3.2-2.5c-.9.6-2.1 1-3.5 1-2.7 0-5-1.8-5.8-4.3H2.9v2.6C4.6 19.7 8 22 12 22z"/><path fill="#4A90E2" d="M6.2 13.8c-.2-.6-.3-1.2-.3-1.8s.1-1.2.3-1.8V7.6H2.9C2.3 8.9 2 10.4 2 12s.3 3.1.9 4.4l3.3-2.6z"/><path fill="#FBBC05" d="M12 5.9c1.5 0 2.8.5 3.9 1.5l2.9-2.9C17 2.9 14.7 2 12 2 8 2 4.6 4.3 2.9 7.6l3.3 2.6c.8-2.5 3.1-4.3 5.8-4.3z"/></svg>
-            <span>ดำเนินการต่อด้วย Gmail / Google</span>
+            <span>1. เข้าสู่ระบบด้วย Google</span>
           </button>
 
-          <button type="button" onclick="handleSocialLogin('Apple', '🍎')" class="w-full py-2.5 px-4 rounded-xl bg-ink hover:bg-ink/90 text-white text-xs font-semibold transition flex items-center justify-center gap-2.5 shadow-xs">
+          <button type="button" onclick="handleOAuthLogin('apple')" class="w-full py-2.5 px-4 rounded-xl bg-ink hover:bg-ink/90 text-white text-xs font-semibold transition flex items-center justify-center gap-2.5 shadow-xs">
             <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M17.05 20.28c-.98.95-2.05.88-3.08.4-1.09-.5-2.08-.48-3.24 0-1.44.62-2.2.44-3.06-.4C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/></svg>
-            <span>ดำเนินการต่อด้วย Apple</span>
+            <span>2. เข้าสู่ระบบด้วย Apple</span>
           </button>
 
-          <button type="button" onclick="handleSocialLogin('Outlook / Microsoft', '🔷')" class="w-full py-2.5 px-4 rounded-xl border border-bordergray bg-white hover:bg-primaryLight/40 text-ink text-xs font-semibold transition flex items-center justify-center gap-2.5 shadow-xs">
+          <button type="button" onclick="handleOAuthLogin('outlook')" class="w-full py-2.5 px-4 rounded-xl border border-bordergray bg-white hover:bg-primaryLight/40 text-ink text-xs font-semibold transition flex items-center justify-center gap-2.5 shadow-xs">
             <svg class="w-4 h-4" viewBox="0 0 24 24"><rect x="2" y="2" width="9" height="9" fill="#F25022"/><rect x="13" y="2" width="9" height="9" fill="#7FBA00"/><rect x="2" y="13" width="9" height="9" fill="#00A4EF"/><rect x="13" y="13" width="9" height="9" fill="#FFB900"/></svg>
-            <span>ดำเนินการต่อด้วย Outlook / Microsoft</span>
+            <span>3. เข้าสู่ระบบด้วย Outlook (Microsoft)</span>
           </button>
         </div>
 
@@ -809,6 +802,116 @@
     </div>
   </section>
 
+  <!-- FIREBASE AUTH SDK (MODULAR ES MODULE FOR GOOGLE, APPLE, MICROSOFT/OUTLOOK) -->
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      OAuthProvider,
+      signInWithPopup,
+      signOut
+    } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+
+    // กรอกค่า Firebase Web Config ของโปรเจกต์ CA-Lab เพื่อเปิดใช้งาน OAuth จริงเต็มรูปแบบ
+    const AUTH_PROVIDERS_CONFIG = {
+      demoFallback: true,
+      firebase: {
+        apiKey: '',
+        authDomain: '',
+        projectId: '',
+        appId: ''
+      }
+    };
+
+    const hasFirebaseConfig = Boolean(
+      AUTH_PROVIDERS_CONFIG.firebase.apiKey &&
+      AUTH_PROVIDERS_CONFIG.firebase.authDomain &&
+      AUTH_PROVIDERS_CONFIG.firebase.projectId
+    );
+
+    let firebaseAuth = null;
+    if (hasFirebaseConfig) {
+      const app = initializeApp(AUTH_PROVIDERS_CONFIG.firebase);
+      firebaseAuth = getAuth(app);
+    }
+
+    function updateProviderStatusBanner() {
+      const el = document.getElementById('oauthProviderStatus');
+      if (!el) return;
+      if (hasFirebaseConfig) {
+        el.textContent = '🟢 เชื่อมต่อ Firebase Auth แล้ว: พร้อมล็อกอินผ่าน Google, Apple และ Outlook (Microsoft)';
+      } else {
+        el.textContent = '⚙️ ยังไม่ได้กรอก Firebase Config — ปุ่ม Google / Apple / Outlook จะใช้โหมดบันทึกเซสชันชั่วคราวจนกว่าจะใส่ค่าจริง';
+      }
+    }
+
+    window.signInWithProviderOAuth = async function signInWithProviderOAuth(providerKey, selectedRole) {
+      const meta = {
+        google: { label: 'Google', emoji: '📧', scopes: ['email', 'profile'] },
+        apple: { label: 'Apple', emoji: '🍎', scopes: ['email', 'name'] },
+        outlook: { label: 'Outlook (Microsoft)', emoji: '🔷', scopes: ['openid', 'profile', 'email'] }
+      }[providerKey];
+
+      if (!meta) return;
+
+      if (firebaseAuth) {
+        let provider;
+        if (providerKey === 'google') {
+          provider = new GoogleAuthProvider();
+          meta.scopes.forEach(s => provider.addScope(s));
+        } else if (providerKey === 'apple') {
+          provider = new OAuthProvider('apple.com');
+          meta.scopes.forEach(s => provider.addScope(s));
+        } else {
+          provider = new OAuthProvider('microsoft.com');
+          meta.scopes.forEach(s => provider.addScope(s));
+          provider.setCustomParameters({ prompt: 'select_account' });
+        }
+
+        const cred = await signInWithPopup(firebaseAuth, provider);
+        const fbUser = cred.user;
+        return {
+          uid: fbUser.uid,
+          provider: providerKey,
+          username: (fbUser.email || fbUser.uid).split('@')[0],
+          email: fbUser.email || '',
+          fullName: fbUser.displayName || fbUser.email || meta.label,
+          name: fbUser.displayName || fbUser.email || meta.label,
+          photoURL: fbUser.photoURL || '',
+          role: selectedRole || 'นักศึกษา',
+          emoji: meta.emoji,
+          purpose: `เข้าสู่ระบบผ่าน ${meta.label} (Firebase OAuth)`
+        };
+      }
+
+      if (!AUTH_PROVIDERS_CONFIG.demoFallback) {
+        throw new Error('กรุณาตั้งค่า Firebase Config ก่อนใช้งาน OAuth');
+      }
+
+      return {
+        uid: `local_${providerKey}_${Date.now()}`,
+        provider: providerKey,
+        username: `${providerKey}_user`,
+        email: '',
+        fullName: `${meta.label} Account`,
+        name: `${meta.label} Account`,
+        photoURL: '',
+        role: selectedRole || 'นักศึกษา',
+        emoji: meta.emoji,
+        purpose: `เข้าสู่ระบบผ่าน ${meta.label} (โหมดรอตั้งค่า Firebase)`
+      };
+    };
+
+    window.signOutFirebaseOAuth = async function signOutFirebaseOAuth() {
+      if (firebaseAuth && firebaseAuth.currentUser) {
+        await signOut(firebaseAuth);
+      }
+    };
+
+    window.addEventListener('DOMContentLoaded', updateProviderStatusBanner);
+  </script>
+
   <script>
     const GH_BASE = 'https://raw.githubusercontent.com/Phromsiris/CA-Lab/main';
     const LOCAL_BASE = '.';
@@ -873,7 +976,6 @@
       return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
     }
 
-    // --- REAL METRICS (NO HARDCODED MOCK NUMBERS) ---
     let metrics = loadJson(STORAGE_KEYS.metrics, { visits: 0, downloads: 0 });
     function recordVisitOncePerSession() {
       if (!sessionStorage.getItem('calab_session_counted')) {
@@ -895,15 +997,8 @@
       if (d) d.textContent = Number(metrics.downloads || 0).toLocaleString('th-TH');
     }
 
-    // --- REAL LESSONS REPOSITORY ---
     let disciplineLessons = loadJson(STORAGE_KEYS.lessons, {
-      storytelling: [],
-      script: [],
-      graphic: [],
-      animation: [],
-      film: [],
-      audio: [],
-      pr: []
+      storytelling: [], script: [], graphic: [], animation: [], film: [], audio: [], pr: []
     });
     const cardLatestIdx = {};
 
@@ -989,10 +1084,7 @@
     function preloadAssets() {
       [...(GH_ASSETS.flap || []), ...(GH_ASSETS.sleep || []), ...(GH_ASSETS.gaze || []), ...(GH_ASSETS.fly || [])].forEach((url) => {
         const im = new Image();
-        im.onerror = () => {
-          const fallback = new Image();
-          fallback.src = url.replace(GH_BASE, LOCAL_BASE);
-        };
+        im.onerror = () => { const fallback = new Image(); fallback.src = url.replace(GH_BASE, LOCAL_BASE); };
         im.src = url;
       });
     }
@@ -1000,93 +1092,67 @@
     function setImgWithFallback(img, ghUrl, mode = null) {
       if (!img) return;
       if (mode && img.id === 'pigeonBotImg') applyPigeonFrameScale(mode);
-      if (img.dataset.targetUrl === ghUrl && img.complete && img.naturalWidth > 0) {
-        img.style.display = 'block';
-        return;
-      }
+      if (img.dataset.targetUrl === ghUrl && img.complete && img.naturalWidth > 0) { img.style.display = 'block'; return; }
       const localRel = ghUrl.replace(GH_BASE, LOCAL_BASE);
       img.dataset.targetUrl = ghUrl;
       img.dataset.triedLocal = '0';
-
       img.onerror = () => {
-        if (img.dataset.triedLocal !== '1') {
-          img.dataset.triedLocal = '1';
-          img.src = localRel;
-        } else {
-          ensureEmojiFallback(img);
-        }
+        if (img.dataset.triedLocal !== '1') { img.dataset.triedLocal = '1'; img.src = localRel; }
+        else { ensureEmojiFallback(img); }
       };
-      img.onload = () => {
-        img.style.display = 'block';
-      };
+      img.onload = () => { img.style.display = 'block'; };
       img.src = ghUrl;
     }
 
     function setSleepVisualState(sleeping) {
       const wrap = document.getElementById('pigeonSpriteWrap');
-      if (!wrap) return;
-      wrap.classList.toggle('is-sleeping', sleeping);
+      if (wrap) wrap.classList.toggle('is-sleeping', sleeping);
     }
-
     function clearSleepTimers() {
       if (sleepIdleTimer) { clearTimeout(sleepIdleTimer); sleepIdleTimer = null; }
       if (sleepFrameTimer) { clearInterval(sleepFrameTimer); sleepFrameTimer = null; }
       isSleepSequenceRunning = false;
     }
-
     function playSleepSequence() {
       const img = document.getElementById('pigeonBotImg');
       const chatWin = document.getElementById('aiChatWindow');
       const chatOpen = chatWin && !chatWin.classList.contains('hidden');
       if (!img || isFlapping || chatOpen || isSleeping || isSleepSequenceRunning) return;
-
       isSleepSequenceRunning = true;
       const frames = GH_ASSETS.sleep || [];
       let idx = 0;
-
       setSleepVisualState(true);
       setImgWithFallback(img, frames[0] || `${GH_BASE}/sleep/1.png`, 'sleep');
-
       sleepFrameTimer = setInterval(() => {
         idx++;
         if (idx >= frames.length - 1) {
-          clearInterval(sleepFrameTimer);
-          sleepFrameTimer = null;
-          isSleepSequenceRunning = false;
-          isSleeping = true;
+          clearInterval(sleepFrameTimer); sleepFrameTimer = null;
+          isSleepSequenceRunning = false; isSleeping = true;
           setImgWithFallback(img, frames[frames.length - 1] || `${GH_BASE}/sleep/10.png`, 'sleep');
           return;
         }
         setImgWithFallback(img, frames[idx], 'sleep');
       }, SLEEP_FRAME_MS);
     }
-
-    function scheduleSleepAfterIdle() {
-      clearSleepTimers();
-      sleepIdleTimer = setTimeout(() => { playSleepSequence(); }, SLEEP_IDLE_DELAY);
-    }
-
+    function scheduleSleepAfterIdle() { clearSleepTimers(); sleepIdleTimer = setTimeout(() => { playSleepSequence(); }, SLEEP_IDLE_DELAY); }
     function wakePigeonFromSleep(gazeIdx = null) {
       const img = document.getElementById('pigeonBotImg');
       clearSleepTimers();
       const wasSleeping = isSleeping;
       isSleeping = false;
       setSleepVisualState(false);
-
       if (wasSleeping && img && !isFlapping) {
         const targetIdx = gazeIdx !== null ? gazeIdx : currentGazeIndex;
         setImgWithFallback(img, GH_ASSETS.gaze[targetIdx] || GH_ASSETS.sleep[0], 'gaze');
       }
       scheduleSleepAfterIdle();
     }
-
     function initMouseGaze() {
       const img = document.getElementById('pigeonBotImg');
       window.addEventListener('mousemove', (e) => {
         if (isFlapping || isSleepSequenceRunning || !img) return;
         const now = performance.now();
         if (now - lastGazeChangeTs < 95) return;
-
         const rect = img.getBoundingClientRect();
         if (!rect.width) return;
         const angle = (Math.atan2(e.clientY - (rect.top + rect.height / 2), e.clientX - (rect.left + rect.width / 2)) * 180) / Math.PI;
@@ -1099,25 +1165,15 @@
         else if (angle >= 22.5 && angle < 67.5) idx = 5;
         else if (angle >= -22.5 && angle < 22.5) idx = 6;
         else idx = 7;
-
         const changed = idx !== currentGazeIndex;
         currentGazeIndex = idx;
-        if (isSleeping) {
-          wakePigeonFromSleep(idx);
-          lastGazeChangeTs = now;
-        } else {
-          scheduleSleepAfterIdle();
-          if (changed) {
-            lastGazeChangeTs = now;
-            setImgWithFallback(img, GH_ASSETS.gaze[idx], 'gaze');
-          }
-        }
+        if (isSleeping) { wakePigeonFromSleep(idx); lastGazeChangeTs = now; }
+        else { scheduleSleepAfterIdle(); if (changed) { lastGazeChangeTs = now; setImgWithFallback(img, GH_ASSETS.gaze[idx], 'gaze'); } }
       });
     }
 
     const FLAP_SEQUENCE = [0, 1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1, 0];
     let activeFlapTimer = null;
-
     function setFlapFrame(img, frameIdx) {
       if (!img) return;
       applyPigeonFrameScale('flap');
@@ -1130,42 +1186,25 @@
       img.dataset.targetUrl = primaryUrl;
       img.dataset.flapFallbackTried = '0';
       img.onerror = () => {
-        if (img.dataset.flapFallbackTried !== '1') {
-          img.dataset.flapFallbackTried = '1';
-          img.src = localUrl;
-        } else {
-          img.onerror = null; img.src = createPigeonFallbackSvg(safeIdx);
-        }
+        if (img.dataset.flapFallbackTried !== '1') { img.dataset.flapFallbackTried = '1'; img.src = localUrl; }
+        else { img.onerror = null; img.src = createPigeonFallbackSvg(safeIdx); }
       };
       img.src = primaryUrl;
     }
-
     function playPigeonFlap(durationMs = 980, featherCount = 6, originPoint = null) {
       const pigeonWrap = document.getElementById('pigeonSpriteWrap');
       const pigeonImg = document.getElementById('pigeonBotImg');
       if (!pigeonImg) return;
-
       if (activeFlapTimer) { clearInterval(activeFlapTimer); activeFlapTimer = null; }
       isFlapping = true;
-
-      if (pigeonWrap) {
-        pigeonWrap.classList.remove('is-flapping-zoom');
-        void pigeonWrap.offsetWidth;
-        pigeonWrap.classList.add('is-flapping-zoom');
-      }
-
+      if (pigeonWrap) { pigeonWrap.classList.remove('is-flapping-zoom'); void pigeonWrap.offsetWidth; pigeonWrap.classList.add('is-flapping-zoom'); }
       const stage = document.querySelector('.pigeon-stage-box');
       const rect = stage ? stage.getBoundingClientRect() : null;
       const centerPt = originPoint || (rect ? { clientX: rect.left + rect.width * 0.5, clientY: rect.top + rect.height * 0.45 } : null);
       if (featherCount > 0) spawnFeathers(centerPt, featherCount);
-
       let step = 0;
       setFlapFrame(pigeonImg, FLAP_SEQUENCE[0]);
-      activeFlapTimer = setInterval(() => {
-        step++;
-        setFlapFrame(pigeonImg, FLAP_SEQUENCE[step % FLAP_SEQUENCE.length]);
-      }, 85);
-
+      activeFlapTimer = setInterval(() => { step++; setFlapFrame(pigeonImg, FLAP_SEQUENCE[step % FLAP_SEQUENCE.length]); }, 85);
       return new Promise((resolve) => {
         setTimeout(() => {
           if (activeFlapTimer) { clearInterval(activeFlapTimer); activeFlapTimer = null; }
@@ -1180,34 +1219,17 @@
     function triggerDisciplineSelection(discId, options = {}) {
       const disc = DISCIPLINES.find(d => d.id === discId);
       if (!disc) return;
-
       wakePigeonFromSleep();
-
       const idx = DISCIPLINES.findIndex(d => d.id === discId);
-      if (options.fromTab && idx >= 0) {
-        carouselTarget = idx;
-        carouselOffset = idx;
-      }
-
+      if (options.fromTab && idx >= 0) { carouselTarget = idx; carouselOffset = idx; }
       const homeEl = document.getElementById('homeView');
-      const isHomeVisible = homeEl && !homeEl.classList.contains('hidden');
-      if (!isHomeVisible) {
-        showDisciplineView(disc);
-        return;
-      }
-
+      if (!(homeEl && !homeEl.classList.contains('hidden'))) { showDisciplineView(disc); return; }
       const scrollPendulums = document.querySelectorAll('.scroll-pendulum');
-      scrollPendulums.forEach(sc => {
-        sc.classList.remove('is-drop-into-discipline');
-        void sc.offsetWidth;
-        sc.classList.add('is-drop-into-discipline');
-      });
-
+      scrollPendulums.forEach(sc => { sc.classList.remove('is-drop-into-discipline'); void sc.offsetWidth; sc.classList.add('is-drop-into-discipline'); });
       const stage = document.querySelector('.pigeon-stage-box');
       const rect = stage ? stage.getBoundingClientRect() : null;
       const centerPt = rect ? { clientX: rect.left + rect.width * 0.5, clientY: rect.top + rect.height * 0.45 } : null;
       setTimeout(() => { if (isFlapping) spawnFeathers(centerPt, 5); }, 280);
-
       playPigeonFlap(1260, 10, centerPt).then(() => {
         scrollPendulums.forEach(sc => sc.classList.remove('is-drop-into-discipline'));
         showDisciplineView(disc);
@@ -1218,7 +1240,6 @@
       const lessons = disciplineLessons[disc.id] || [];
       const isAdmin = currentUser && currentUser.role === 'อาจารย์';
       const area = document.getElementById('disciplineContentArea');
-
       const lessonListHtml = lessons.length
         ? lessons.map((item) => `
             <div class="p-4 rounded-2xl border ${highlightedLessonId === item.id ? 'border-primary bg-primaryLight/40' : 'border-bordergray bg-canvas/60'} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -1274,13 +1295,7 @@
       const url = document.getElementById('lessonUrlInput').value.trim();
       if (!title) return;
       if (!disciplineLessons[discId]) disciplineLessons[discId] = [];
-      disciplineLessons[discId].unshift({
-        id: 'les_' + Date.now(),
-        title,
-        kind,
-        url,
-        author: currentUser.fullName || currentUser.name
-      });
+      disciplineLessons[discId].unshift({ id: 'les_' + Date.now(), title, kind, url, author: currentUser.fullName || currentUser.name });
       saveJson(STORAGE_KEYS.lessons, disciplineLessons);
       cardLatestIdx[discId] = 0;
       updateHeroLessonCount();
@@ -1304,14 +1319,10 @@
       if (activeFlapTimer) { clearInterval(activeFlapTimer); activeFlapTimer = null; }
       isFlapping = false;
       currentDiscipline = disc;
-      ['homeView', 'liveClassroomView', 'glossaryView', 'searchResultsSection'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.classList.add('hidden');
-      });
+      ['homeView', 'liveClassroomView', 'glossaryView', 'searchResultsSection'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.add('hidden'); });
       const fp = document.getElementById('floatingPigeonWidget');
       if (fp) fp.classList.add('hidden');
-      const view = document.getElementById('disciplineView');
-      view.classList.remove('hidden');
+      document.getElementById('disciplineView').classList.remove('hidden');
       document.getElementById('discHeaderEmoji').textContent = disc.emoji;
       document.getElementById('discHeaderTitle').textContent = `${disc.name} (${disc.engName})`;
       document.getElementById('discHeaderDesc').textContent = disc.desc;
@@ -1358,10 +1369,7 @@
       const base = carouselTarget !== null ? Math.round(carouselTarget) : Math.round(carouselOffset);
       carouselTarget = (base + delta + DISCIPLINES.length) % DISCIPLINES.length;
     }
-    function openActiveCarouselDiscipline() {
-      const d = DISCIPLINES[carouselCenterIdx];
-      if (d) triggerDisciplineSelection(d.id, { fromTab: false });
-    }
+    function openActiveCarouselDiscipline() { const d = DISCIPLINES[carouselCenterIdx]; if (d) triggerDisciplineSelection(d.id, { fromTab: false }); }
     function tickEmblemCarousel(ts) {
       if (!carouselLastTs) carouselLastTs = ts;
       const dt = Math.min(0.05, (ts - carouselLastTs) / 1000);
@@ -1369,15 +1377,9 @@
       const n = DISCIPLINES.length;
       if (carouselTarget !== null) {
         const diff = carouselTarget - carouselOffset;
-        if (Math.abs(diff) < 0.01) {
-          carouselOffset = ((carouselTarget % n) + n) % n;
-          carouselTarget = null;
-        } else {
-          carouselOffset += diff * Math.min(1, dt * 7);
-        }
-      } else if (!carouselPaused) {
-        carouselOffset = (carouselOffset + dt * 0.32) % n;
-      }
+        if (Math.abs(diff) < 0.01) { carouselOffset = ((carouselTarget % n) + n) % n; carouselTarget = null; }
+        else { carouselOffset += diff * Math.min(1, dt * 7); }
+      } else if (!carouselPaused) { carouselOffset = (carouselOffset + dt * 0.32) % n; }
       const norm = ((carouselOffset % n) + n) % n;
       let closestIdx = 0, closestDist = 999;
       for (let i = 0; i < n; i++) {
@@ -1481,17 +1483,12 @@
       if (!win.classList.contains('hidden')) wakePigeonFromSleep();
       else scheduleSleepAfterIdle();
     }
-    function openAiChat() {
-      document.getElementById('aiChatWindow').classList.remove('hidden');
-      wakePigeonFromSleep();
-    }
+    function openAiChat() { document.getElementById('aiChatWindow').classList.remove('hidden'); wakePigeonFromSleep(); }
     function handleAiChatSubmit(e) {
       e.preventDefault(); const i = document.getElementById('aiChatInput'); const t = i.value.trim(); if (!t) return; i.value = '';
       const box = document.getElementById('aiChatMessages');
       const termMatch = GLOSSARY_TERMS.find(g => g.en.toLowerCase().includes(t.toLowerCase()) || g.th.toLowerCase().includes(t.toLowerCase()));
-      const reply = termMatch
-        ? `คำศัพท์ที่เกี่ยวข้อง: <b>${termMatch.en}</b> (${termMatch.th}) — ${termMatch.desc}`
-        : `มีบทเรียนทั้งหมด ${getTotalLessonsCount()} รายการ และตารางสอน ${teachingSchedules.length} รายการในระบบจริงครับ`;
+      const reply = termMatch ? `คำศัพท์ที่เกี่ยวข้อง: <b>${termMatch.en}</b> (${termMatch.th}) — ${termMatch.desc}` : `มีบทเรียนทั้งหมด ${getTotalLessonsCount()} รายการ และตารางสอน ${teachingSchedules.length} รายการในระบบจริงครับ`;
       box.innerHTML += `<div class="text-right"><span class="inline-block bg-primary text-white px-3.5 py-2 rounded-2xl">${t}</span></div>`;
       box.innerHTML += `<div class="text-left"><span class="inline-block bg-white border border-bordergray px-3.5 py-2 rounded-2xl">${reply}</span></div>`;
       box.scrollTop = box.scrollHeight;
@@ -1499,14 +1496,11 @@
     function openContactModal() { document.getElementById('contactModal').classList.remove('hidden'); }
     function closeContactModal() { document.getElementById('contactModal').classList.add('hidden'); }
 
-    // --- AUTH, SCHEDULES & LIVE CLASSROOM ---
+    // --- AUTH, OAUTH PRIORITY & LIVE CLASSROOM ---
     let authMode = 'login';
     let usersRegistry = loadJson(STORAGE_KEYS.users, []);
     let currentUser = loadJson(STORAGE_KEYS.session, null);
-    let liveCamStream = null;
-    let liveScreenStream = null;
-    let isMicEnabled = false;
-    let isLiveSessionActive = true;
+    let liveCamStream = null, liveScreenStream = null, isMicEnabled = false, isLiveSessionActive = true;
     let teachingSchedules = loadJson(STORAGE_KEYS.schedules, []);
     let liveEvents = loadJson(STORAGE_KEYS.events, []);
     let liveAttendance = loadJson(STORAGE_KEYS.attendance, []);
@@ -1520,26 +1514,15 @@
       el.classList.toggle('hidden', !msg);
     }
 
-    function openAuthModal(mode = 'login') {
-      switchAuthMode(mode);
-      showAuthError('');
-      document.getElementById('authModal').classList.remove('hidden');
-    }
+    function openAuthModal(mode = 'login') { switchAuthMode(mode); showAuthError(''); document.getElementById('authModal').classList.remove('hidden'); }
     function closeAuthModal() { document.getElementById('authModal').classList.add('hidden'); }
-    function openForgotModal() {
-      closeAuthModal();
-      document.getElementById('forgotEmailPreview').classList.add('hidden');
-      document.getElementById('forgotModal').classList.remove('hidden');
-    }
+    function openForgotModal() { closeAuthModal(); document.getElementById('forgotEmailPreview').classList.add('hidden'); document.getElementById('forgotModal').classList.remove('hidden'); }
 
     async function simulateForgotPasswordEmail() {
       const email = document.getElementById('forgotEmailInput').value.trim().toLowerCase();
       if (!email) { alert('กรุณากรอกอีเมล'); return; }
       const user = usersRegistry.find(u => (u.email || '').toLowerCase() === email);
-      if (!user) {
-        alert('ไม่พบบัญชีที่ใช้อีเมลนี้ในระบบ กรุณาสมัครสมาชิกก่อน');
-        return;
-      }
+      if (!user) { alert('ไม่พบบัญชีที่ใช้อีเมลนี้ในระบบ กรุณาสมัครสมาชิกก่อน'); return; }
       const tempPass = 'CA-' + Math.random().toString(36).slice(2, 8).toUpperCase();
       user.passwordHash = await hashPassword(tempPass);
       saveJson(STORAGE_KEYS.users, usersRegistry);
@@ -1560,25 +1543,22 @@
       showAuthError('');
     }
 
-    function handleSocialLogin(provider, emoji) {
+    async function handleOAuthLogin(providerKey) {
+      showAuthError('');
       const role = document.querySelector('input[name="authRole"]:checked')?.value || 'นักศึกษา';
-      const username = 'sso_' + provider.toLowerCase().replace(/[^a-z0-9]+/g, '_');
-      const existing = usersRegistry.find(u => u.username === username);
-      const userObj = existing || {
-        username,
-        fullName: provider,
-        name: provider,
-        email: '',
-        role,
-        emoji,
-        provider,
-        purpose: 'เข้าสู่ระบบผ่าน ' + provider
-      };
-      if (!existing) {
-        usersRegistry.push(userObj);
+      try {
+        if (typeof window.signInWithProviderOAuth !== 'function') {
+          throw new Error('โมดูล OAuth ยังไม่พร้อมใช้งาน');
+        }
+        const userObj = await window.signInWithProviderOAuth(providerKey, role);
+        const idx = usersRegistry.findIndex(u => u.username === userObj.username && u.provider === userObj.provider);
+        if (idx >= 0) usersRegistry[idx] = { ...usersRegistry[idx], ...userObj };
+        else usersRegistry.push(userObj);
         saveJson(STORAGE_KEYS.users, usersRegistry);
+        completeLogin(userObj);
+      } catch (err) {
+        showAuthError(err?.message || 'ไม่สามารถเข้าสู่ระบบผ่านผู้ให้บริการได้');
       }
-      completeLogin(userObj);
     }
 
     async function handleEmailAuthSubmit(e) {
@@ -1590,26 +1570,14 @@
       const pwHash = await hashPassword(password);
 
       if (authMode === 'register') {
-        if (usersRegistry.some(u => u.username.toLowerCase() === username.toLowerCase())) {
-          showAuthError('Username นี้มีผู้ใช้งานแล้ว กรุณาเลือกชื่ออื่น');
-          return;
-        }
+        if (usersRegistry.some(u => u.username.toLowerCase() === username.toLowerCase())) { showAuthError('Username นี้มีผู้ใช้งานแล้ว กรุณาเลือกชื่ออื่น'); return; }
         const prefix = document.getElementById('authPrefix').value;
         const first = document.getElementById('authFirstName').value.trim() || username;
         const last = document.getElementById('authLastName').value.trim();
         const email = document.getElementById('authEmail').value.trim().toLowerCase();
         const checkedPurposes = Array.from(document.querySelectorAll('input[name="authPurpose"]:checked')).map(el => el.value);
         const fullName = `${prefix}${first}${last ? ' ' + last : ''}`.trim();
-        const userObj = {
-          username,
-          email,
-          passwordHash: pwHash,
-          fullName,
-          name: fullName,
-          role,
-          emoji: role === 'อาจารย์' ? '👨‍🏫' : '🎓',
-          purpose: checkedPurposes.length ? checkedPurposes.join(', ') : 'ศึกษาเรียนรู้ด้วยตนเอง'
-        };
+        const userObj = { username, email, passwordHash: pwHash, fullName, name: fullName, role, emoji: role === 'อาจารย์' ? '👨‍🏫' : '🎓', purpose: checkedPurposes.length ? checkedPurposes.join(', ') : 'ศึกษาเรียนรู้ด้วยตนเอง' };
         usersRegistry.push(userObj);
         saveJson(STORAGE_KEYS.users, usersRegistry);
         completeLogin(userObj);
@@ -1617,37 +1585,48 @@
       }
 
       const found = usersRegistry.find(u => u.username.toLowerCase() === username.toLowerCase());
-      if (!found) {
-        showAuthError('ไม่พบบัญชีนี้ในระบบ กรุณาสมัครสมาชิกก่อนเริ่มใช้งาน');
-        return;
-      }
-      if (found.passwordHash && found.passwordHash !== pwHash) {
-        showAuthError('รหัสผ่านไม่ถูกต้อง');
-        return;
-      }
+      if (!found) { showAuthError('ไม่พบบัญชีนี้ในระบบ กรุณาสมัครสมาชิกก่อนเริ่มใช้งาน'); return; }
+      if (found.passwordHash && found.passwordHash !== pwHash) { showAuthError('รหัสผ่านไม่ถูกต้อง'); return; }
       found.role = role;
       found.emoji = role === 'อาจารย์' ? '👨‍🏫' : '🎓';
       saveJson(STORAGE_KEYS.users, usersRegistry);
       completeLogin(found);
     }
 
+    function applyUserNavUI(user) {
+      const avatarImg = document.getElementById('navAvatarImg');
+      const emojiEl = document.getElementById('userAvatarEmoji');
+      if (user.photoURL) {
+        avatarImg.src = user.photoURL;
+        avatarImg.classList.remove('hidden');
+        emojiEl.classList.add('hidden');
+      } else {
+        avatarImg.classList.add('hidden');
+        emojiEl.classList.remove('hidden');
+        emojiEl.textContent = user.emoji || '🎓';
+      }
+      document.getElementById('authNavBtn').classList.add('hidden');
+      const pill = document.getElementById('userProfilePill');
+      pill.classList.remove('hidden');
+      pill.classList.add('flex');
+      document.getElementById('userDisplayName').textContent = user.fullName || user.name || user.username;
+    }
+
     function completeLogin(user) {
       currentUser = {
+        uid: user.uid || '',
+        provider: user.provider || 'local',
         username: user.username,
         email: user.email || '',
         fullName: user.fullName || user.name || user.username,
         name: user.fullName || user.name || user.username,
+        photoURL: user.photoURL || '',
         role: user.role || 'นักศึกษา',
         emoji: user.emoji || '🎓',
         purpose: user.purpose || ''
       };
       saveJson(STORAGE_KEYS.session, currentUser);
-      document.getElementById('authNavBtn').classList.add('hidden');
-      const pill = document.getElementById('userProfilePill');
-      pill.classList.remove('hidden');
-      pill.classList.add('flex');
-      document.getElementById('userAvatarEmoji').textContent = currentUser.emoji;
-      document.getElementById('userDisplayName').textContent = currentUser.fullName;
+      applyUserNavUI(currentUser);
       closeAuthModal();
       renderFeedbackList();
       if (currentDiscipline) renderDisciplineContent(currentDiscipline);
@@ -1657,7 +1636,8 @@
       }
     }
 
-    function logoutUser() {
+    async function logoutUser() {
+      try { if (typeof window.signOutFirebaseOAuth === 'function') await window.signOutFirebaseOAuth(); } catch (_) {}
       currentUser = null;
       localStorage.removeItem(STORAGE_KEYS.session);
       document.getElementById('authNavBtn').classList.remove('hidden');
@@ -1670,57 +1650,39 @@
 
     function openProfileView() {
       if (!currentUser) { openAuthModal('login'); return; }
-      alert(`โปรไฟล์: ${currentUser.fullName}\nUsername: ${currentUser.username}\nบทบาท: ${currentUser.role}\nจุดประสงค์: ${currentUser.purpose || '-'}`);
+      alert(`โปรไฟล์: ${currentUser.fullName}\nผู้ให้บริการ: ${currentUser.provider || 'local'}\nบทบาท: ${currentUser.role}\nอีเมล: ${currentUser.email || '-'}`);
     }
 
     function recordAttendanceForCurrentUser() {
       if (!currentUser) return;
-      const entry = {
-        user: currentUser.fullName,
-        role: currentUser.role,
-        time: new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })
-      };
-      liveAttendance.unshift(entry);
+      liveAttendance.unshift({ user: currentUser.fullName, role: currentUser.role, time: new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) });
       liveAttendance = liveAttendance.slice(0, 50);
       saveJson(STORAGE_KEYS.attendance, liveAttendance);
       renderAttendanceList();
     }
-
     function renderAttendanceList() {
       const el = document.getElementById('liveAttendanceList');
       if (!el) return;
-      if (!liveAttendance.length) {
-        el.innerHTML = 'ยังไม่มีผู้เช็กชื่อในรอบนี้';
-        return;
-      }
+      if (!liveAttendance.length) { el.innerHTML = 'ยังไม่มีผู้เช็กชื่อในรอบนี้'; return; }
       el.innerHTML = liveAttendance.map(a => `<div class="p-2 rounded-xl bg-canvas border border-bordergray flex items-center justify-between gap-2"><span class="font-semibold text-ink truncate">${a.user}</span><span class="text-[10px] text-primary shrink-0">${a.time} น.</span></div>`).join('');
     }
-
     function renderTeachingSchedules() {
       const tbody = document.getElementById('teachingScheduleBody');
       const badge = document.getElementById('scheduleCountBadge');
       if (badge) badge.textContent = `${teachingSchedules.length} รายการ`;
       if (!tbody) return;
       const isAdmin = currentUser && currentUser.role === 'อาจารย์';
-      if (!teachingSchedules.length) {
-        tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-muted">ยังไม่มีตารางการสอนในระบบ — เพิ่มรายการด้านบนได้เลย</td></tr>`;
-        return;
-      }
+      if (!teachingSchedules.length) { tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-muted">ยังไม่มีตารางการสอนในระบบ — เพิ่มรายการด้านบนได้เลย</td></tr>`; return; }
       tbody.innerHTML = teachingSchedules.map(s => `
         <tr>
           <td class="p-3 font-medium">${s.slot}</td>
           <td class="p-3">${s.topic}</td>
           <td class="p-3 text-primaryDark font-semibold">${s.instructor}</td>
-          <td class="p-3">
-            <button type="button" onclick="toggleScheduleStatus('${s.id}')" class="px-2.5 py-0.5 rounded-full font-bold ${s.live ? 'bg-emerald-100 text-emerald-700' : 'bg-primaryLight text-primaryDark'}">${s.live ? 'กำลังสอน' : 'กำหนดการ'}</button>
-          </td>
-          <td class="p-3 text-right">
-            ${isAdmin ? `<button type="button" onclick="deleteTeachingSchedule('${s.id}')" class="text-red-600 hover:underline font-bold">ลบ</button>` : '<span class="text-muted">-</span>'}
-          </td>
+          <td class="p-3"><button type="button" onclick="toggleScheduleStatus('${s.id}')" class="px-2.5 py-0.5 rounded-full font-bold ${s.live ? 'bg-emerald-100 text-emerald-700' : 'bg-primaryLight text-primaryDark'}">${s.live ? 'กำลังสอน' : 'กำหนดการ'}</button></td>
+          <td class="p-3 text-right">${isAdmin ? `<button type="button" onclick="deleteTeachingSchedule('${s.id}')" class="text-red-600 hover:underline font-bold">ลบ</button>` : '<span class="text-muted">-</span>'}</td>
         </tr>
       `).join('');
     }
-
     function addTeachingSchedule(e) {
       e.preventDefault();
       if (!currentUser || currentUser.role !== 'อาจารย์') { openAuthModal('login'); return; }
@@ -1733,24 +1695,17 @@
       e.target.reset();
       renderTeachingSchedules();
     }
-
     function toggleScheduleStatus(id) {
       if (!currentUser || currentUser.role !== 'อาจารย์') return;
       const item = teachingSchedules.find(s => s.id === id);
-      if (item) {
-        item.live = !item.live;
-        saveJson(STORAGE_KEYS.schedules, teachingSchedules);
-        renderTeachingSchedules();
-      }
+      if (item) { item.live = !item.live; saveJson(STORAGE_KEYS.schedules, teachingSchedules); renderTeachingSchedules(); }
     }
-
     function deleteTeachingSchedule(id) {
       if (!currentUser || currentUser.role !== 'อาจารย์') return;
       teachingSchedules = teachingSchedules.filter(s => s.id !== id);
       saveJson(STORAGE_KEYS.schedules, teachingSchedules);
       renderTeachingSchedules();
     }
-
     function openLiveClassroom() {
       if (!currentUser) { openAuthModal('login'); return; }
       currentDiscipline = null;
@@ -1764,7 +1719,6 @@
       renderDisciplineTabBar();
       window.scrollTo(0, 0);
     }
-
     function updateLiveStageVisibility() {
       const camVideo = document.getElementById('cameraVideo');
       const screenVideo = document.getElementById('screenVideo');
@@ -1788,59 +1742,35 @@
       document.getElementById('liveMicBadge').classList.toggle('hidden', !isMicEnabled);
       document.getElementById('liveScreenBadge').classList.toggle('hidden', !hasScreen);
     }
-
     async function toggleLiveCamera() {
-      if (liveCamStream && liveCamStream.getVideoTracks().length > 0) {
-        liveCamStream.getVideoTracks().forEach((t) => t.stop()); liveCamStream = null;
-        document.getElementById('cameraVideo').srcObject = null;
-        updateLiveStageVisibility(); return;
-      }
-      try {
-        liveCamStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: isMicEnabled });
-        document.getElementById('cameraVideo').srcObject = liveCamStream;
-        updateLiveStageVisibility();
-      } catch (err) { alert('ไม่สามารถเปิดกล้องได้'); }
+      if (liveCamStream && liveCamStream.getVideoTracks().length > 0) { liveCamStream.getVideoTracks().forEach((t) => t.stop()); liveCamStream = null; document.getElementById('cameraVideo').srcObject = null; updateLiveStageVisibility(); return; }
+      try { liveCamStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: isMicEnabled }); document.getElementById('cameraVideo').srcObject = liveCamStream; updateLiveStageVisibility(); }
+      catch (err) { alert('ไม่สามารถเปิดกล้องได้'); }
     }
-
     async function toggleLiveMic() { isMicEnabled = !isMicEnabled; updateLiveStageVisibility(); }
-
     async function toggleScreenShare() {
-      if (liveScreenStream) {
-        liveScreenStream.getTracks().forEach((t) => t.stop()); liveScreenStream = null;
-        document.getElementById('screenVideo').srcObject = null;
-        updateLiveStageVisibility(); return;
-      }
-      try {
-        liveScreenStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
-        document.getElementById('screenVideo').srcObject = liveScreenStream;
-        updateLiveStageVisibility();
-      } catch (err) { alert('ยกเลิกการแชร์หน้าจอ'); }
+      if (liveScreenStream) { liveScreenStream.getTracks().forEach((t) => t.stop()); liveScreenStream = null; document.getElementById('screenVideo').srcObject = null; updateLiveStageVisibility(); return; }
+      try { liveScreenStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true }); document.getElementById('screenVideo').srcObject = liveScreenStream; updateLiveStageVisibility(); }
+      catch (err) { alert('ยกเลิกการแชร์หน้าจอ'); }
     }
-
     function stopAllLiveMedia() {
       if (liveCamStream) { liveCamStream.getTracks().forEach((t) => t.stop()); liveCamStream = null; }
       if (liveScreenStream) { liveScreenStream.getTracks().forEach((t) => t.stop()); liveScreenStream = null; }
       isMicEnabled = false;
       updateLiveStageVisibility();
     }
-
     function copyLiveRoomLink() {
       const code = document.getElementById('liveRoomCode').textContent;
       navigator.clipboard?.writeText(`${location.origin}${location.pathname}?live=${encodeURIComponent(code)}`);
       alert('คัดลอกลิงก์ห้องเรียน ' + code + ' แล้ว');
     }
-
     function renderLiveChatLogs() {
       const box = document.getElementById('liveChatMessages');
       if (!box) return;
-      if (!liveChatLogs.length) {
-        box.innerHTML = `<div class="bg-white border border-bordergray rounded-2xl p-3 text-muted">ยังไม่มีข้อความในห้องสดรอบนี้</div>`;
-        return;
-      }
+      if (!liveChatLogs.length) { box.innerHTML = `<div class="bg-white border border-bordergray rounded-2xl p-3 text-muted">ยังไม่มีข้อความในห้องสดรอบนี้</div>`; return; }
       box.innerHTML = liveChatLogs.map(m => `<div class="bg-primaryLight/60 border border-primary/20 rounded-2xl p-3"><span class="font-bold text-primaryDark">${m.sender}:</span><p class="text-ink mt-0.5">${m.text}</p></div>`).join('');
       box.scrollTop = box.scrollHeight;
     }
-
     function sendLiveChatMessage(e) {
       e.preventDefault();
       if (!isLiveSessionActive || !currentUser) return;
@@ -1852,7 +1782,6 @@
       saveJson(STORAGE_KEYS.chatLogs, liveChatLogs);
       renderLiveChatLogs();
     }
-
     function switchLiveMode(mode) {
       const isTeach = mode === 'teach';
       document.getElementById('liveTeachPanel').classList.toggle('hidden', !isTeach);
@@ -1860,7 +1789,6 @@
       document.getElementById('btnLiveModeTeach').className = isTeach ? 'px-5 py-2.5 rounded-xl bg-primary text-white text-xs sm:text-sm font-semibold transition' : 'px-5 py-2.5 rounded-xl bg-canvas text-ink text-xs sm:text-sm font-semibold transition';
       document.getElementById('btnLiveModeEvent').className = !isTeach ? 'px-5 py-2.5 rounded-xl bg-accent text-white text-xs sm:text-sm font-semibold transition' : 'px-5 py-2.5 rounded-xl bg-canvas text-ink text-xs sm:text-sm font-semibold transition';
     }
-
     function toggleLiveSessionActive() {
       isLiveSessionActive = !isLiveSessionActive;
       const btn = document.getElementById('btnToggleLiveActive');
@@ -1868,26 +1796,19 @@
       document.getElementById('liveChatInput').disabled = !isLiveSessionActive;
       document.getElementById('liveChatSendBtn').disabled = !isLiveSessionActive;
       if (isLiveSessionActive) {
-        btn.textContent = '🟢 กำลังมีการสอน (แชทเปิดอยู่)';
-        btn.className = 'px-3.5 py-1.5 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold border border-emerald-300 transition';
+        btn.textContent = '🟢 กำลังมีการสอน (แชทเปิดอยู่)'; btn.className = 'px-3.5 py-1.5 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold border border-emerald-300 transition';
         pill.textContent = 'เปิดใช้งาน'; pill.className = 'text-[11px] font-semibold bg-white px-2.5 py-0.5 rounded-full text-emerald-600';
       } else {
-        btn.textContent = '🔴 ไม่มีการสอน (ปิดระบบแชทแล้ว)';
-        btn.className = 'px-3.5 py-1.5 rounded-full bg-red-100 text-red-700 text-xs font-bold border border-red-300 transition';
+        btn.textContent = '🔴 ไม่มีการสอน (ปิดระบบแชทแล้ว)'; btn.className = 'px-3.5 py-1.5 rounded-full bg-red-100 text-red-700 text-xs font-bold border border-red-300 transition';
         pill.textContent = 'ปิดแชท'; pill.className = 'text-[11px] font-semibold bg-white px-2.5 py-0.5 rounded-full text-red-600';
       }
     }
-
     function renderLiveSharedFiles() {
       const list = document.getElementById('liveSharedFilesList');
       if (!list) return;
-      if (!liveSharedFiles.length) {
-        list.innerHTML = 'ยังไม่มีไฟล์ที่อัปโหลดในขณะนี้';
-        return;
-      }
+      if (!liveSharedFiles.length) { list.innerHTML = 'ยังไม่มีไฟล์ที่อัปโหลดในขณะนี้'; return; }
       list.innerHTML = liveSharedFiles.map(f => `<div class="p-2.5 rounded-xl bg-canvas border border-bordergray flex items-center justify-between gap-2"><span class="truncate font-medium text-ink">📄 ${f.name}</span><span class="text-[10px] text-primary font-bold shrink-0">${f.by}</span></div>`).join('');
     }
-
     function handleLiveFileUpload(e) {
       const file = e.target.files?.[0];
       if (!file) return;
@@ -1895,17 +1816,12 @@
       saveJson(STORAGE_KEYS.sharedFiles, liveSharedFiles);
       renderLiveSharedFiles();
     }
-
     function renderLiveEventsList() {
       const el = document.getElementById('liveEventsList');
       if (!el) return;
-      if (!liveEvents.length) {
-        el.innerHTML = `<div class="p-4 rounded-2xl bg-canvas border border-bordergray text-muted">ยังไม่มีตารางไลฟ์สดที่บันทึกไว้</div>`;
-        return;
-      }
+      if (!liveEvents.length) { el.innerHTML = `<div class="p-4 rounded-2xl bg-canvas border border-bordergray text-muted">ยังไม่มีตารางไลฟ์สดที่บันทึกไว้</div>`; return; }
       el.innerHTML = liveEvents.map((ev) => `<div class="p-3 rounded-2xl bg-canvas border border-bordergray flex items-start justify-between gap-2"><div><div class="font-bold text-ink">${ev.topic}</div><div class="text-[11px] text-muted mt-0.5">📅 ${ev.date} • ⏰ ${ev.time} น. • โดย ${ev.host}</div></div>${currentUser && currentUser.role === 'อาจารย์' ? `<button type="button" onclick="deleteLiveEvent('${ev.id}')" class="text-[11px] text-red-600 hover:underline font-bold">ลบ</button>` : ''}</div>`).join('');
     }
-
     function registerLiveEvent(e) {
       e.preventDefault();
       if (!currentUser) { openAuthModal('login'); return; }
@@ -1917,7 +1833,6 @@
       renderLiveEventsList();
       e.target.reset();
     }
-
     function deleteLiveEvent(id) {
       if (!currentUser || currentUser.role !== 'อาจารย์') return;
       liveEvents = liveEvents.filter(ev => ev.id !== id);
@@ -1956,39 +1871,20 @@
     }
 
     const PIGEON_PROMPTS = [
-      'สวัสดี! พิราบแชทบอทพร้อมช่วยแล้ว ✨',
-      'อยากเริ่มเรียนศาสตร์ไหน ทักมาถามได้เลย 💬',
-      'ติดตรงเขียนบทหรือเล่าเรื่อง? มาคุยกันนะ ✍️',
-      'ลองแวะดูเทคนิคกราฟิก & แอนิเมชันไหม 🎨',
-      'มีคำศัพท์นิเทศฯ ที่สงสัย ให้ช่วยแปลไหม 📖',
-      'กำลังตัดต่อหรือจัดแสง? ถามพิราบ AI ได้เลย 🎬',
-      'อยากได้ไอเดียทำพอดแคสต์หรือเสียงประกอบไหม 🎧',
-      'ปรึกษาเรื่อง PR และปั้นแบรนด์กันเถอะ 📢',
-      'กดเลือกศาสตร์ด้านบน แล้วมาลุยพร้อมกันนะ 🚀',
-      'พร้อมติวเข้มหรือยัง? คลิกแชทได้เลย 🕊️'
+      'สวัสดี! พิราบแชทบอทพร้อมช่วยแล้ว ✨', 'อยากเริ่มเรียนศาสตร์ไหน ทักมาถามได้เลย 💬', 'ติดตรงเขียนบทหรือเล่าเรื่อง? มาคุยกันนะ ✍️',
+      'ลองแวะดูเทคนิคกราฟิก & แอนิเมชันไหม 🎨', 'มีคำศัพท์นิเทศฯ ที่สงสัย ให้ช่วยแปลไหม 📖', 'กำลังตัดต่อหรือจัดแสง? ถามพิราบ AI ได้เลย 🎬',
+      'อยากได้ไอเดียทำพอดแคสต์หรือเสียงประกอบไหม 🎧', 'ปรึกษาเรื่อง PR และปั้นแบรนด์กันเถอะ 📢', 'กดเลือกศาสตร์ด้านบน แล้วมาลุยพร้อมกันนะ 🚀', 'พร้อมติวเข้มหรือยัง? คลิกแชทได้เลย 🕊️'
     ];
 
-    let pigeonFeatherStreamTimer = null;
-    let lastFeatherPointer = null;
-
+    let pigeonFeatherStreamTimer = null, lastFeatherPointer = null;
     function createRealisticFeatherSVG(id, baseColor, shadeColor, tintColor) {
       return `<svg viewBox="0 0 96 36" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <defs>
-          <linearGradient id="fgrad-${id}" x1="0%" y1="50%" x2="100%" y2="50%">
-            <stop offset="0%" stop-color="${baseColor}" />
-            <stop offset="55%" stop-color="${tintColor}" />
-            <stop offset="100%" stop-color="${shadeColor}" />
-          </linearGradient>
-        </defs>
-        <path d="M5,19 C10,12 17,11 23,15 C18,17 13,18 9,19 Z" fill="${baseColor}" opacity="0.92"/>
-        <path d="M6,20 C12,26 18,26 24,22 C19,21 14,20 9,20 Z" fill="${shadeColor}" opacity="0.8"/>
-        <path d="M8,19 C20,6 45,3 88,11 C79,15 70,17 60,18 C43,20 26,21 8,19 Z" fill="url(#fgrad-${id})"/>
-        <path d="M8,19 C22,29 46,32 82,20 C70,19 58,19 46,19 C32,19 20,19 8,19 Z" fill="${shadeColor}" opacity="0.72"/>
-        <path d="M36,24 L39,28 M48,24 L52,28 M60,23 L64,26 M71,21 L75,23" stroke="${baseColor}" stroke-width="1.2" stroke-linecap="round" opacity="0.75"/>
-        <path d="M3,20 Q45,17 90,11" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" opacity="0.95"/>
+        <defs><linearGradient id="fgrad-${id}" x1="0%" y1="50%" x2="100%" y2="50%"><stop offset="0%" stop-color="${baseColor}" /><stop offset="55%" stop-color="${tintColor}" /><stop offset="100%" stop-color="${shadeColor}" /></linearGradient></defs>
+        <path d="M5,19 C10,12 17,11 23,15 C18,17 13,18 9,19 Z" fill="${baseColor}" opacity="0.92"/><path d="M6,20 C12,26 18,26 24,22 C19,21 14,20 9,20 Z" fill="${shadeColor}" opacity="0.8"/>
+        <path d="M8,19 C20,6 45,3 88,11 C79,15 70,17 60,18 C43,20 26,21 8,19 Z" fill="url(#fgrad-${id})"/><path d="M8,19 C22,29 46,32 82,20 C70,19 58,19 46,19 C32,19 20,19 8,19 Z" fill="${shadeColor}" opacity="0.72"/>
+        <path d="M36,24 L39,28 M48,24 L52,28 M60,23 L64,26 M71,21 L75,23" stroke="${baseColor}" stroke-width="1.2" stroke-linecap="round" opacity="0.75"/><path d="M3,20 Q45,17 90,11" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" opacity="0.95"/>
       </svg>`;
     }
-
     function spawnFeathers(e, count = 6) {
       if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
       const stage = document.querySelector('.pigeon-stage-box');
@@ -1996,7 +1892,6 @@
       const originX = (e && typeof e.clientX === 'number') ? e.clientX : (rect ? rect.left + rect.width * 0.5 : window.innerWidth * 0.78);
       const originY = (e && typeof e.clientY === 'number') ? e.clientY : (rect ? rect.top + rect.height * 0.42 : window.innerHeight * 0.42);
       const palettes = [['#FFFFFF', '#DDD6FE', '#F5F3FF'], ['#FFFFFF', '#FBCFE8', '#FDF2F8'], ['#FFFFFF', '#BAE6FD', '#F0F9FF'], ['#FAF5FF', '#E9D5FF', '#FFFFFF']];
-
       for (let i = 0; i < count; i++) {
         const el = document.createElement('div');
         el.className = 'feather-particle';
@@ -2004,52 +1899,34 @@
         const width = isHeroFeather ? (46 + Math.random() * 24) : (28 + Math.random() * 22);
         const height = Math.round(width * 0.375);
         const [baseColor, shadeColor, tintColor] = palettes[i % palettes.length];
-        el.style.width = `${width.toFixed(0)}px`;
-        el.style.height = `${height}px`;
+        el.style.width = `${width.toFixed(0)}px`; el.style.height = `${height}px`;
         el.innerHTML = createRealisticFeatherSVG(`${Date.now()}-${i}-${Math.random().toString(36).slice(2,6)}`, baseColor, shadeColor, tintColor);
         document.body.appendChild(el);
-
         const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.9;
         const speed = 135 + Math.random() * 165;
-        let vx = Math.cos(angle) * speed;
-        let vy = Math.sin(angle) * speed - 45;
-        let x = originX - width / 2;
-        let y = originY - height / 2;
-        let rot = (Math.random() - 0.5) * 70;
-        let vRot = (Math.random() - 0.5) * 240;
-        const phase = Math.random() * Math.PI * 2;
-        const swayAmp = 26 + Math.random() * 34;
-        const swayFreq = 2.4 + Math.random() * 1.8;
-        const life = 1.95 + Math.random() * 0.95;
-        const startTime = performance.now();
-        let lastTime = startTime;
-
+        let vx = Math.cos(angle) * speed, vy = Math.sin(angle) * speed - 45;
+        let x = originX - width / 2, y = originY - height / 2;
+        let rot = (Math.random() - 0.5) * 70, vRot = (Math.random() - 0.5) * 240;
+        const phase = Math.random() * Math.PI * 2, swayAmp = 26 + Math.random() * 34, swayFreq = 2.4 + Math.random() * 1.8, life = 1.95 + Math.random() * 0.95;
+        const startTime = performance.now(); let lastTime = startTime;
         function step(now) {
-          const dt = Math.min(0.035, (now - lastTime) / 1000);
-          lastTime = now;
-          const elapsed = (now - startTime) / 1000;
-          const t = Math.min(1, elapsed / life);
-          vy += 240 * dt;
-          vx *= Math.pow(0.28, dt);
-          vy = Math.min(vy, 115);
+          const dt = Math.min(0.035, (now - lastTime) / 1000); lastTime = now;
+          const elapsed = (now - startTime) / 1000; const t = Math.min(1, elapsed / life);
+          vy += 240 * dt; vx *= Math.pow(0.28, dt); vy = Math.min(vy, 115);
           const swayVx = Math.cos(elapsed * swayFreq + phase) * swayAmp;
-          x += (vx + swayVx) * dt;
-          y += vy * dt;
+          x += (vx + swayVx) * dt; y += vy * dt;
           const targetRot = Math.sin(elapsed * swayFreq + phase) * 34 + vx * 0.14;
           rot += (targetRot - rot) * Math.min(1, dt * 6) + vRot * dt * 0.25;
           let opacity = 1;
-          if (t < 0.1) opacity = t / 0.1;
-          else if (t > 0.58) opacity = Math.max(0, 1 - (t - 0.58) / 0.42);
+          if (t < 0.1) opacity = t / 0.1; else if (t > 0.58) opacity = Math.max(0, 1 - (t - 0.58) / 0.42);
           const scale = 0.72 + Math.sin(Math.min(1, t * 1.3) * Math.PI * 0.5) * 0.34;
           el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${rot.toFixed(1)}deg) scale(${scale.toFixed(2)})`;
           el.style.opacity = opacity.toFixed(3);
-          if (elapsed < life) requestAnimationFrame(step);
-          else el.remove();
+          if (elapsed < life) requestAnimationFrame(step); else el.remove();
         }
         requestAnimationFrame(step);
       }
     }
-
     function startPigeonClickFeatherStream(e) {
       wakePigeonFromSleep();
       if (e) { e.stopPropagation(); lastFeatherPointer = { clientX: e.clientX, clientY: e.clientY }; }
@@ -2057,31 +1934,16 @@
       if (pigeonFeatherStreamTimer) clearInterval(pigeonFeatherStreamTimer);
       pigeonFeatherStreamTimer = setInterval(() => { spawnFeathers(lastFeatherPointer, 3); }, 170);
     }
-
-    function stopPigeonClickFeatherStream() {
-      if (pigeonFeatherStreamTimer) { clearInterval(pigeonFeatherStreamTimer); pigeonFeatherStreamTimer = null; }
-    }
-
-    function handlePigeonStageClick(e) {
-      wakePigeonFromSleep();
-      if (e) e.stopPropagation();
-      spawnFeathers({ clientX: e.clientX, clientY: e.clientY }, 5);
-      setTimeout(() => stopPigeonClickFeatherStream(), 650);
-    }
-
+    function stopPigeonClickFeatherStream() { if (pigeonFeatherStreamTimer) { clearInterval(pigeonFeatherStreamTimer); pigeonFeatherStreamTimer = null; } }
+    function handlePigeonStageClick(e) { wakePigeonFromSleep(); if (e) e.stopPropagation(); spawnFeathers({ clientX: e.clientX, clientY: e.clientY }, 5); setTimeout(() => stopPigeonClickFeatherStream(), 650); }
     function startSpeechBubbleRotation() {
       const bubble = document.getElementById('heroSpeechBubble');
       if (!bubble) return;
-      let idx = 0;
-      bubble.textContent = PIGEON_PROMPTS[idx];
+      let idx = 0; bubble.textContent = PIGEON_PROMPTS[idx];
       setInterval(() => {
         if (isFlapping || isSleeping) return;
         bubble.classList.add('is-fading');
-        setTimeout(() => {
-          idx = (idx + 1) % PIGEON_PROMPTS.length;
-          bubble.textContent = PIGEON_PROMPTS[idx];
-          bubble.classList.remove('is-fading');
-        }, 280);
+        setTimeout(() => { idx = (idx + 1) % PIGEON_PROMPTS.length; bubble.textContent = PIGEON_PROMPTS[idx]; bubble.classList.remove('is-fading'); }, 280);
       }, 4000);
     }
 
@@ -2100,17 +1962,14 @@
     ];
 
     let selectedGlossaryLetter = 'ALL';
-
     function initGlossaryAlphabetBars() {
       const enLetters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
       const thLetters = 'กขคฆงจฉชซญฎฏฐฑฒณดตถทธนบปผฝพฟภมยรลวศษสหฬอฮ'.split('');
-      const enBox = document.getElementById('glossaryAlphaEn');
-      const thBox = document.getElementById('glossaryAlphaTh');
+      const enBox = document.getElementById('glossaryAlphaEn'); const thBox = document.getElementById('glossaryAlphaTh');
       if (!enBox || !thBox) return;
       enBox.innerHTML = enLetters.map((l) => `<button onclick="setGlossaryLetter('${l}')" id="gLetter-${l}" class="g-letter-btn w-7 h-7 rounded-lg text-[11px] font-bold bg-canvas text-ink hover:bg-primaryLight hover:text-primaryDark border border-bordergray/60 transition">${l}</button>`).join('');
       thBox.innerHTML = thLetters.map((l) => `<button onclick="setGlossaryLetter('${l}')" id="gLetter-${l}" class="g-letter-btn w-7 h-7 rounded-lg text-[11px] font-bold bg-canvas text-ink hover:bg-accentLight hover:text-accent border border-bordergray/60 transition">${l}</button>`).join('');
     }
-
     function setGlossaryLetter(letter) {
       selectedGlossaryLetter = letter;
       document.querySelectorAll('.g-letter-btn, #gLetter-ALL').forEach((btn) => { btn.classList.remove('bg-primary', 'text-white', 'border-primary'); btn.classList.add('bg-canvas', 'text-ink'); });
@@ -2118,7 +1977,6 @@
       if (activeBtn) { activeBtn.classList.remove('bg-canvas', 'text-ink'); activeBtn.classList.add('bg-primary', 'text-white', 'border-primary'); }
       filterGlossary();
     }
-
     function filterGlossary() {
       const input = document.getElementById('glossarySearchInput');
       const q = (input ? input.value : '').trim().toLowerCase();
@@ -2128,117 +1986,65 @@
         if (selectedGlossaryLetter === 'ALL') return true;
         return /^[A-Z]$/.test(selectedGlossaryLetter) ? t.en.toUpperCase().startsWith(selectedGlossaryLetter) : t.th.startsWith(selectedGlossaryLetter);
       });
-      const badge = document.getElementById('glossaryCountBadge');
-      if (badge) badge.textContent = `${filtered.length} คำ`;
+      const badge = document.getElementById('glossaryCountBadge'); if (badge) badge.textContent = `${filtered.length} คำ`;
       const tbody = document.getElementById('glossaryTableBody');
       if (!filtered.length) { tbody.innerHTML = `<tr><td colspan="4" class="p-10 text-center text-muted text-sm">ไม่พบคำศัพท์ที่ตรงกับเงื่อนไข</td></tr>`; return; }
       tbody.innerHTML = filtered.map((t) => `<tr class="hover:bg-canvas/70 transition"><td class="p-4 font-bold text-primaryDark">${t.en}</td><td class="p-4 font-semibold text-ink">${t.th}</td><td class="p-4"><span class="px-2.5 py-1 rounded-full bg-primaryLight text-primaryDark text-[11px] font-semibold">${t.cat}</span></td><td class="p-4 text-muted leading-relaxed">${t.desc}</td></tr>`).join('');
     }
-
     function openGlossaryView() {
       currentDiscipline = null;
       ['homeView', 'disciplineView', 'liveClassroomView', 'searchResultsSection'].forEach(id => document.getElementById(id).classList.add('hidden'));
       document.getElementById('glossaryView').classList.remove('hidden');
-      renderDisciplineTabBar();
-      initGlossaryAlphabetBars();
-      filterGlossary();
-      window.scrollTo(0, 0);
+      renderDisciplineTabBar(); initGlossaryAlphabetBars(); filterGlossary(); window.scrollTo(0, 0);
     }
 
-    // --- PUBLIC COMMENTS & FEEDBACK ---
     const FEEDBACK_PER_PAGE = 5;
     let currentFeedbackPage = 1;
     let siteFeedbacks = loadJson(STORAGE_KEYS.feedbacks, []);
-
-    function updateAuthPurposeCount() {
-      const count = document.querySelectorAll('input[name="authPurpose"]:checked').length;
-      const el = document.getElementById('authPurposeCount');
-      if (el) el.textContent = `เลือกแล้ว ${count} ข้อ`;
-    }
-
-    function autoExpandTextarea(el) {
-      if (!el) return;
-      el.style.height = 'auto';
-      el.style.height = Math.min(420, Math.max(64, el.scrollHeight)) + 'px';
-    }
-
-    function goToFeedbackPage(page) {
-      const totalPages = Math.max(1, Math.ceil(siteFeedbacks.length / FEEDBACK_PER_PAGE));
-      currentFeedbackPage = Math.min(Math.max(1, page), totalPages);
-      renderFeedbackList();
-      document.getElementById('feedbackSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-
+    function updateAuthPurposeCount() { const count = document.querySelectorAll('input[name="authPurpose"]:checked').length; const el = document.getElementById('authPurposeCount'); if (el) el.textContent = `เลือกแล้ว ${count} ข้อ`; }
+    function autoExpandTextarea(el) { if (!el) return; el.style.height = 'auto'; el.style.height = Math.min(420, Math.max(64, el.scrollHeight)) + 'px'; }
+    function goToFeedbackPage(page) { const totalPages = Math.max(1, Math.ceil(siteFeedbacks.length / FEEDBACK_PER_PAGE)); currentFeedbackPage = Math.min(Math.max(1, page), totalPages); renderFeedbackList(); document.getElementById('feedbackSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     function renderFeedbackPagination(totalPages) {
-      const pag = document.getElementById('feedbackPagination');
-      if (!pag) return;
+      const pag = document.getElementById('feedbackPagination'); if (!pag) return;
       if (siteFeedbacks.length <= FEEDBACK_PER_PAGE) { pag.innerHTML = ''; return; }
       const maxNumPages = Math.min(5, totalPages);
       let html = `<button type="button" onclick="goToFeedbackPage(${currentFeedbackPage - 1})" ${currentFeedbackPage <= 1 ? 'disabled' : ''} class="px-3.5 py-1.5 rounded-full text-xs font-bold border border-bordergray bg-white text-ink disabled:opacity-40 hover:bg-primaryLight transition">← ย้อนกลับ</button>`;
-      for (let p = 1; p <= maxNumPages; p++) {
-        const active = p === currentFeedbackPage;
-        html += `<button type="button" onclick="goToFeedbackPage(${p})" class="w-9 h-9 rounded-full text-xs font-bold transition ${active ? 'bg-gradient-to-r from-primary to-accent text-white shadow-sm' : 'bg-white text-ink border border-bordergray hover:bg-primaryLight'}">${p}</button>`;
-      }
+      for (let p = 1; p <= maxNumPages; p++) { const active = p === currentFeedbackPage; html += `<button type="button" onclick="goToFeedbackPage(${p})" class="w-9 h-9 rounded-full text-xs font-bold transition ${active ? 'bg-gradient-to-r from-primary to-accent text-white shadow-sm' : 'bg-white text-ink border border-bordergray hover:bg-primaryLight'}">${p}</button>`; }
       if (totalPages > 5 && currentFeedbackPage > 5) html += `<span class="px-2 text-xs text-muted">...</span><button type="button" class="w-9 h-9 rounded-full text-xs font-bold bg-gradient-to-r from-primary to-accent text-white">${currentFeedbackPage}</button>`;
       html += `<button type="button" onclick="goToFeedbackPage(${currentFeedbackPage + 1})" ${currentFeedbackPage >= totalPages ? 'disabled' : ''} class="px-3.5 py-1.5 rounded-full text-xs font-bold border border-bordergray bg-white text-ink disabled:opacity-40 hover:bg-primaryLight transition">หน้าถัดไป →</button>`;
       pag.innerHTML = html;
     }
-
     function renderFeedbackList() {
-      const box = document.getElementById('feedbackList');
-      if (!box) return;
-      if (!siteFeedbacks.length) {
-        box.innerHTML = `<div class="bg-canvas rounded-3xl border border-bordergray p-6 text-center text-xs sm:text-sm text-muted">ยังไม่มีความคิดเห็นในระบบ — เข้าสู่ระบบเพื่อฝากข้อความแรกได้เลย</div>`;
-        renderFeedbackPagination(1);
-        return;
-      }
+      const box = document.getElementById('feedbackList'); if (!box) return;
+      if (!siteFeedbacks.length) { box.innerHTML = `<div class="bg-canvas rounded-3xl border border-bordergray p-6 text-center text-xs sm:text-sm text-muted">ยังไม่มีความคิดเห็นในระบบ — เข้าสู่ระบบเพื่อฝากข้อความแรกได้เลย</div>`; renderFeedbackPagination(1); return; }
       const isAdmin = currentUser && currentUser.role === 'อาจารย์';
       const totalPages = Math.max(1, Math.ceil(siteFeedbacks.length / FEEDBACK_PER_PAGE));
       if (currentFeedbackPage > totalPages) currentFeedbackPage = totalPages;
       const start = (currentFeedbackPage - 1) * FEEDBACK_PER_PAGE;
       const pageItems = siteFeedbacks.slice(start, start + FEEDBACK_PER_PAGE);
-
       box.innerHTML = pageItems.map((fb) => `
         <div class="bg-canvas rounded-3xl border border-bordergray p-5 space-y-3">
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <span class="font-bold text-sm text-ink">${fb.author}</span>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-primaryLight text-primaryDark">${fb.role}</span>
-            </div>
-          </div>
+          <div class="flex items-center justify-between"><div class="flex items-center gap-2"><span class="font-bold text-sm text-ink">${fb.author}</span><span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-primaryLight text-primaryDark">${fb.role}</span></div></div>
           <p class="text-xs sm:text-sm text-ink leading-relaxed whitespace-pre-line">${fb.text}</p>
           ${fb.reply ? `<div class="mt-2 p-3.5 rounded-2xl bg-white border border-primary/20 text-xs sm:text-sm"><span class="font-bold text-primaryDark">🛡️ ตอบกลับจากแอดมิน:</span><p class="text-ink mt-1 whitespace-pre-line">${fb.reply}</p></div>` : isAdmin ? `<form onsubmit="replySiteFeedback(event, ${fb.id})" class="flex gap-2 pt-2"><input id="replyInput-${fb.id}" type="text" required placeholder="พิมพ์คำตอบในฐานะแอดมิน..." class="flex-1 px-3.5 py-2 rounded-full bg-white border border-bordergray text-xs focus:outline-none focus:border-primary" /><button type="submit" class="px-4 py-2 rounded-full bg-primary text-white text-xs font-bold hover:bg-primaryDark transition">ตอบกลับ</button></form>` : ''}
         </div>
       `).join('');
       renderFeedbackPagination(totalPages);
     }
-
     function submitSiteFeedback(e) {
       e.preventDefault();
       if (!currentUser) { openAuthModal('login'); alert('สมาชิกที่ล็อกอินเท่านั้นที่สามารถส่งความคิดเห็นได้ครับ'); return; }
-      const input = document.getElementById('feedbackInput');
-      const text = input.value.trim();
-      if (!text) return;
+      const input = document.getElementById('feedbackInput'); const text = input.value.trim(); if (!text) return;
       siteFeedbacks.unshift({ id: Date.now(), author: currentUser.fullName || currentUser.name || currentUser.username, role: currentUser.role, text, reply: '' });
       saveJson(STORAGE_KEYS.feedbacks, siteFeedbacks);
-      input.value = '';
-      autoExpandTextarea(input);
-      currentFeedbackPage = 1;
-      renderFeedbackList();
+      input.value = ''; autoExpandTextarea(input); currentFeedbackPage = 1; renderFeedbackList();
     }
-
     function replySiteFeedback(e, id) {
       e.preventDefault();
       if (!currentUser || currentUser.role !== 'อาจารย์') return;
-      const input = document.getElementById(`replyInput-${id}`);
-      const text = input ? input.value.trim() : '';
-      if (!text) return;
+      const input = document.getElementById(`replyInput-${id}`); const text = input ? input.value.trim() : ''; if (!text) return;
       const fb = siteFeedbacks.find((f) => f.id === id);
-      if (fb) {
-        fb.reply = text;
-        saveJson(STORAGE_KEYS.feedbacks, siteFeedbacks);
-        renderFeedbackList();
-      }
+      if (fb) { fb.reply = text; saveJson(STORAGE_KEYS.feedbacks, siteFeedbacks); renderFeedbackList(); }
     }
 
     window.addEventListener('DOMContentLoaded', () => {
@@ -2249,16 +2055,7 @@
       const mainImg = document.getElementById('pigeonBotImg');
       if (mainImg) setImgWithFallback(mainImg, GH_ASSETS.gaze[0], 'gaze');
       document.querySelectorAll('.js-bird-icon').forEach((img) => { setImgWithFallback(img, GH_ASSETS.gaze[0]); });
-
-      if (currentUser) {
-        document.getElementById('authNavBtn').classList.add('hidden');
-        const pill = document.getElementById('userProfilePill');
-        pill.classList.remove('hidden');
-        pill.classList.add('flex');
-        document.getElementById('userAvatarEmoji').textContent = currentUser.emoji || '🎓';
-        document.getElementById('userDisplayName').textContent = currentUser.fullName || currentUser.name || currentUser.username;
-      }
-
+      if (currentUser) applyUserNavUI(currentUser);
       renderDisciplineTabBar();
       initGlossaryAlphabetBars();
       filterGlossary();
