@@ -41,61 +41,47 @@
 
   <style>
     body { background-color: #F8F7FB; color: #1F2937; font-family: 'Prompt', sans-serif; overflow-x: hidden; }
-    .checkerboard {
-      background-color: #ffffff;
-      background-image:
-        linear-gradient(45deg, #e5e7eb 25%, transparent 25%),
-        linear-gradient(-45deg, #e5e7eb 25%, transparent 25%),
-        linear-gradient(45deg, transparent 75%, #e5e7eb 75%),
-        linear-gradient(-45deg, transparent 75%, #e5e7eb 75%);
-      background-size: 16px 16px;
-      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
-    }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    @keyframes wavePulse { 0%, 100% { transform: scaleY(0.35); } 50% { transform: scaleY(1); } }
-    .wave-playing .wave-bar { animation: wavePulse 0.65s ease-in-out infinite; }
-    @keyframes typingDot { 0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; } 40% { transform: scale(1); opacity: 1; } }
-    .typing-dot:nth-child(1) { animation: typingDot 1.2s infinite 0s; }
-    .typing-dot:nth-child(2) { animation: typingDot 1.2s infinite 0.2s; }
-    .typing-dot:nth-child(3) { animation: typingDot 1.2s infinite 0.4s; }
 
     .hero-unified { background: linear-gradient(125deg, #4C1D95 0%, #6D28D9 42%, #9333EA 74%, #DB2777 100%); }
 
+    /* Swinging Hanging Scroll between left text and center emblems */
     @keyframes scrollSwing {
-      0%, 100% { transform: rotate(-6.5deg); }
-      50% { transform: rotate(6.5deg); }
+      0%, 100% { transform: rotate(-7.5deg); }
+      50% { transform: rotate(7.5deg); }
     }
-    @keyframes scrollShakeHard {
-      0% { transform: rotate(0deg) translateX(0px); }
-      12% { transform: rotate(-26deg) translateX(-7px); }
-      26% { transform: rotate(24deg) translateX(7px); }
-      40% { transform: rotate(-21deg) translateX(-5px); }
-      54% { transform: rotate(18deg) translateX(5px); }
-      68% { transform: rotate(-14deg) translateX(-3px); }
-      82% { transform: rotate(9deg) translateX(2px); }
-      100% { transform: rotate(0deg) translateX(0px); }
+    @keyframes scrollShakeHardThenDrop {
+      0%   { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); opacity: 1; }
+      10%  { transform: translate3d(-10px, 0, 0) rotate(-26deg) scale(1.12); opacity: 1; }
+      20%  { transform: translate3d(10px, 0, 0) rotate(26deg) scale(1.18); opacity: 1; }
+      30%  { transform: translate3d(-9px, 0, 0) rotate(-24deg) scale(1.24); opacity: 1; }
+      40%  { transform: translate3d(8px, 0, 0) rotate(22deg) scale(1.3); opacity: 1; }
+      52%  { transform: translate3d(-5px, 6px, 0) rotate(-14deg) scale(1.42); opacity: 1; }
+      100% { transform: translate3d(32px, 330px, 0) rotate(8deg) scale(2.25); opacity: 0; }
     }
     .scroll-pendulum {
       transform-origin: 50% 0%;
       animation: scrollSwing 5.6s ease-in-out infinite;
-      filter: drop-shadow(0 16px 26px rgba(17, 7, 46, 0.52));
+      filter: drop-shadow(0 20px 32px rgba(17, 7, 46, 0.58));
     }
-    .scroll-pendulum.is-shaking { animation: scrollShakeHard 0.78s cubic-bezier(0.36, 0.07, 0.19, 0.97) 1; }
-    .scroll-pendulum.is-grabbed { opacity: 0 !important; transition: opacity 0.14s ease; }
+    .scroll-pendulum.is-drop-into-discipline {
+      animation: scrollShakeHardThenDrop 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
 
+    /* Discipline Carousel */
     .emblem-stage {
-      position: relative; width: 268px; height: 390px; overflow: visible;
+      position: relative; width: 274px; height: 396px; overflow: visible;
       padding: 18px 0;
     }
     .emblem-item {
-      position: absolute; left: 50%; top: 50%; width: 174px; height: 174px; margin-left: -87px; margin-top: -87px;
+      position: absolute; left: 50%; top: 50%; width: 176px; height: 176px; margin-left: -88px; margin-top: -88px;
       border-radius: 9999px; cursor: pointer; will-change: transform, opacity; display: flex; align-items: center; justify-content: center;
       transition: filter 0.25s ease;
     }
     .emblem-item-ring {
       width: 100%; height: 100%; border-radius: 9999px; padding: 3px;
-      background: linear-gradient(145deg, rgba(253,224,71,0.72), rgba(217,119,6,0.55));
+      background: linear-gradient(145deg, rgba(253,224,71,0.8), rgba(217,119,6,0.6));
       box-shadow: 0 12px 28px rgba(15, 6, 40, 0.35);
       display: flex; align-items: center; justify-content: center; overflow: hidden;
       transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
@@ -106,45 +92,58 @@
     }
     .emblem-item:hover { z-index: 90 !important; opacity: 1 !important; }
     .emblem-item:hover .emblem-item-ring {
-      transform: scale(1.16);
-      box-shadow: 0 18px 40px rgba(15, 6, 40, 0.45), 0 0 24px rgba(250, 204, 21, 0.72);
+      transform: scale(1.18);
+      box-shadow: 0 18px 42px rgba(15, 6, 40, 0.45), 0 0 26px rgba(250, 204, 21, 0.78);
     }
 
-    @keyframes pigeonBreathe { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-3px); } }
-    .pigeon-stage-box { position: relative; width: 276px; height: 276px; display: flex; align-items: center; justify-content: center; }
+    /* Pigeon Bot: breathing + gentle hop while flapping in place */
+    @keyframes pigeonBreathe {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50%      { transform: translateY(-2px) scale(1); }
+    }
+    @keyframes pigeonFlapInPlace {
+      0%, 100% { transform: translateY(0px) scale(1.26); }
+      20%      { transform: translateY(-18px) scale(1.28); }
+      45%      { transform: translateY(-6px) scale(1.25); }
+      70%      { transform: translateY(-20px) scale(1.29); }
+      88%      { transform: translateY(-4px) scale(1.26); }
+    }
+    .pigeon-stage-box {
+      position: relative; width: 100%; flex: 1; min-height: 360px; max-height: 460px;
+      display: flex; align-items: center; justify-content: center;
+      overflow: visible;
+    }
     .pigeon-sprite-wrap {
       width: 100%; height: 100%;
       display: flex; align-items: center; justify-content: center;
       animation: pigeonBreathe 3.2s ease-in-out infinite;
-      filter: drop-shadow(0 16px 22px rgba(25, 8, 56, 0.45));
-      transition: opacity 0.16s ease;
+      filter: drop-shadow(0 18px 26px rgba(25, 8, 56, 0.48));
     }
-    .pigeon-sprite-wrap.is-departed { opacity: 0 !important; }
+    .pigeon-sprite-wrap.is-flapping-zoom {
+      animation: none !important;
+    }
+    .pigeon-sprite-wrap.is-flapping-zoom #pigeonBotImg {
+      animation: pigeonFlapInPlace 0.56s ease-in-out infinite !important;
+      filter: drop-shadow(0 0 24px rgba(250, 204, 21, 0.72));
+    }
     #pigeonBotImg {
-      width: 264px; height: 264px;
+      width: 100%; height: 100%; max-width: 380px; max-height: 440px;
       object-fit: contain;
+      transform: scale(1.26);
+      transform-origin: center center;
       display: block;
     }
-    .pigeon-panel { background: linear-gradient(180deg, rgba(46, 16, 101, 0.58) 0%, rgba(76, 29, 149, 0.42) 100%); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 130px 28px 28px 130px; }
-    @media (max-width: 1023px) { .pigeon-panel { border-radius: 28px; } }
-
-    #pigeonFlightOverlay { position: fixed; inset: 0; z-index: 80; pointer-events: none; display: none; }
-    #pigeonFlightSprite {
-      position: fixed; width: 230px; height: 230px; object-fit: contain;
-      transform: translate(-50%, -50%) scale(1);
-      transition: left 0.48s cubic-bezier(0.22, 1, 0.36, 1), top 0.48s cubic-bezier(0.22, 1, 0.36, 1), transform 0.48s ease, opacity 0.34s ease;
-      filter: drop-shadow(0 18px 28px rgba(17, 7, 46, 0.58));
+    .pigeon-panel {
+      background: linear-gradient(180deg, rgba(46, 16, 101, 0.58) 0%, rgba(76, 29, 149, 0.42) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 130px 28px 28px 130px;
     }
+    @media (max-width: 1023px) { .pigeon-panel { border-radius: 28px; } }
+    #heroSpeechBubble { transition: opacity 0.28s ease, transform 0.28s ease; }
+    #heroSpeechBubble.is-fading { opacity: 0; transform: translateY(-4px); }
   </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-accentLight selection:text-primaryDark">
-
-  <div id="pigeonFlightOverlay" aria-hidden="true">
-    <div id="pigeonFlightCarrier" style="position:fixed; left:0; top:0; transform:translate(-50%,-50%); transition:left 0.92s cubic-bezier(0.22,1,0.36,1), top 0.92s cubic-bezier(0.22,1,0.36,1), transform 0.92s ease, opacity 0.42s ease;">
-      <img id="pigeonFlightSprite" src="" alt="" style="position:static; width:260px; height:260px; transform:none; display:block;" />
-      <img id="pigeonCarriedScroll" src="" alt="" style="position:absolute; left:18%; top:46%; width:104px; height:auto; opacity:0; transform:rotate(-22deg) scale(1.05); transition:opacity 0.18s ease, transform 0.25s ease; filter:drop-shadow(0 8px 14px rgba(0,0,0,0.4));" />
-    </div>
-  </div>
 
   <!-- TOP NAVBAR -->
   <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-bordergray">
@@ -181,13 +180,13 @@
           <span>📥 โหลดแล้ว:</span><span id="downloadCounter" class="font-display text-sm font-bold text-accent">0</span>
         </div>
         <button onclick="openAuthModal()" id="authNavBtn" class="px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold bg-white text-primaryDark border border-primary/30">👤 เข้าสู่ระบบ</button>
-        <div id="userProfilePill" onclick="openProfileView()" class="hidden cursor-pointer items-center gap-2 px-2.5 py-1 rounded-full bg-gradient-to-r from-primaryLight to-accentLight border border-primary/20 text-xs font-semibold text-primaryDark">
+        <div id="userProfilePill" onclick="openProfileView()" class="hidden cursor-pointer items-center gap-2 px-2.5 py-1 rounded-full bg-gradient-to-r from-primaryLight to-accentLight border border-primary/20 text-xs font-semibold text-primaryDark hover:shadow-sm transition" title="คลิกเพื่อเปิดโปรไฟล์ส่วนตัว">
           <div class="w-7 h-7 rounded-full overflow-hidden bg-white border border-primary/30 flex items-center justify-center shrink-0">
             <img id="navAvatarImg" src="" alt="avatar" class="hidden w-full h-full object-cover" />
             <span id="userAvatarEmoji">🎓</span>
           </div>
           <span id="userDisplayName" class="max-w-[110px] truncate">ผู้ใช้งาน</span>
-          <button onclick="event.stopPropagation(); logoutUser()" class="ml-1 text-[10px] text-accent hover:underline font-bold">ออก</button>
+          <button onclick="event.stopPropagation(); logoutUser()" class="ml-1 text-[10px] text-accent hover:underline font-bold" title="ออกจากระบบ">ออก</button>
         </div>
       </nav>
     </div>
@@ -199,6 +198,7 @@
     </div>
   </header>
 
+  <!-- SEARCH RESULTS -->
   <section id="searchResultsSection" class="hidden max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-6 pb-12">
     <div class="flex items-center justify-between mb-5 bg-white p-4 rounded-3xl border border-bordergray">
       <div><h2 class="text-lg font-bold">ผลการค้นหา "<span id="searchQueryLabel" class="text-primary"></span>"</h2><p class="text-xs text-muted">พบ <span id="searchCountLabel" class="font-bold text-accent">0</span> รายการ</p></div>
@@ -213,52 +213,52 @@
       <div class="w-72 h-72 rounded-full bg-white/10 absolute -top-24 -left-16 pointer-events-none blur-2xl"></div>
       <div class="w-64 h-64 rounded-full bg-accent/25 absolute -bottom-16 left-1/3 pointer-events-none blur-2xl"></div>
 
-      <div class="hidden lg:flex justify-center pointer-events-none absolute top-0 z-20" style="left: 36.8%; width: 184px;" aria-hidden="true">
+      <!-- Large Hanging Scroll swinging between left text and center emblems -->
+      <div class="hidden lg:flex justify-center pointer-events-none absolute top-0 z-20" style="left: 32.5%; width: 280px;" aria-hidden="true">
         <div id="heroScrollPendulum" class="scroll-pendulum flex flex-col items-center">
-          <img id="heroScrollImg" src="" alt="ม้วนสารแขวน" class="w-[166px] xl:w-[184px] h-auto select-none" />
+          <img id="heroScrollImg" src="" alt="ม้วนสารแขวน" class="w-[248px] xl:w-[276px] h-auto select-none" />
         </div>
       </div>
 
       <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-        <div class="lg:col-span-5 flex flex-col justify-between space-y-5 lg:pr-4">
-          <div class="space-y-4">
-            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 text-white text-xs font-semibold border border-white/20">
-              <span class="w-2 h-2 rounded-full bg-pink-300 animate-pulse"></span><span>CA-Lab • ศูนย์การเรียนรู้และคลังสื่อนิเทศศาสตร์</span>
+        <div class="lg:col-span-5 min-h-[540px] flex flex-col justify-between space-y-6 lg:pr-5 py-2">
+          <div class="space-y-5">
+            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/15 text-white text-xs sm:text-sm font-semibold border border-white/20">
+              <span class="w-2.5 h-2.5 rounded-full bg-pink-300 animate-pulse"></span><span>CA-Lab • ศูนย์การเรียนรู้และคลังสื่อนิเทศศาสตร์</span>
             </div>
-            <h1 class="text-3xl sm:text-4xl lg:text-[2.45rem] font-bold leading-tight">
-              เรียนรู้ครบทุกศาสตร์<br/><span class="bg-white text-primaryDark px-3.5 py-0.5 rounded-2xl inline-block mt-1.5 shadow-sm">นิเทศศาสตร์ยุคใหม่</span>
+            <h1 class="text-4xl sm:text-5xl lg:text-[3.1rem] font-bold leading-[1.16] tracking-tight">
+              เรียนรู้ครบทุกศาสตร์<br/><span class="bg-white text-primaryDark px-4 py-1 rounded-2xl inline-block mt-2 shadow-sm">นิเทศศาสตร์ยุคใหม่</span>
             </h1>
-            <p class="text-white/90 text-xs sm:text-sm max-w-md leading-relaxed">
+            <p class="text-white/92 text-sm sm:text-base max-w-xl leading-relaxed">
               รวมองค์ความรู้ <b>Storytelling, การเขียนบท, กราฟิก, แอนิเมชัน, ภาพยนตร์, เสียง และ PR</b> พร้อมวิดีโอสอน ห้องเรียนสด พจนานุกรมคำศัพท์ และโซนดาวน์โหลดไฟล์งาน
             </p>
-            <div class="pt-1 flex flex-wrap items-center gap-2.5">
-              <a href="#disciplineGridSection" class="px-5 py-2.5 rounded-full bg-white text-primaryDark font-bold text-xs sm:text-sm shadow-md">เลือกศาสตร์ที่สนใจ ↓</a>
-              <button onclick="triggerDisciplineJourney('graphic', this)" class="px-4 py-2.5 rounded-full bg-white/15 hover:bg-white/25 text-white font-semibold text-xs sm:text-sm border border-white/30">🎨 ดูโซนกราฟิก & วิดีโอสอน</button>
+            <div class="pt-3 flex justify-center select-none pointer-events-none">
+              <span class="text-white font-bold text-base sm:text-lg tracking-wide inline-flex items-center gap-2">
+                <span>เลือกศาสตร์ที่สนใจ</span>
+                <span>→</span>
+              </span>
             </div>
           </div>
-          <div class="grid grid-cols-3 gap-3 pt-5 border-t border-white/20">
-            <div><div class="font-display font-bold text-xl sm:text-2xl">7 ศาสตร์</div><div class="text-[11px] text-white/80">แยกแท็บชัดเจน</div></div>
-            <div><div class="font-display font-bold text-xl sm:text-2xl">150+</div><div class="text-[11px] text-white/80">บทเรียนและวิดีโอสอน</div></div>
-            <div><div class="font-display font-bold text-xl sm:text-2xl">AI Tutor</div><div class="text-[11px] text-white/80">ถาม-ตอบได้ 24 ชม.</div></div>
+          <div class="grid grid-cols-3 gap-4 pt-7 mt-auto border-t border-white/25">
+            <div><div class="font-display font-bold text-2xl sm:text-3xl lg:text-[2.1rem] leading-none">7 ศาสตร์</div><div class="text-xs sm:text-sm text-white/85 mt-1.5">แยกแท็บชัดเจน</div></div>
+            <div><div class="font-display font-bold text-2xl sm:text-3xl lg:text-[2.1rem] leading-none">150+</div><div class="text-xs sm:text-sm text-white/85 mt-1.5">บทเรียนและวิดีโอสอน</div></div>
+            <div><div class="font-display font-bold text-2xl sm:text-3xl lg:text-[2.1rem] leading-none">AI Tutor</div><div class="text-xs sm:text-sm text-white/85 mt-1.5">ถาม-ตอบได้ 24 ชม.</div></div>
           </div>
         </div>
 
         <div class="lg:col-span-3 flex flex-col items-center justify-center relative py-2">
-          <div class="lg:hidden mb-2 flex justify-center" aria-hidden="true">
-            <div class="scroll-pendulum"><img class="js-scroll-img w-20 h-auto select-none" alt="ม้วนสาร" /></div>
-          </div>
           <button type="button" onclick="stepEmblemCarousel(-1)" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/30 border border-white/25 text-white flex items-center justify-center text-xs mb-1 z-20">▲</button>
           <div id="emblemCarouselStage" class="emblem-stage select-none"></div>
           <button type="button" onclick="stepEmblemCarousel(1)" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/30 border border-white/25 text-white flex items-center justify-center text-xs mt-1 z-20">▼</button>
           <button type="button" id="emblemActivePill" onclick="openActiveCarouselDiscipline()" class="mt-2.5 px-4 py-1.5 rounded-full bg-white text-primaryDark text-xs font-bold shadow-md z-20">Storytelling • 1 / 7</button>
         </div>
 
-        <div class="lg:col-span-4 pigeon-panel p-5 sm:p-6 flex flex-col items-center justify-between gap-3 cursor-pointer group" onclick="openAiChat()">
+        <div class="lg:col-span-4 pigeon-panel p-5 sm:p-6 flex flex-col items-center justify-between gap-2 cursor-pointer group min-h-[540px]" onclick="openAiChat()">
           <span class="text-xs font-bold px-4 py-1 rounded-full bg-white/15 border border-white/20 text-white">พิราบแชทบอท</span>
           <div id="heroSpeechBubble" class="w-full max-w-[260px] px-4 py-2.5 rounded-2xl bg-white text-primaryDark text-xs sm:text-sm font-semibold text-center shadow-md">สวัสดี! พิราบแชทบอทพร้อมช่วยแล้ว ✨</div>
           <div class="pigeon-stage-box select-none my-0.5">
-            <div id="pigeonSpriteWrap" class="pigeon-sprite-wrap is-departed">
-              <img id="pigeonBotImg" src="" alt="พิราบแชทบอท CA-Lab" class="select-none pointer-events-none" />
+            <div id="pigeonSpriteWrap" class="pigeon-sprite-wrap">
+              <img id="pigeonBotImg" src="" alt="" class="select-none pointer-events-none" />
             </div>
           </div>
           <button type="button" class="w-full py-2.5 px-4 rounded-full bg-gradient-to-r from-[#8B5CF6] to-[#F472B6] text-white font-bold text-xs sm:text-sm shadow-md">💬 เปิดแชทกับพิราบ AI</button>
@@ -279,15 +279,362 @@
     </section>
   </main>
 
+  <!-- ==================== VIEW 3: LIVE CLASSROOM (LIVE TEACH + LIVE EVENT) ==================== -->
+  <section id="liveClassroomView" class="hidden flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <div class="rounded-[2rem] p-6 sm:p-8 border border-bordergray shadow-soft bg-gradient-to-r from-[#2E1065] via-primary to-accent text-white flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      <div class="space-y-1.5">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 text-xs font-semibold">
+          <span class="w-2.5 h-2.5 rounded-full bg-red-400 animate-pulse"></span>
+          <span>CA-Lab Live Studio • ระบบห้องเรียนและกิจกรรมสด</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-bold">ห้องเรียนสด (Live สอนสด & ห้องกิจกรรมสด)</h1>
+        <p class="text-xs sm:text-sm text-white/85">บังคับล็อกอินเพื่อระบุตัวตน ความปลอดภัย และเช็กชื่อเข้าเรียนอัตโนมัติเข้าโปรไฟล์อาจารย์</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2.5">
+        <div class="px-3.5 py-2 rounded-xl bg-white/15 border border-white/25 text-xs font-mono">
+          รหัสห้อง: <span id="liveRoomCode" class="font-bold">CA-LAB-2026</span>
+        </div>
+        <button onclick="copyLiveRoomLink()" class="px-4 py-2 rounded-xl bg-white text-primaryDark font-bold text-xs hover:bg-primaryLight transition shadow-sm">
+          🔗 คัดลอกลิงก์เชิญ
+        </button>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-2 rounded-2xl border border-bordergray shadow-sm">
+      <div class="flex items-center gap-2">
+        <button onclick="switchLiveMode('teach')" id="btnLiveModeTeach" class="px-5 py-2.5 rounded-xl bg-primary text-white text-xs sm:text-sm font-semibold transition">
+          👩‍🏫 Live สอนสด (กล้อง/แชร์จอ)
+        </button>
+        <button onclick="switchLiveMode('event')" id="btnLiveModeEvent" class="px-5 py-2.5 rounded-xl bg-canvas text-ink hover:bg-accentLight hover:text-accent text-xs sm:text-sm font-semibold transition">
+          🎬 ห้องกิจกรรมสด (OBS / Showcase)
+        </button>
+      </div>
+      <div class="flex items-center gap-2 pr-2">
+        <span class="text-xs text-muted">สถานะแชทและไลฟ์:</span>
+        <button onclick="toggleLiveSessionActive()" id="btnToggleLiveActive" class="px-3.5 py-1.5 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold border border-emerald-300 transition">
+          🟢 กำลังมีการสอน (แชทเปิดอยู่)
+        </button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div class="lg:col-span-8 space-y-5">
+        <!-- MODE 1: Live สอนสด -->
+        <div id="liveTeachPanel" class="space-y-4">
+          <div class="bg-[#111827] rounded-3xl overflow-hidden border border-bordergray shadow-soft relative aspect-video flex items-center justify-center">
+            <video id="screenVideo" autoplay playsinline class="hidden w-full h-full object-contain bg-black"></video>
+            <video id="cameraVideo" autoplay muted playsinline class="hidden w-full h-full object-cover"></video>
+            <div id="liveEmptyState" class="text-center text-white/80 p-6 space-y-3">
+              <div class="w-20 h-20 rounded-full bg-white/10 mx-auto flex items-center justify-center text-4xl">🎥</div>
+              <h3 class="font-bold text-lg text-white">ยังไม่ได้เปิดกล้องหรือแชร์หน้าจอ</h3>
+              <p class="text-xs text-white/70 max-w-sm mx-auto">กดปุ่มด้านล่างเพื่อเปิดใช้งานกล้องเว็บแคม ไมโครโฟน หรือแชร์หน้าจอสำหรับสอนสด</p>
+            </div>
+            <div class="absolute top-4 left-4 flex items-center gap-2 z-10">
+              <span id="liveCamBadge" class="hidden px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-sm text-white text-[11px] font-semibold">📹 กล้องเปิดอยู่</span>
+              <span id="liveMicBadge" class="hidden px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-sm text-white text-[11px] font-semibold">🎙️ ไมค์เปิดอยู่</span>
+              <span id="liveScreenBadge" class="hidden px-2.5 py-1 rounded-full bg-accent/90 text-white text-[11px] font-semibold">🖥️ กำลังแชร์หน้าจอ</span>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-4 border border-bordergray shadow-sm flex flex-wrap items-center justify-center gap-3">
+            <button onclick="toggleLiveCamera()" id="btnToggleCam" class="px-4 py-2 rounded-full bg-primaryLight text-primaryDark hover:bg-primary hover:text-white font-semibold text-xs transition flex items-center gap-1.5"><span>📹</span><span>เปิดกล้อง</span></button>
+            <button onclick="toggleLiveMic()" id="btnToggleMic" class="px-4 py-2 rounded-full bg-primaryLight text-primaryDark hover:bg-primary hover:text-white font-semibold text-xs transition flex items-center gap-1.5"><span>🎙️</span><span>เปิดไมค์</span></button>
+            <button onclick="toggleScreenShare()" id="btnToggleScreen" class="px-4 py-2 rounded-full bg-accentLight text-accent hover:bg-accent hover:text-white font-semibold text-xs transition flex items-center gap-1.5"><span>🖥️</span><span>แชร์หน้าจอสอน</span></button>
+            <button onclick="stopAllLiveMedia()" class="px-4 py-2 rounded-full bg-canvas text-muted hover:bg-red-500 hover:text-white font-semibold text-xs transition flex items-center gap-1.5"><span>⏹️</span><span>ปิดทั้งหมด</span></button>
+          </div>
+
+          <div class="bg-white rounded-3xl border border-bordergray p-5 shadow-sm space-y-3">
+            <h3 class="font-bold text-sm text-ink flex items-center gap-2">📅 ตารางเวลา Live สอนสด</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left border-collapse">
+                <thead class="bg-canvas text-muted">
+                  <tr>
+                    <th class="p-3 rounded-l-xl">วัน / เวลา</th>
+                    <th class="p-3">รายวิชา / หัวข้อ</th>
+                    <th class="p-3">ผู้สอน</th>
+                    <th class="p-3 rounded-r-xl">สถานะ</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-bordergray/60">
+                  <tr>
+                    <td class="p-3 font-medium">พฤหัสบดี 10:00 - 12:00</td>
+                    <td class="p-3">การเล่าเรื่อง Storytelling & Hook</td>
+                    <td class="p-3 text-primaryDark font-semibold">อ.พรหมศิริ สว่างแข</td>
+                    <td class="p-3"><span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold">กำลังสอน</span></td>
+                  </tr>
+                  <tr>
+                    <td class="p-3 font-medium">ศุกร์ 13:30 - 15:30</td>
+                    <td class="p-3">Workshop กราฟิกดีไซน์ & โมชัน</td>
+                    <td class="p-3 text-primaryDark font-semibold">อ.แพรว นิเทศศาสตร์</td>
+                    <td class="p-3"><span class="px-2.5 py-0.5 rounded-full bg-primaryLight text-primaryDark font-bold">เร็วๆ นี้</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- MODE 2: ห้องกิจกรรมสด -->
+        <div id="liveEventPanel" class="hidden space-y-4">
+          <div class="bg-gradient-to-br from-[#1F2937] to-[#3B0764] rounded-3xl p-8 text-white border border-bordergray shadow-soft aspect-video flex flex-col items-center justify-center text-center space-y-3 relative overflow-hidden">
+            <span class="px-3 py-1 rounded-full bg-accent text-white text-[11px] font-bold">📡 สัญญาณออกอากาศจาก OBS / Switcher</span>
+            <h3 class="text-xl sm:text-2xl font-bold">CA-Lab Showcase Live Broadcast</h3>
+            <p class="text-xs text-white/80 max-w-md">พื้นที่รับชมการถ่ายทอดสดกิจกรรมพิเศษ งานเสวนา และโชว์เคสผลงานนักศึกษา (ต่อสัญญาณกล้อง/ไมค์ผ่าน Switcher หรือ OBS Studio)</p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-white rounded-3xl border border-bordergray p-5 shadow-sm space-y-3">
+              <h3 class="font-bold text-sm text-ink">🎉 กิจกรรมสดที่กำลังจะเกิดขึ้น</h3>
+              <div id="liveEventsList" class="space-y-2.5 text-xs"></div>
+            </div>
+            <form onsubmit="registerLiveEvent(event)" class="bg-white rounded-3xl border border-bordergray p-5 shadow-sm space-y-3">
+              <h3 class="font-bold text-sm text-ink">📝 ลงทะเบียนขอใช้ห้องกิจกรรมสด</h3>
+              <input id="eventTopicInput" type="text" required placeholder="หัวข้อกิจกรรม / โชว์เคส" class="w-full px-3.5 py-2 rounded-xl bg-canvas border border-bordergray text-xs" />
+              <div class="grid grid-cols-2 gap-2">
+                <input id="eventDateInput" type="date" required class="w-full px-3 py-2 rounded-xl bg-canvas border border-bordergray text-xs" />
+                <input id="eventTimeInput" type="time" required class="w-full px-3 py-2 rounded-xl bg-canvas border border-bordergray text-xs" />
+              </div>
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-primary to-accent text-white text-xs font-bold shadow-sm hover:opacity-95 transition">
+                ยืนยันลงทะเบียนกิจกรรม
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Live Chat + File Share -->
+      <div class="lg:col-span-4 space-y-4">
+        <div class="bg-white rounded-3xl border border-bordergray shadow-soft flex flex-col h-[460px] overflow-hidden">
+          <div class="px-4 py-3.5 bg-gradient-to-r from-primaryLight to-accentLight border-b border-bordergray flex items-center justify-between">
+            <div class="font-bold text-sm text-primaryDark flex items-center gap-2"><span>💬</span><span>แชทในห้องสด</span></div>
+            <span id="liveChatStatusPill" class="text-[11px] font-semibold bg-white px-2.5 py-0.5 rounded-full text-emerald-600">เปิดใช้งาน</span>
+          </div>
+          <div id="liveChatMessages" class="flex-1 p-4 overflow-y-auto space-y-2.5 bg-canvas/50 text-xs">
+            <div class="bg-white border border-bordergray rounded-2xl p-3">
+              <span class="font-bold text-primary">อาจารย์พรหมศิริ:</span>
+              <p class="text-ink mt-0.5">ยินดีต้อนรับสู่ห้องเรียนสด CA-Lab ครับ ระบบได้เช็กชื่อเข้าเรียนของคุณอัตโนมัติแล้ว!</p>
+            </div>
+          </div>
+          <div class="px-3 py-2 bg-primaryLight/40 border-t border-bordergray flex items-center justify-between gap-2">
+            <label class="cursor-pointer flex items-center gap-1.5 text-[11px] font-semibold text-primaryDark hover:text-accent transition">
+              <span>📎 อัปโหลดไฟล์แจกสด</span>
+              <input type="file" onchange="handleLiveFileUpload(event)" class="hidden" />
+            </label>
+            <span class="text-[10px] text-muted">สำหรับผู้สอน/ผู้ไลฟ์</span>
+          </div>
+          <form id="liveChatForm" onsubmit="sendLiveChatMessage(event)" class="p-3 bg-white border-t border-bordergray flex items-center gap-2">
+            <input id="liveChatInput" type="text" placeholder="พิมพ์ข้อความพูดคุยในห้อง..." class="flex-1 px-3.5 py-2 rounded-full bg-canvas border border-bordergray text-xs focus:outline-none focus:border-primary" />
+            <button id="liveChatSendBtn" type="submit" class="px-4 py-2 rounded-full bg-primary text-white text-xs font-semibold hover:bg-primaryDark transition">ส่ง</button>
+          </form>
+        </div>
+
+        <!-- ไฟล์ที่แชร์สดในห้อง -->
+        <div class="bg-white rounded-3xl border border-bordergray p-4 shadow-sm space-y-2.5">
+          <h4 class="font-bold text-xs text-ink flex items-center gap-1.5">📂 ไฟล์แจกสดในห้องนี้</h4>
+          <div id="liveSharedFilesList" class="space-y-2 text-[11px] text-muted">
+            ยังไม่มีไฟล์ที่อัปโหลดในขณะนี้
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+
+  <!-- ==================== VIEW 4: GLOSSARY (คำศัพท์ศาสตร์นิเทศฯ) ==================== -->
+  <section id="glossaryView" class="hidden flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-bordergray pb-5">
+      <div>
+        <h1 class="text-2xl sm:text-3xl font-bold text-ink">📖 คำศัพท์ศาสตร์นิเทศฯ (Communication Arts Dictionary)</h1>
+        <p class="text-xs sm:text-sm text-muted mt-1">พจนานุกรมรวบรวมคำศัพท์ภาษาอังกฤษ - ไทย ครอบคลุมการเล่าเรื่อง การเขียนบท กราฟิก แอนิเมชัน การตัดต่อ เสียง และประชาสัมพันธ์</p>
+      </div>
+      <div class="flex items-center gap-3 w-full md:w-auto">
+        <span id="glossaryCountBadge" class="shrink-0 px-3 py-1.5 rounded-full bg-primaryLight text-primaryDark text-xs font-bold">0 คำ</span>
+        <input id="glossarySearchInput" oninput="filterGlossary()" type="text" placeholder="ค้นหาคำศัพท์ EN / TH..." class="px-4 py-2.5 rounded-full bg-white border border-bordergray text-xs sm:text-sm w-full md:w-72 focus:outline-none focus:border-primary" />
+      </div>
+    </div>
+
+    <!-- แถบตัวกรอง A-Z และ ก-ฮ -->
+    <div class="bg-white rounded-3xl border border-bordergray p-4 sm:p-5 shadow-sm space-y-3">
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="setGlossaryLetter('ALL')" id="gLetter-ALL" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-primary text-white shadow-xs transition">ทั้งหมด</button>
+        <span class="text-[11px] font-semibold text-muted ml-1">ภาษาอังกฤษ (A–Z):</span>
+      </div>
+      <div id="glossaryAlphaEn" class="flex flex-wrap gap-1.5"></div>
+      <div class="border-t border-bordergray/60 pt-3 space-y-2">
+        <span class="text-[11px] font-semibold text-muted block">ภาษาไทย (ก–ฮ):</span>
+        <div id="glossaryAlphaTh" class="flex flex-wrap gap-1.5"></div>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-3xl border border-bordergray shadow-soft overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead class="bg-canvas text-ink font-bold border-b border-bordergray">
+            <tr>
+              <th class="p-4 w-48">คำศัพท์ (English)</th>
+              <th class="p-4 w-48">คำแปล (ภาษาไทย)</th>
+              <th class="p-4 w-40">หมวดหมู่</th>
+              <th class="p-4">ความหมายและคำอธิบาย</th>
+            </tr>
+          </thead>
+          <tbody id="glossaryTableBody" class="divide-y divide-bordergray/70"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+
+
+  <!-- ==================== REGISTER / LOGIN MODAL ==================== -->
+  <div id="authModal" class="hidden fixed inset-0 z-50 bg-ink/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full max-h-[92vh] overflow-y-auto border border-bordergray shadow-2xl">
+      <div class="bg-gradient-to-r from-primary to-accent px-6 py-4 text-white flex items-center justify-between sticky top-0 z-10">
+        <div>
+          <h3 id="authModalTitle" class="font-bold text-lg">เข้าสู่ระบบ CA-Lab</h3>
+          <p class="text-xs text-white/85">เชื่อมต่อเพื่อเรียนต่อ ออกใบ Certificate และเข้าห้องเรียนสด</p>
+        </div>
+        <button onclick="closeAuthModal()" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 font-bold transition">✕</button>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <div class="grid grid-cols-2 gap-1.5 bg-canvas p-1 rounded-2xl text-xs font-semibold">
+          <button type="button" onclick="switchAuthMode('login')" id="tabAuthLogin" class="py-2 rounded-xl bg-white text-primaryDark shadow-xs transition">เข้าสู่ระบบ</button>
+          <button type="button" onclick="switchAuthMode('register')" id="tabAuthRegister" class="py-2 rounded-xl text-muted hover:text-ink transition">สมัครสมาชิก</button>
+        </div>
+
+        <!-- Social Login Buttons (Full-width vertical style with colored SVG logos) -->
+        <div class="space-y-2.5">
+          <button type="button" onclick="handleSocialLogin('Gmail / Google', '📧')" class="w-full py-2.5 px-4 rounded-xl border border-bordergray bg-white hover:bg-canvas text-ink text-xs font-semibold transition flex items-center justify-center gap-2.5 shadow-xs">
+            <svg class="w-4 h-4" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.2-.9 2.3-2 3l3.2 2.5c1.9-1.7 3-4.3 3-7.4 0-.7-.1-1.4-.2-2H12z"/><path fill="#34A853" d="M12 22c2.7 0 5-.9 6.7-2.4l-3.2-2.5c-.9.6-2.1 1-3.5 1-2.7 0-5-1.8-5.8-4.3H2.9v2.6C4.6 19.7 8 22 12 22z"/><path fill="#4A90E2" d="M6.2 13.8c-.2-.6-.3-1.2-.3-1.8s.1-1.2.3-1.8V7.6H2.9C2.3 8.9 2 10.4 2 12s.3 3.1.9 4.4l3.3-2.6z"/><path fill="#FBBC05" d="M12 5.9c1.5 0 2.8.5 3.9 1.5l2.9-2.9C17 2.9 14.7 2 12 2 8 2 4.6 4.3 2.9 7.6l3.3 2.6c.8-2.5 3.1-4.3 5.8-4.3z"/></svg>
+            <span>ดำเนินการต่อด้วย Gmail / Google</span>
+          </button>
+
+          <button type="button" onclick="handleSocialLogin('Apple', '🍎')" class="w-full py-2.5 px-4 rounded-xl bg-ink hover:bg-ink/90 text-white text-xs font-semibold transition flex items-center justify-center gap-2.5 shadow-xs">
+            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M17.05 20.28c-.98.95-2.05.88-3.08.4-1.09-.5-2.08-.48-3.24 0-1.44.62-2.2.44-3.06-.4C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/></svg>
+            <span>ดำเนินการต่อด้วย Apple</span>
+          </button>
+
+          <button type="button" onclick="handleSocialLogin('Outlook / Microsoft', '🔷')" class="w-full py-2.5 px-4 rounded-xl border border-bordergray bg-white hover:bg-primaryLight/40 text-ink text-xs font-semibold transition flex items-center justify-center gap-2.5 shadow-xs">
+            <svg class="w-4 h-4" viewBox="0 0 24 24"><rect x="2" y="2" width="9" height="9" fill="#F25022"/><rect x="13" y="2" width="9" height="9" fill="#7FBA00"/><rect x="2" y="13" width="9" height="9" fill="#00A4EF"/><rect x="13" y="13" width="9" height="9" fill="#FFB900"/></svg>
+            <span>ดำเนินการต่อด้วย Outlook / Microsoft</span>
+          </button>
+        </div>
+
+        <div class="relative flex items-center justify-center my-1">
+          <div class="border-t border-bordergray w-full"></div>
+          <span class="bg-white px-3 text-[11px] text-muted absolute">หรือใช้ Username</span>
+        </div>
+
+        <form onsubmit="handleEmailAuthSubmit(event)" class="space-y-3 text-xs">
+          <div id="registerExtraFields" class="hidden space-y-3">
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label class="block font-semibold text-ink mb-1">คำนำหน้า</label>
+                <select id="authPrefix" class="w-full px-2.5 py-2 rounded-xl bg-canvas border border-bordergray">
+                  <option value="นาย">นาย</option>
+                  <option value="นางสาว">นางสาว</option>
+                  <option value="นาง">นาง</option>
+                  <option value="อาจารย์">อาจารย์</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-semibold text-ink mb-1">ชื่อ</label>
+                <input id="authFirstName" type="text" placeholder="ชื่อจริง" class="w-full px-3 py-2 rounded-xl bg-canvas border border-bordergray" />
+              </div>
+              <div>
+                <label class="block font-semibold text-ink mb-1">นามสกุล</label>
+                <input id="authLastName" type="text" placeholder="นามสกุล" class="w-full px-3 py-2 rounded-xl bg-canvas border border-bordergray" />
+              </div>
+            </div>
+            <div>
+              <label class="block font-semibold text-ink mb-1">อีเมล (สำหรับกู้คืนรหัสผ่าน)</label>
+              <input id="authEmail" type="email" placeholder="name@hu.ac.th" class="w-full px-3.5 py-2 rounded-xl bg-canvas border border-bordergray" />
+            </div>
+            <div>
+              <label class="block font-semibold text-ink mb-1">จุดประสงค์ในการใช้งาน</label>
+              <select id="authPurpose" class="w-full px-3.5 py-2 rounded-xl bg-canvas border border-bordergray">
+                <option value="ศึกษาเรียนรู้ด้วยตนเอง">ศึกษาเรียนรู้ด้วยตนเอง</option>
+                <option value="เข้าเรียนรายวิชา/ส่งงาน">เข้าเรียนรายวิชา / ส่งงาน</option>
+                <option value="ใช้เป็นสื่อการสอน">ใช้เป็นสื่อการสอน</option>
+                <option value="ดาวน์โหลดไฟล์ไปสร้างสรรค์งาน">ดาวน์โหลดไฟล์ไปสร้างสรรค์งาน</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block font-semibold text-ink mb-1">Username (ชื่อผู้ใช้)</label>
+            <input id="authUsername" type="text" required placeholder="กรอก Username ของคุณ" class="w-full px-3.5 py-2 rounded-xl bg-canvas border border-bordergray" />
+          </div>
+          <div>
+            <div class="flex justify-between items-center mb-1">
+              <label class="font-semibold text-ink">รหัสผ่าน (Password)</label>
+              <button type="button" onclick="openForgotModal()" class="text-[11px] text-primary hover:underline font-semibold">ลืมรหัสผ่าน?</button>
+            </div>
+            <input id="authPassword" type="password" required placeholder="••••••••" class="w-full px-3.5 py-2 rounded-xl bg-canvas border border-bordergray" />
+          </div>
+
+          <div class="flex items-center gap-4 pt-1">
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input type="radio" name="authRole" value="นักศึกษา" checked class="accent-primary" />
+              <span>นักศึกษา / ผู้เรียน</span>
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input type="radio" name="authRole" value="อาจารย์" class="accent-accent" />
+              <span>อาจารย์ / แอดมิน</span>
+            </label>
+          </div>
+          <button type="submit" id="authSubmitBtn" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-primary to-accent text-white font-bold text-sm hover:opacity-95 transition shadow-sm">
+            เข้าสู่ระบบ
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+
+
+  <!-- ==================== FORGOT PASSWORD EMAIL PREVIEW MODAL ==================== -->
+  <div id="forgotModal" class="hidden fixed inset-0 z-50 bg-ink/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full border border-bordergray shadow-2xl overflow-hidden">
+      <div class="bg-primaryDark px-5 py-4 text-white flex items-center justify-between">
+        <h3 class="font-bold text-sm">กู้คืนรหัสผ่าน (ส่งเข้าอีเมล)</h3>
+        <button onclick="document.getElementById('forgotModal').classList.add('hidden')" class="font-bold">✕</button>
+      </div>
+      <div class="p-5 space-y-4 text-xs">
+        <p class="text-muted">กรอกอีเมลที่ใช้สมัครสมาชิก ระบบจะส่ง <b>Username และ Password</b> พร้อมแจ้งเตือนไปยังอีเมลของคุณ</p>
+        <div class="flex gap-2">
+          <input id="forgotEmailInput" type="email" placeholder="example@hu.ac.th" class="flex-1 px-3 py-2 rounded-xl bg-canvas border border-bordergray" />
+          <button onclick="simulateForgotPasswordEmail()" class="px-4 py-2 rounded-xl bg-primary text-white font-bold">ส่งข้อมูล</button>
+        </div>
+        <div id="forgotEmailPreview" class="hidden border-2 border-primary/20 rounded-2xl overflow-hidden bg-canvas">
+          <div class="bg-gradient-to-r from-primary to-accent p-4 text-white flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-white text-primary font-display font-bold flex items-center justify-center text-sm shadow">CA</div>
+            <div>
+              <div class="font-bold text-sm leading-none">CA-Lab</div>
+              <div class="text-[10px] text-white/85">แจ้งเตือนข้อมูลบัญชีผู้ใช้งาน</div>
+            </div>
+          </div>
+          <div class="p-4 space-y-2 text-ink bg-white">
+            <p>เรียนผู้ใช้งานอีเมล <b id="previewTargetEmail"></b></p>
+            <p>ระบบ CA-Lab ได้ดำเนินการส่งข้อมูลสำหรับเข้าสู่ระบบของคุณเรียบร้อยแล้ว:</p>
+            <div class="p-3 rounded-xl bg-primaryLight/60 font-mono text-[11px] space-y-1">
+              <div><b>Username:</b> cal_student01</div>
+              <div><b>Password:</b> CA2026#Secure</div>
+            </div>
+            <p class="text-[10px] text-muted pt-1">*กรุณาเก็บข้อมูลนี้ไว้เป็นความลับ</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+
   <!-- VIEW 2: DISCIPLINE -->
   <section id="disciplineView" class="hidden flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 space-y-6">
     <div id="discHeaderBanner" class="rounded-[2rem] p-6 sm:p-8 border border-bordergray shadow-soft bg-gradient-to-r from-primaryLight via-white to-accentLight flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
       <div class="space-y-2.5 max-w-2xl">
-        <div class="flex items-center gap-2 text-xs font-medium text-muted">
-          <button onclick="navigateHome()" class="hover:text-primary font-semibold">← หน้าหลัก CA-Lab</button>
-          <span>/</span>
-          <span id="discBreadcrumbName" class="font-bold text-primaryDark">ศาสตร์</span>
-        </div>
+        <button onclick="navigateHome()" class="text-xs font-semibold text-primary hover:underline">← กลับหน้าหลัก CA-Lab</button>
         <div class="flex items-center gap-3.5">
           <div id="discHeaderEmoji" class="text-3xl sm:text-4xl bg-white w-16 h-16 rounded-2xl flex items-center justify-center shadow-sm border border-bordergray shrink-0">📖</div>
           <div>
@@ -296,140 +643,42 @@
           </div>
         </div>
       </div>
-      <button onclick="openAiChat()" class="px-5 py-3 rounded-2xl bg-gradient-to-r from-primary to-accent text-white text-xs sm:text-sm font-semibold shadow-sm shrink-0">🕊️ ถามพิราบ AI เกี่ยวกับศาสตร์นี้</button>
     </div>
-    <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-2 rounded-2xl border border-bordergray shadow-sm">
-      <div class="flex flex-wrap items-center gap-1.5" id="subSectionTabs"></div>
-      <div id="discItemCountBadge" class="px-3 py-1 rounded-xl bg-canvas text-xs font-semibold text-muted">0 รายการ</div>
-    </div>
-    <div id="disciplineContentArea" class="space-y-8"></div>
+    <div id="disciplineContentArea" class="bg-white rounded-3xl p-6 border border-bordergray text-sm text-muted"></div>
   </section>
 
-  <!-- VIEW 3: LIVE CLASSROOM -->
-  <section id="liveClassroomView" class="hidden flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-    <div class="rounded-[2rem] p-6 sm:p-8 border border-bordergray shadow-soft bg-gradient-to-r from-[#2E1065] via-primary to-accent text-white flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-      <div class="space-y-1.5">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 text-xs font-semibold"><span class="w-2.5 h-2.5 rounded-full bg-red-400 animate-pulse"></span><span>CA-Lab Live Studio</span></div>
-        <h1 class="text-2xl sm:text-3xl font-bold">ห้องเรียนสด (Live สอนสด & ห้องกิจกรรมสด)</h1>
-      </div>
-      <div class="flex items-center gap-2.5">
-        <div class="px-3.5 py-2 rounded-xl bg-white/15 border border-white/25 text-xs font-mono">รหัสห้อง: <span id="liveRoomCode" class="font-bold">CA-LAB-2026</span></div>
-        <button onclick="copyLiveRoomLink()" class="px-4 py-2 rounded-xl bg-white text-primaryDark font-bold text-xs">🔗 คัดลอกลิงก์เชิญ</button>
-      </div>
-    </div>
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      <div class="lg:col-span-8 space-y-4">
-        <div class="bg-[#111827] rounded-3xl overflow-hidden border border-bordergray shadow-soft relative aspect-video flex items-center justify-center">
-          <video id="screenVideo" autoplay playsinline class="hidden w-full h-full object-contain bg-black"></video>
-          <video id="cameraVideo" autoplay muted playsinline class="hidden w-full h-full object-cover"></video>
-          <div id="liveEmptyState" class="text-center text-white/80 p-6 space-y-3"><div class="text-4xl">🎥</div><h3 class="font-bold text-lg text-white">พร้อมสำหรับสอนสดหรือแชร์หน้าจอ</h3></div>
-        </div>
-        <div class="bg-white rounded-2xl p-4 border border-bordergray shadow-sm flex flex-wrap items-center justify-center gap-3">
-          <button onclick="toggleLiveCamera()" class="px-4 py-2 rounded-full bg-primaryLight text-primaryDark font-semibold text-xs">📹 เปิดกล้อง</button>
-          <button onclick="toggleScreenShare()" class="px-4 py-2 rounded-full bg-accentLight text-accent font-semibold text-xs">🖥️ แชร์หน้าจอสอน</button>
-          <button onclick="stopAllLiveMedia()" class="px-4 py-2 rounded-full bg-canvas text-muted font-semibold text-xs">⏹️ ปิดทั้งหมด</button>
-        </div>
-      </div>
-      <div class="lg:col-span-4 bg-white rounded-3xl border border-bordergray shadow-soft flex flex-col h-[420px] overflow-hidden">
-        <div class="px-4 py-3.5 bg-gradient-to-r from-primaryLight to-accentLight border-b border-bordergray font-bold text-sm text-primaryDark">💬 แชทในห้องสด</div>
-        <div id="liveChatMessages" class="flex-1 p-4 overflow-y-auto space-y-2.5 bg-canvas/50 text-xs"></div>
-        <form onsubmit="sendLiveChatMessage(event)" class="p-3 bg-white border-t border-bordergray flex items-center gap-2">
-          <input id="liveChatInput" type="text" placeholder="พิมพ์ข้อความ..." class="flex-1 px-3.5 py-2 rounded-full bg-canvas border border-bordergray text-xs" />
-          <button type="submit" class="px-4 py-2 rounded-full bg-primary text-white text-xs font-semibold">ส่ง</button>
-        </form>
-      </div>
-    </div>
-  </section>
-
-  <!-- VIEW 4: GLOSSARY -->
-  <section id="glossaryView" class="hidden flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-bordergray pb-5">
-      <div><h1 class="text-2xl sm:text-3xl font-bold text-ink">📖 คำศัพท์ศาสตร์นิเทศฯ</h1><p class="text-xs sm:text-sm text-muted mt-1">พจนานุกรมคำศัพท์ภาษาอังกฤษ - ไทย</p></div>
-      <div class="flex items-center gap-3">
-        <span id="glossaryCountBadge" class="px-3 py-1.5 rounded-full bg-primaryLight text-primaryDark text-xs font-bold">0 คำ</span>
-        <input id="glossarySearchInput" oninput="filterGlossary()" type="text" placeholder="ค้นหาคำศัพท์ EN / TH..." class="px-4 py-2.5 rounded-full bg-white border border-bordergray text-xs sm:text-sm w-64" />
-      </div>
-    </div>
-    <div class="bg-white rounded-3xl border border-bordergray p-4 sm:p-5 shadow-sm space-y-3">
-      <div class="flex flex-wrap items-center gap-2"><button onclick="setGlossaryLetter('ALL')" id="gLetter-ALL" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-primary text-white">ทั้งหมด</button></div>
-      <div id="glossaryAlphaEn" class="flex flex-wrap gap-1.5"></div>
-      <div id="glossaryAlphaTh" class="flex flex-wrap gap-1.5 pt-2 border-t border-bordergray/60"></div>
-    </div>
-    <div class="bg-white rounded-3xl border border-bordergray shadow-soft overflow-hidden">
-      <table class="w-full text-left border-collapse text-xs sm:text-sm">
-        <thead class="bg-canvas text-ink font-bold border-b border-bordergray"><tr><th class="p-4">English</th><th class="p-4">ภาษาไทย</th><th class="p-4">หมวดหมู่</th><th class="p-4">คำอธิบาย</th></tr></thead>
-        <tbody id="glossaryTableBody" class="divide-y divide-bordergray/70"></tbody>
-      </table>
-    </div>
-  </section>
-
-  <!-- VIEW 5: PROFILE -->
-  <section id="profileView" class="hidden flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-    <div class="bg-white rounded-[2rem] border border-bordergray shadow-soft p-6 sm:p-8 flex flex-col md:flex-row items-center gap-6">
-      <div class="relative">
-        <div class="w-24 h-24 rounded-full overflow-hidden bg-gradient-to-br from-primaryLight to-accentLight border-4 border-white shadow-md flex items-center justify-center text-4xl">
-          <img id="profileAvatarImg" src="" alt="Profile" class="hidden w-full h-full object-cover" />
-          <span id="profileAvatarEmoji">🎓</span>
-        </div>
-        <label class="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center text-xs cursor-pointer shadow">📷<input type="file" accept="image/*" onchange="handleProfileAvatarUpload(event)" class="hidden" /></label>
-      </div>
-      <div class="flex-1 text-center md:text-left">
-        <span id="profileRoleBadge" class="text-[11px] font-bold px-3 py-0.5 rounded-full bg-primaryLight text-primaryDark">นักศึกษา</span>
-        <h1 id="profileFullName" class="text-2xl font-bold text-ink mt-1">ชื่อผู้ใช้งาน</h1>
-        <p id="profileMetaInfo" class="text-xs text-muted">username</p>
-      </div>
-      <button onclick="openCertificatePreview('พื้นฐานการเล่าเรื่อง Storytelling')" class="px-5 py-3 rounded-2xl bg-gradient-to-r from-primary to-accent text-white text-xs font-bold">🏆 ใบ Certificate</button>
-    </div>
-  </section>
-
-  <!-- MODALS -->
-  <div id="contentModal" class="hidden fixed inset-0 z-50 bg-ink/60 flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-2xl w-full border border-bordergray shadow-2xl overflow-hidden">
-      <div class="bg-gradient-to-r from-primaryLight to-accentLight px-6 py-4 flex items-center justify-between border-b border-bordergray">
-        <div class="flex items-center gap-3"><span id="modalIcon" class="text-2xl">📚</span><div><h3 id="modalTitle" class="font-bold text-base text-ink">หัวข้อ</h3><span id="modalMeta" class="text-xs text-muted"></span></div></div>
-        <button onclick="closeContentModal()" class="w-8 h-8 rounded-full bg-white text-ink font-bold">✕</button>
-      </div>
-      <div id="modalBody" class="p-6 text-sm text-ink"></div>
-      <div class="px-6 py-4 bg-canvas border-t border-bordergray flex justify-end gap-3">
-        <button onclick="closeContentModal()" class="px-4 py-2 rounded-full text-xs font-semibold text-muted">ปิด</button>
-        <button id="modalActionBtn" class="hidden px-5 py-2 rounded-full bg-gradient-to-r from-primary to-accent text-white text-xs font-bold">📥 ดาวน์โหลดสรุปบทเรียน</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="authModal" class="hidden fixed inset-0 z-50 bg-ink/60 flex items-center justify-center p-4">
+  <!-- CONTACT MODAL -->
+  <div id="contactModal" class="hidden fixed inset-0 z-50 bg-ink/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full border border-bordergray shadow-2xl overflow-hidden">
-      <div class="bg-gradient-to-r from-primary to-accent px-6 py-4 text-white flex items-center justify-between"><h3 class="font-bold text-lg">เข้าสู่ระบบ CA-Lab</h3><button onclick="closeAuthModal()" class="font-bold">✕</button></div>
-      <form onsubmit="handleEmailAuthSubmit(event)" class="p-6 space-y-3 text-xs">
-        <input id="authUsername" type="text" required placeholder="Username" class="w-full px-3.5 py-2.5 rounded-xl bg-canvas border border-bordergray" />
-        <input id="authPassword" type="password" required placeholder="Password" class="w-full px-3.5 py-2.5 rounded-xl bg-canvas border border-bordergray" />
-        <div class="flex items-center gap-4">
-          <label class="flex items-center gap-1.5"><input type="radio" name="authRole" value="นักศึกษา" checked /> นักศึกษา</label>
-          <label class="flex items-center gap-1.5"><input type="radio" name="authRole" value="อาจารย์" /> อาจารย์</label>
+      <div class="bg-gradient-to-r from-[#2E1065] via-primary to-accent px-6 py-5 text-white flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-lg leading-tight">ติดต่อผู้จัดทำคลังสื่อ</h3>
+          <p class="text-xs text-white/85 mt-0.5">CA-Lab • มหาวิทยาลัยหาดใหญ่</p>
         </div>
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-primary to-accent text-white font-bold text-sm">เข้าสู่ระบบ</button>
-      </form>
+        <button onclick="closeContactModal()" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 font-bold transition">✕</button>
+      </div>
+      <div class="p-6 space-y-3 text-xs sm:text-sm">
+        <div class="font-bold text-ink">อาจารย์พรหมศิริ สว่างแข</div>
+        <div class="text-muted">อีเมล: phromsiri_s@hu.ac.th</div>
+        <div class="text-muted">โทร: 074-200-300 ต่อ 210</div>
+        <div class="text-muted">Line ID: calypsokiz</div>
+      </div>
+      <div class="px-6 py-3.5 bg-canvas border-t border-bordergray flex justify-end">
+        <button onclick="closeContactModal()" class="px-5 py-2 rounded-full bg-primary text-white text-xs font-bold">ปิดหน้าต่าง</button>
+      </div>
     </div>
   </div>
 
-  <div id="contactModal" class="hidden fixed inset-0 z-50 bg-ink/60 flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full border border-bordergray shadow-2xl overflow-hidden">
-      <div class="bg-gradient-to-r from-[#2E1065] via-primary to-accent px-6 py-5 text-white flex items-center justify-between"><h3 class="font-bold text-lg">ติดต่อผู้จัดทำคลังสื่อ</h3><button onclick="closeContactModal()" class="font-bold">✕</button></div>
-      <div class="p-6 space-y-2 text-xs"><p class="font-bold text-ink text-sm">อาจารย์พรหมศิริ สว่างแข</p><p class="text-muted">คณะนิเทศศาสตร์ มหาวิทยาลัยหาดใหญ่</p><p>✉️ phromsiri_s@hu.ac.th</p><p>💬 Line ID: calypsokiz</p></div>
-    </div>
-  </div>
-
-  <div id="certModal" class="hidden fixed inset-0 z-50 bg-ink/70 flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-xl w-full border border-bordergray shadow-2xl overflow-hidden">
-      <div class="bg-gradient-to-r from-primary to-accent px-6 py-3 text-white flex items-center justify-between"><span class="font-bold text-sm">🏆 ใบประกาศนียบัตร</span><button onclick="document.getElementById('certModal').classList.add('hidden')" class="font-bold">✕</button></div>
-      <div class="p-8 text-center space-y-3"><div id="certUserName" class="text-2xl font-bold text-ink">ผู้เรียน CA-Lab</div><div id="certCourseName" class="text-base font-bold text-primary">พื้นฐานการเล่าเรื่อง Storytelling</div></div>
-    </div>
-  </div>
-
+  <!-- FLOATING AI CHAT (Home only) -->
   <div id="floatingPigeonWidget" class="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-3">
     <div id="aiChatWindow" class="hidden w-[340px] sm:w-[380px] h-[460px] bg-white rounded-3xl border border-bordergray shadow-chat flex flex-col overflow-hidden">
       <div class="bg-gradient-to-r from-primary to-accent p-4 text-white flex items-center justify-between">
-        <div class="flex items-center gap-2.5"><div class="w-9 h-9 rounded-full bg-white/25 p-1 overflow-hidden"><img class="js-bird-icon w-full h-full object-contain" alt="พิราบ AI" /></div><h4 class="font-bold text-sm">พิราบแชทบอท (CA-Lab AI)</h4></div>
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-full bg-white/25 p-1 overflow-hidden flex items-center justify-center">
+            <img class="js-bird-icon w-full h-full object-contain" alt="" />
+          </div>
+          <h4 class="font-bold text-sm">พิราบแชทบอท (CA-Lab AI)</h4>
+        </div>
         <button onclick="toggleAiChat()" class="font-bold">✕</button>
       </div>
       <div id="aiChatMessages" class="flex-1 p-4 overflow-y-auto space-y-3 bg-canvas/60 text-xs sm:text-sm"><div class="bg-white border border-bordergray rounded-2xl p-3 text-ink">สวัสดีครับ! ถามเรื่องนิเทศศาสตร์ได้เลย</div></div>
@@ -439,25 +688,9 @@
       </form>
     </div>
     <button onclick="toggleAiChat()" class="w-16 h-16 rounded-full bg-gradient-to-br from-primary to-accent text-white shadow-hover flex items-center justify-center border-4 border-white overflow-hidden p-1.5">
-      <img class="js-bird-icon w-full h-full object-contain" alt="พิราบแชทบอท" />
+      <img class="js-bird-icon w-full h-full object-contain" alt="" />
     </button>
   </div>
-
-  <section id="feedbackSection" class="mt-12 bg-white border-t border-bordergray">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-6">
-      <div class="text-center space-y-1.5">
-        <span class="text-xs font-bold uppercase tracking-wider text-accent">Community Feedback</span>
-        <h2 class="text-2xl font-bold text-ink">💬 ความคิดเห็นและข้อเสนอแนะเกี่ยวกับเว็บไซต์</h2>
-      </div>
-      <form onsubmit="submitSiteFeedback(event)" class="bg-canvas rounded-3xl p-5 border border-bordergray space-y-3">
-        <textarea id="feedbackInput" rows="2" required placeholder="แสดงความคิดเห็น ข้อเสนอแนะ หรือสอบถามเกี่ยวกับ CA-Lab..." class="w-full px-4 py-3 rounded-2xl bg-white border border-bordergray text-xs sm:text-sm"></textarea>
-        <div class="flex justify-end"><button type="submit" class="px-6 py-2.5 rounded-full bg-gradient-to-r from-primary to-accent text-white text-xs font-bold">ส่งความคิดเห็น</button></div>
-      </form>
-      <div id="feedbackList" class="space-y-4"></div>
-    </div>
-  </section>
-
-  <div id="toastContainer" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
 
   <script>
     const GH_BASE = 'https://raw.githubusercontent.com/Phromsiris/CA-Lab/main';
@@ -465,9 +698,9 @@
     const GH_ASSETS = {
       scroll: `${GH_BASE}/scroll.png`,
       blink: Array.from({ length: 7 }, (_, i) => `${GH_BASE}/blink/${i + 1}.png`),
+      flap: Array.from({ length: 7 }, (_, i) => `${GH_BASE}/flap/${i + 1}.png`),
       fly: Array.from({ length: 6 }, (_, i) => `${GH_BASE}/fly/${i + 1}.png`),
       gaze: Array.from({ length: 8 }, (_, i) => `${GH_BASE}/gaze/${i + 1}.png`),
-      scrollGrab: Array.from({ length: 8 }, (_, i) => `${GH_BASE}/scrool-grab/${i + 1}.png`),
       emblems: {
         storytelling: `${GH_BASE}/emblems/storytelling.png`,
         script: `${GH_BASE}/emblems/script.png`,
@@ -479,161 +712,90 @@
       }
     };
 
-    const DISCIPLINES = [{"id": "storytelling", "name": "การเล่าเรื่อง", "engName": "Storytelling", "emblemKey": "em_storytelling", "emoji": "📖", "badge": "ศาสตร์หลัก", "desc": "ศิลปะการร้อยเรียงเรื่องราวให้ดึงดูด น่าจดจำ และสร้างอารมณ์ร่วม ตั้งแต่โครงสร้าง 3 องก์, Hero’s Journey จนถึงจิตวิทยาการเปิดเรื่อง (Hook)", "knowledge": [{"id": "st-k1", "title": "โครงสร้างการเล่าเรื่อง 3 องก์ (Three-Act Structure)", "level": "พื้นฐาน", "readTime": "5 นาที", "summary": "เรียนรู้วิธีแบ่งเรื่องเป็น Setup, Confrontation และ Resolution", "content": "<p>1. <b>Setup:</b> ปูเรื่องและตัวละคร<br/>2. <b>Confrontation:</b> ความขัดแย้งและอุปสรรค<br/>3. <b>Resolution:</b> ไคลแม็กซ์และบทสรุป</p>"}, {"id": "st-k2", "title": "เทคนิค Hook 3 วินาทีแรกสำหรับคอนเทนต์ยุคใหม่", "level": "ประยุกต์", "readTime": "4 นาที", "summary": "วิธีดึงสายตาผู้ชมทันทีที่เริ่มคลิปด้วยคำถามหรือภาพขัดแย้ง", "content": "<p>ใช้ Visual Hook, Curiosity Gap หรือ Bold Claim เพื่อหยุดนิ้วผู้ชม</p>"}], "videos": [{"id": "st-v1", "title": "วิธีเปลี่ยนเรื่องธรรมดาให้น่าฟังด้วย Storytelling", "duration": "12:40", "instructor": "อ.กิตติ (CA-Lab)", "desc": "อธิบายการใช้ความขัดแย้งและอารมณ์ในการเล่าเรื่องจริง"}], "downloads": [{"id": "st-d1", "title": "Storyboard & Story Arc Canvas", "format": ".txt", "size": "0.2 MB", "fileName": "CA-Lab_StoryArc_Template.txt", "desc": "เทมเพลตวางโครงเรื่อง 3 องก์", "tip": "นำไปกรอกโครงเรื่องก่อนเริ่มเขียนบทจริง"}]}, {"id": "script", "name": "การเขียนบท", "engName": "Screenwriting & Script", "emblemKey": "em_script", "emoji": "✍️", "badge": "ศาสตร์หลัก", "desc": "การแปลงไอเดียเป็นบทภาพยนตร์ บทโฆษณา สคริปต์วิดีโอสั้น และ Storyboard ตามมาตรฐานอุตสาหกรรมสื่อ", "knowledge": [{"id": "sc-k1", "title": "รูปแบบมาตรฐานของบทภาพยนตร์ (Slugline & Action)", "level": "พื้นฐาน", "readTime": "6 นาที", "summary": "เข้าใจ INT./EXT., Action Line, ชื่อตัวละคร และบทสนทนา", "content": "<p>INT. ห้องสตูดิโอ CA-LAB - DAY</p>"}], "videos": [{"id": "sc-v1", "title": "เขียนบทให้เห็นภาพ (Show, Don’t Tell)", "duration": "15:20", "instructor": "พี่เมย์ นักเขียนบท", "desc": "เปลี่ยนบทสนทนาเยิ่นเย้อให้เป็นการกระทำ"}], "downloads": [{"id": "sc-d1", "title": "Two-Column AV Script Template", "format": ".txt", "size": "0.1 MB", "fileName": "CA-Lab_AV_Script_Template.txt", "desc": "แบบฟอร์มเขียนสคริปต์ 2 คอลัมน์", "tip": "เหมาะสำหรับงานโฆษณาและคลิป YouTube"}]}, {"id": "graphic", "name": "กราฟิกดีไซน์", "engName": "Graphic Design", "emblemKey": "em_graphic", "emoji": "🎨", "badge": "วิดีโอ + โหลดไฟล์", "desc": "คลังความรู้การออกแบบกราฟิก ทฤษฎีสี Typography พร้อมวิดีโอสอน และโซนดาวน์โหลดไฟล์ Mockup / เวกเตอร์", "knowledge": [{"id": "gr-k1", "title": "หลักการจัดวางภาพและตัวอักษร (Hierarchy & Contrast)", "level": "พื้นฐาน", "readTime": "5 นาที", "summary": "จัดลำดับความสำคัญของสายตาด้วยขนาด สี และพื้นที่ว่าง", "content": "<p>ใช้กฎ <b>60-30-10</b> ในการจับคู่สี</p>"}], "videos": [{"id": "gr-v1", "title": "สอนทำ Poster โทนม่วง-ชมพู แบบ Modern Gradient", "duration": "18:45", "instructor": "อ.แพรว กราฟิกดีไซน์", "desc": "สอนเล่นแสง Mesh Gradient และจัดฟอนต์"}], "downloads": [{"id": "gr-d1", "title": "CA-Lab Purple-Pink Shape Pack", "format": ".svg", "size": "1.4 MB", "fileName": "CA-Lab_PurplePink_Shapes.svg", "desc": "ชุดเวกเตอร์รูปทรงโทนม่วง-ชมพู", "tip": "ลากวางใน Illustrator, Figma หรือ Canva ได้ทันที", "previewType": "graphic"}]}, {"id": "animation", "name": "แอนิเมชัน & โมชัน", "engName": "Animation & Motion", "emblemKey": "em_animation", "emoji": "✨", "badge": "วิดีโอ + โหลดไฟล์", "desc": "หลักการเคลื่อนไหว 12 ประการ Motion Graphic, Keyframe Easing พร้อมวิดีโอสอน และไฟล์โปรเจกต์", "knowledge": [{"id": "an-k1", "title": "หลัก 12 ประการของแอนิเมชัน", "level": "สำคัญมาก", "readTime": "8 นาที", "summary": "Squash & Stretch, Anticipation, Slow In & Slow Out", "content": "<p>หัวใจสำคัญที่ทำให้ภาพเคลื่อนไหวมีน้ำหนักและนุ่มนวล</p>"}], "videos": [{"id": "an-v1", "title": "สอนทำ Motion Text และ Lower Third ใน After Effects", "duration": "22:15", "instructor": "พี่บอส Motion Designer", "desc": "พาปรับกราฟ Speed Editor ให้นุ่มนวล"}], "downloads": [{"id": "an-d1", "title": "Smooth Bounce Lower Third Template", "format": ".svg", "size": "3.8 MB", "fileName": "CA-Lab_Motion_LowerThird.svg", "desc": "เทมเพลตแถบชื่อเคลื่อนไหวโทนม่วง-ชมพู", "tip": "วางบน Track V2 และแก้ข้อความได้ทันที", "previewType": "motion"}]}, {"id": "film", "name": "ภาพยนตร์ & ตัดต่อ", "engName": "Film & Editing", "emblemKey": "em_film", "emoji": "🎬", "badge": "คลังสื่อ + LUTs", "desc": "ขนาดภาพ มุมกล้อง การจัดแสง 3 จุด จังหวะการตัดต่อ J-Cut / L-Cut และการเกรดสีด้วยไฟล์ LUTs", "knowledge": [{"id": "fm-k1", "title": "ขนาดภาพและการสื่ออารมณ์ (Shot Sizes)", "level": "พื้นฐาน", "readTime": "5 นาที", "summary": "Extreme Wide, Medium Shot และ Close-Up", "content": "<p>Wide Shot บอกสถานที่ Close-Up เน้นอารมณ์</p>"}], "videos": [{"id": "fm-v1", "title": "เทคนิคการตัดต่อ J-Cut และ L-Cut", "duration": "11:30", "instructor": "อ.เจมส์ Film Lab", "desc": "เหลื่อมเสียงข้ามรอยต่อภาพให้ไหลลื่น"}], "downloads": [{"id": "fm-d1", "title": "CA-Lab Cyber Purple Cinema LUT", "format": ".cube", "size": "1.9 MB", "fileName": "CA-Lab_CyberPurple.cube", "desc": "ไฟล์ปรับโทนสีภาพยนตร์อมม่วง-ชมพู", "tip": "ปรับ Intensity ประมาณ 65%", "previewType": "lut"}]}, {"id": "audio", "name": "เสียง & พอดแคสต์", "engName": "Audio & Podcast", "emblemKey": "em_audio", "emoji": "🎧", "badge": "ทดสอบเสียงได้", "desc": "การออกแบบเสียง เทคนิค Foley การบันทึกเสียงพูด พร้อมซาวด์เอฟเฟกต์กดฟังตัวอย่างได้จริง", "knowledge": [{"id": "au-k1", "title": "มาตรฐานระดับเสียงสำหรับงานวิดีโอ", "level": "พื้นฐาน", "readTime": "4 นาที", "summary": "เสียงพูด -6dB ถึง -12dB และเพลง -18dB", "content": "<p>ใช้ High-Pass Filter ตัดเสียงลมความถี่ต่ำกว่า 80Hz</p>"}], "videos": [{"id": "au-v1", "title": "สอนจัดรายการพอดแคสต์และลด Noise", "duration": "13:50", "instructor": "ดีเจแนน Sound Lab", "desc": "เทคนิคการวางไมค์และใช้ EQ เบื้องต้น"}], "downloads": [{"id": "au-d1", "title": "Fast Air Whoosh Transition", "format": ".wav", "size": "1.5 MB", "fileName": "CA-Lab_Whoosh.wav", "desc": "ซาวด์เปลี่ยนฉากสุดฮิต", "soundType": "whoosh", "tip": "วางตรงกลางรอยต่อคลิป", "previewType": "audio"}, {"id": "au-d2", "title": "Cute Bubble Pop SFX", "format": ".wav", "size": "0.8 MB", "fileName": "CA-Lab_Pop.wav", "desc": "เสียงป๊อปเด้งประกอบสติกเกอร์", "soundType": "pop", "tip": "ใช้คู่กับแอนิเมชัน Pop-up", "previewType": "audio"}]}, {"id": "pr", "name": "ประชาสัมพันธ์ & แบรนด์", "engName": "PR & Branding", "emblemKey": "em_pr", "emoji": "📢", "badge": "กลยุทธ์สื่อสาร", "desc": "การสร้างอัตลักษณ์แบรนด์ แคมเปญสื่อสารการตลาด และศิลปะการเขียนข่าวประชาสัมพันธ์", "knowledge": [{"id": "pr-k1", "title": "การเขียนข่าวประชาสัมพันธ์แบบปิรามิดหัวกลับ", "level": "พื้นฐาน", "readTime": "5 นาที", "summary": "สรุปใจความสำคัญไว้ในย่อหน้าแรก", "content": "<p>ตอบ ใคร ทำอะไร ที่ไหน เมื่อไหร่ ทำไม ให้ครบในย่อหน้าแรก</p>"}], "videos": [{"id": "pr-v1", "title": "สร้าง Personal Branding บนโซเชียล", "duration": "16:10", "instructor": "อ.ฝน PR Strategist", "desc": "ค้นหาจุดแข็งและ Tone of Voice"}], "downloads": [{"id": "pr-d1", "title": "Press Release & Campaign Brief Form", "format": ".txt", "size": "0.2 MB", "fileName": "CA-Lab_PR_Brief.txt", "desc": "แบบฟอร์มสรุปแคมเปญและบรีฟงาน PR", "tip": "ใช้เป็นเอกสารเริ่มต้นก่อนผลิตสื่อ"}]}];
-    const GLOSSARY_TERMS = [{"en": "Storytelling", "th": "การเล่าเรื่อง", "cat": "Storytelling", "desc": "ศิลปะการร้อยเรียงเหตุการณ์และอารมณ์เพื่อให้ผู้ชมเกิดความสนใจ จดจำ และคล้อยตามสารที่ต้องการสื่อ"}, {"en": "Three-Act Structure", "th": "โครงสร้าง 3 องก์", "cat": "Storytelling", "desc": "โครงสร้างการเล่าเรื่องมาตรฐานที่แบ่งออกเป็น การปูเรื่อง (Setup), ความขัดแย้ง (Confrontation) และการคลี่คลาย (Resolution)"}, {"en": "Hook", "th": "จุดดึงดูดเปิดเรื่อง", "cat": "Storytelling", "desc": "เทคนิคการดึงความสนใจผู้ชมในช่วง 3-5 วินาทีแรก เพื่อไม่ให้ผู้ชมเลื่อนผ่านคอนเทนต์"}, {"en": "Slugline", "th": "หัวฉากในบทภาพยนตร์", "cat": "การเขียนบท", "desc": "บรรทัดแรกของแต่ละฉากในบทภาพยนตร์ที่ระบุสถานที่ภายใน/ภายนอก (INT./EXT.) และเวลา (DAY/NIGHT)"}, {"en": "Storyboard", "th": "สตอรีบอร์ด", "cat": "การเขียนบท", "desc": "ภาพร่างลำดับเหตุการณ์เป็นช่องๆ เพื่อใช้เป็นแผนผังก่อนลงมือถ่ายทำหรือทำแอนิเมชันจริง"}, {"en": "Visual Hierarchy", "th": "ลำดับความสำคัญทางสายตา", "cat": "กราฟิกดีไซน์", "desc": "การจัดขนาด สี ตำแหน่ง และน้ำหนักขององค์ประกอบในงานออกแบบเพื่อนำสายตาผู้ชม"}, {"en": "Squash & Stretch", "th": "การยืดและหดตัว", "cat": "แอนิเมชัน", "desc": "หนึ่งในหลัก 12 ประการของแอนิเมชัน ที่ทำให้วัตถุเคลื่อนไหวดูมีน้ำหนักและมีชีวิตชีวา"}, {"en": "J-Cut / L-Cut", "th": "เทคนิคตัดต่อเหลื่อมเสียง", "cat": "การตัดต่อ", "desc": "การเหลื่อมเสียงข้ามรอยต่อภาพเพื่อให้การเปลี่ยนฉากลื่นไหล"}, {"en": "Foley", "th": "การสร้างเสียงประกอบจริง", "cat": "เสียง & พอดแคสต์", "desc": "การบันทึกเสียงเอฟเฟกต์ให้ตรงจังหวะกับภาพในวิดีโอ"}, {"en": "Press Release", "th": "ข่าวประชาสัมพันธ์", "cat": "PR & แบรนด์", "desc": "เอกสารข่าวอย่างเป็นทางการที่องค์กรส่งให้สื่อมวลชนเผยแพร่"}];
+    const DISCIPLINES = [
+      { id: 'storytelling', name: 'การเล่าเรื่อง', engName: 'Storytelling', emoji: '📖', badge: 'ศาสตร์หลัก', desc: 'ศิลปะการร้อยเรียงเรื่องราวให้ดึงดูดและสร้างอารมณ์ร่วม' },
+      { id: 'script', name: 'การเขียนบท', engName: 'Screenwriting & Script', emoji: '✍️', badge: 'ศาสตร์หลัก', desc: 'การแปลงไอเดียเป็นบทภาพยนตร์ บทโฆษณา และสคริปต์' },
+      { id: 'graphic', name: 'กราฟิกดีไซน์', engName: 'Graphic Design', emoji: '🎨', badge: 'วิดีโอ + โหลดไฟล์', desc: 'การออกแบบกราฟิก ทฤษฎีสี และ Typography' },
+      { id: 'animation', name: 'แอนิเมชัน & โมชัน', engName: 'Animation & Motion', emoji: '✨', badge: 'วิดีโอ + โหลดไฟล์', desc: 'หลักการเคลื่อนไหว 12 ประการและ Motion Graphic' },
+      { id: 'film', name: 'ภาพยนตร์ & ตัดต่อ', engName: 'Film & Editing', emoji: '🎬', badge: 'คลังสื่อ + LUTs', desc: 'ขนาดภาพ มุมกล้อง การจัดแสง และเกรดสี' },
+      { id: 'audio', name: 'เสียง & พอดแคสต์', engName: 'Audio & Podcast', emoji: '🎧', badge: 'ทดสอบเสียงได้', desc: 'การออกแบบเสียง Foley และซาวด์เอฟเฟกต์' },
+      { id: 'pr', name: 'ประชาสัมพันธ์ & แบรนด์', engName: 'PR & Branding', emoji: '📢', badge: 'กลยุทธ์สื่อสาร', desc: 'อัตลักษณ์แบรนด์ แคมเปญสื่อสาร และข่าวประชาสัมพันธ์' },
+    ];
 
-    let currentDiscipline = null, currentSubTab = 'all', totalDownloaded = 0, audioCtx = null, currentUser = null;
-    let isBusyFlying = false, currentGazeIndex = 0;
-    let carouselOffset = 0, carouselTarget = null, carouselPaused = false, carouselLastTs = 0, carouselEls = [], carouselCenterIdx = 0;
-    let siteFeedbacks = [{ id: 1, author: 'นักศึกษานิเทศศาสตร์', role: 'นักศึกษา', text: 'เว็บ CA-Lab ใช้งานง่ายมากครับ', reply: 'ขอบคุณมากครับ — แอดมิน' }];
+    let currentDiscipline = null;
+    let isFlapping = false;
+    let currentGazeIndex = 0;
 
-    let hasPlayedIntroFlight = false;
-    const INTRO_FLY_SEQ = [0, 1, 0, 1, 0, 2, 3, 2, 3, 2, 3, 4]; // 1,2,1,2,1,3,4,3,4,3,4,5 (0-indexed)
-
-    function preloadIntroFlyFrames() {
-      if (!window.GH_ASSETS?.fly) return;
-      window.GH_ASSETS.fly.forEach((url) => {
-        const pre = new Image();
-        pre.src = url;
-      });
-    }
-
-    function playIntroFlightToStand() {
-      if (hasPlayedIntroFlight) return;
-      hasPlayedIntroFlight = true;
-      preloadIntroFlyFrames();
-
-      const pigeonWrap = document.getElementById('pigeonSpriteWrap');
-      const pigeonImg = document.getElementById('pigeonBotImg');
-      const heroBanner = document.querySelector('.hero-unified');
-      const overlay = document.getElementById('pigeonFlightOverlay');
-      const carrier = document.getElementById('pigeonFlightCarrier');
-      const sprite = document.getElementById('pigeonFlightSprite');
-      const carriedScroll = document.getElementById('pigeonCarriedScroll');
-
-      if (!pigeonWrap || !pigeonImg || !heroBanner || !overlay || !carrier || !sprite) {
-        pigeonWrap?.classList.remove('is-departed');
-        return;
+    function ensureEmojiFallback(img, sizeClass = 'text-5xl') {
+      if (!img || !img.parentElement) return;
+      img.style.display = 'none';
+      if (!img.parentElement.querySelector('.bird-fallback')) {
+        const span = document.createElement('span');
+        span.className = `bird-fallback ${sizeClass} select-none leading-none`;
+        span.textContent = '🕊️';
+        img.parentElement.appendChild(span);
       }
-
-      isBusyFlying = true;
-      pigeonWrap.classList.add('is-departed');
-      if (carriedScroll) carriedScroll.style.opacity = '0';
-
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          const bRect = heroBanner.getBoundingClientRect();
-          const pRect = pigeonWrap.getBoundingClientRect();
-
-          const startX = bRect.right + 140;
-          const startY = bRect.top + bRect.height * 0.56;
-          const midX = bRect.left + bRect.width * 0.5;
-          const midY = bRect.top + bRect.height * 0.5;
-          const endX = pRect.left + pRect.width / 2;
-          const endY = pRect.top + pRect.height / 2;
-
-          overlay.style.display = 'block';
-          carrier.style.opacity = '1';
-          carrier.style.transition = 'none';
-          carrier.style.left = `${startX}px`;
-          carrier.style.top = `${startY}px`;
-          carrier.style.transform = 'translate(-50%, -50%) scaleX(-1) scale(1.05)';
-
-          let frameIdx = 0;
-          setImgWithFallback(sprite, GH_ASSETS.fly[INTRO_FLY_SEQ[0]]);
-          const flapTimer = setInterval(() => {
-            frameIdx = (frameIdx + 1) % INTRO_FLY_SEQ.length;
-            setImgWithFallback(sprite, GH_ASSETS.fly[INTRO_FLY_SEQ[frameIdx]]);
-          }, 125);
-
-          // 1) บินจากขวาไปกลางแบนเนอร์
-          requestAnimationFrame(() => {
-            carrier.style.transition = 'left 1.5s cubic-bezier(0.22, 1, 0.36, 1), top 1.5s cubic-bezier(0.22, 1, 0.36, 1)';
-            carrier.style.left = `${midX}px`;
-            carrier.style.top = `${midY}px`;
-          });
-
-          // 2) กลับทิศแล้วบินกลับมายืนที่จุดเดิม
-          setTimeout(() => {
-            carrier.style.transition = 'transform 0.18s ease, left 1.15s cubic-bezier(0.22, 1, 0.36, 1), top 1.15s cubic-bezier(0.22, 1, 0.36, 1)';
-            carrier.style.transform = 'translate(-50%, -50%) scaleX(1) scale(1)';
-            carrier.style.left = `${endX}px`;
-            carrier.style.top = `${endY}px`;
-          }, 1560);
-
-          // 3) ลงจอดด้วยเฟรม 6 แล้วสลับเป็นนกยืน
-          setTimeout(() => {
-            clearInterval(flapTimer);
-            setImgWithFallback(sprite, GH_ASSETS.fly[5] || GH_ASSETS.blink[0]);
-          }, 2560);
-
-          setTimeout(() => {
-            overlay.style.display = 'none';
-            setImgWithFallback(pigeonImg, GH_ASSETS.blink[0]);
-            pigeonWrap.classList.remove('is-departed');
-            isBusyFlying = false;
-          }, 2820);
-        });
-      });
     }
 
-    const FLY_FROM_RIGHT_SEQ = [0, 1, 0, 1, 0, 2, 3, 2, 3, 2, 3, 4, 5];
-    function playFlySequence(targetImg, seq, stepMs, onDone) {
-      let idx = 0;
-      let stopped = false;
-      setImgWithFallback(targetImg, GH_ASSETS.fly[seq[0]]);
-      const timer = setInterval(() => {
-        if (stopped) return;
-        idx++;
-        if (idx >= seq.length) {
-          clearInterval(timer);
-          if (onDone) onDone();
-          return;
-        }
-        setImgWithFallback(targetImg, GH_ASSETS.fly[seq[idx]]);
-      }, stepMs);
-      return () => { stopped = true; clearInterval(timer); };
+    function preloadFlapFrames() {
+      (GH_ASSETS.flap || []).forEach((url, i) => {
+        const im = new Image();
+        im.onerror = () => {
+          const fallback = new Image();
+          fallback.src = url.replace(GH_BASE, LOCAL_BASE);
+        };
+        im.src = url;
+      });
     }
 
     function setImgWithFallback(img, ghUrl) {
       if (!img) return;
-      img.src = ghUrl;
-      img.onerror = () => {
-        const rel = ghUrl.replace(GH_BASE, LOCAL_BASE);
-        if (img.src !== rel) img.src = rel;
-      };
-    }
+      const isMain = img.id === 'pigeonBotImg';
+      const localRel = ghUrl.replace(GH_BASE, LOCAL_BASE);
+      img.dataset.targetUrl = ghUrl;
+      img.dataset.triedLocal = '0';
 
-    function syncPigeonVisibilityForView(isHome) {
-      const widget = document.getElementById('floatingPigeonWidget');
-      if (widget) widget.classList.toggle('hidden', !isHome);
+      img.onerror = () => {
+        if (img.dataset.triedLocal !== '1') {
+          img.dataset.triedLocal = '1';
+          img.src = localRel;
+        } else {
+          ensureEmojiFallback(img, isMain ? 'text-7xl' : 'text-xl');
+        }
+      };
+      img.onload = () => {
+        img.style.display = 'block';
+        const existingFallback = img.parentElement?.querySelector('.bird-fallback');
+        if (existingFallback) existingFallback.remove();
+      };
+      img.src = ghUrl;
     }
 
     function startBlinkLoop() {
       const img = document.getElementById('pigeonBotImg');
       const seq = [0, 1, 2, 3, 4, 5, 6];
       function run() {
-        if (isBusyFlying) { setTimeout(run, 1200); return; }
+        if (isFlapping) { setTimeout(run, 900); return; }
         let i = 0;
         function tick() {
-          if (isBusyFlying) return;
+          if (isFlapping) return;
           setImgWithFallback(img, GH_ASSETS.blink[seq[i]]);
           i++;
           if (i < seq.length) setTimeout(tick, i === 4 ? 95 : 58);
           else {
             setImgWithFallback(img, GH_ASSETS.gaze[currentGazeIndex] || GH_ASSETS.blink[0]);
-            setTimeout(run, 2600 + Math.random() * 2400);
+            setTimeout(run, 2600 + Math.random() * 2200);
           }
         }
         tick();
       }
-      setTimeout(run, 1500);
+      setTimeout(run, 1400);
     }
 
     function initMouseGaze() {
       const img = document.getElementById('pigeonBotImg');
       window.addEventListener('mousemove', (e) => {
-        if (isBusyFlying || !img) return;
+        if (isFlapping || !img) return;
         const rect = img.getBoundingClientRect();
         if (!rect.width) return;
         const angle = (Math.atan2(e.clientY - (rect.top + rect.height / 2), e.clientX - (rect.left + rect.width / 2)) * 180) / Math.PI;
@@ -651,279 +813,784 @@
       });
     }
 
-    function triggerDisciplineJourney(discId, targetEl) {
+    const FLAP_SEQUENCE = [0, 1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1, 0]; // 1.png -> 7.png -> 1.png
+    let activeFlapTimer = null;
+
+    function setFlapFrame(img, frameIdx) {
+      if (!img) return;
+      const flapArr = GH_ASSETS.flap || [];
+      const safeIdx = ((frameIdx % flapArr.length) + flapArr.length) % flapArr.length;
+      const primaryUrl = flapArr[safeIdx] || `${GH_BASE}/flap/${safeIdx + 1}.png`;
+      const localUrl = `./flap/${safeIdx + 1}.png`;
+      img.style.display = 'block';
+      img.parentElement?.querySelector('.bird-fallback')?.remove();
+      img.dataset.flapFallbackTried = '0';
+      img.onerror = () => {
+        if (img.dataset.flapFallbackTried !== '1') {
+          img.dataset.flapFallbackTried = '1';
+          img.src = localUrl;
+        } else {
+          ensureEmojiFallback(img, 'text-7xl');
+        }
+      };
+      img.src = primaryUrl;
+    }
+
+    function triggerDisciplineSelection(discId, options = {}) {
       const disc = DISCIPLINES.find(d => d.id === discId);
       if (!disc) return;
 
-      const isHomeActive = !document.getElementById('homeView').classList.contains('hidden');
-      if (!isHomeActive) { showDisciplineView(disc); return; }
+      const idx = DISCIPLINES.findIndex(d => d.id === discId);
+      if (options.fromTab && idx >= 0) {
+        carouselTarget = idx;
+        carouselOffset = idx;
+      }
 
-      const scrollPendulums = document.querySelectorAll('.scroll-pendulum');
+      const isHomeVisible = !document.getElementById('homeView').classList.contains('hidden');
+      if (!isHomeVisible) {
+        showDisciplineView(disc);
+        return;
+      }
+
+      if (activeFlapTimer) {
+        clearInterval(activeFlapTimer);
+        activeFlapTimer = null;
+      }
+
+      isFlapping = true;
       const pigeonWrap = document.getElementById('pigeonSpriteWrap');
       const pigeonImg = document.getElementById('pigeonBotImg');
-      const scrollImg = document.getElementById('heroScrollImg');
-      const overlay = document.getElementById('pigeonFlightOverlay');
-      const carrier = document.getElementById('pigeonFlightCarrier');
-      const sprite = document.getElementById('pigeonFlightSprite');
-      const carriedScroll = document.getElementById('pigeonCarriedScroll');
-      if (!pigeonImg || !scrollImg || !overlay || !carrier || !sprite) { showDisciplineView(disc); return; }
+      const scrollPendulums = document.querySelectorAll('.scroll-pendulum');
 
-      isBusyFlying = true;
-
-      const preLookFrames = [
-        GH_ASSETS.scrollGrab[0],
-        GH_ASSETS.scrollGrab[1],
-        GH_ASSETS.scrollGrab[2],
-        GH_ASSETS.scrollGrab[3],
-        GH_ASSETS.scrollGrab[4],
-        GH_ASSETS.scrollGrab[5],
-      ];
-      let lookIdx = 0;
-      function playPreLook() {
-        setImgWithFallback(pigeonImg, preLookFrames[lookIdx]);
-        lookIdx++;
-        if (lookIdx < preLookFrames.length) {
-          setTimeout(playPreLook, 110);
-        } else {
-          startTakeoffAndGrab();
-        }
+      if (pigeonWrap) {
+        pigeonWrap.classList.remove('is-flapping-zoom');
+        void pigeonWrap.offsetWidth;
+        pigeonWrap.classList.add('is-flapping-zoom');
       }
 
-      function startTakeoffAndGrab() {
-        scrollPendulums.forEach(sc => {
-          sc.classList.remove('is-shaking', 'is-grabbed');
-          void sc.offsetWidth;
-          sc.classList.add('is-shaking');
-        });
-
-        const pRect = pigeonImg.getBoundingClientRect();
-        const sRect = scrollImg.getBoundingClientRect();
-        const tRect = targetEl ? targetEl.getBoundingClientRect() : { left: window.innerWidth * 0.5, top: 80, width: 60, height: 40 };
-
-        if (pigeonWrap) pigeonWrap.classList.add('is-departed');
-        setImgWithFallback(carriedScroll, GH_ASSETS.scroll);
-        carriedScroll.style.opacity = '0';
-        carriedScroll.style.transform = 'rotate(-24deg) scale(0.85)';
-
-        overlay.style.display = 'block';
-        carrier.style.opacity = '1';
-        carrier.style.transition = 'none';
-        carrier.style.left = `${pRect.left + pRect.width / 2}px`;
-        carrier.style.top = `${pRect.top + pRect.height / 2}px`;
-        carrier.style.transform = 'translate(-50%, -50%) scale(1.06)';
-
-        const stopJourneyFlap = playFlySequence(sprite, FLY_FROM_RIGHT_SEQ, 135);
-
-        requestAnimationFrame(() => {
-          carrier.style.transition = 'left 0.98s cubic-bezier(0.22, 1, 0.36, 1), top 0.98s cubic-bezier(0.22, 1, 0.36, 1), transform 0.98s ease, opacity 0.42s ease';
-          carrier.style.left = `${sRect.left + sRect.width / 2 + 28}px`;
-          carrier.style.top = `${sRect.top + sRect.height * 0.62}px`;
-          carrier.style.transform = 'translate(-50%, -50%) scale(1.12)';
-        });
-
-        setTimeout(() => {
-          stopJourneyFlap();
-          setImgWithFallback(sprite, GH_ASSETS.scrollGrab[4]);
-          scrollPendulums.forEach(sc => sc.classList.add('is-grabbed'));
-          carriedScroll.style.opacity = '1';
-          carriedScroll.style.transform = 'rotate(-12deg) scale(1.15)';
-        }, 960);
-
-        setTimeout(() => {
-          carrier.style.transition = 'left 0.85s cubic-bezier(0.22, 1, 0.36, 1), top 0.85s cubic-bezier(0.22, 1, 0.36, 1), transform 0.85s ease, opacity 0.42s ease';
-          carrier.style.left = `${tRect.left + tRect.width / 2}px`;
-          carrier.style.top = `${tRect.top + tRect.height / 2}px`;
-          carrier.style.transform = 'translate(-50%, -50%) scale(0.88)';
-        }, 1160);
-
-        setTimeout(() => {
-          setImgWithFallback(sprite, GH_ASSETS.scrollGrab[6]);
-          carrier.style.opacity = '0.72';
-          carrier.style.transform = 'translate(-50%, -50%) scale(0.68)';
-        }, 1740);
-
-        setTimeout(() => {
-          setImgWithFallback(sprite, GH_ASSETS.scrollGrab[7]);
-          carrier.style.opacity = '0';
-          carrier.style.transform = 'translate(-50%, -50%) scale(0.45)';
-        }, 2020);
-
-        setTimeout(() => {
-          overlay.style.display = 'none';
-          scrollPendulums.forEach(sc => sc.classList.remove('is-shaking', 'is-grabbed'));
-          if (pigeonWrap) pigeonWrap.classList.remove('is-departed');
-          setImgWithFallback(pigeonImg, GH_ASSETS.blink[0]);
-          isBusyFlying = false;
-          showDisciplineView(disc);
-        }, 2420);
-      }
-
-      playPreLook();
-    }
-
-    function initEmblemCarousel() {
-      const stage = document.getElementById('emblemCarouselStage'); stage.innerHTML = '';
-      carouselEls = DISCIPLINES.map((d, idx) => {
-        const el = document.createElement('div'); el.className = 'emblem-item';
-        const img = document.createElement('img'); setImgWithFallback(img, GH_ASSETS.emblems[d.id]);
-        const ring = document.createElement('div'); ring.className = 'emblem-item-ring'; ring.appendChild(img); el.appendChild(ring);
-        el.addEventListener('mouseenter', () => { carouselPaused = true; });
-        el.addEventListener('mouseleave', () => { carouselPaused = false; });
-        el.addEventListener('click', () => {
-          const n = DISCIPLINES.length;
-          let diff = ((idx - carouselOffset) % n + n) % n;
-          if (diff > n / 2) diff -= n;
-          if (Math.abs(diff) < 0.35) triggerDisciplineJourney(d.id, el);
-          else carouselTarget = carouselOffset + diff;
-        });
-        stage.appendChild(el); return el;
+      // สั่นม้วนสารพร้อมกับนกกระพรือปีกตามลำดับ flap/1.png .. 7.png
+      scrollPendulums.forEach(sc => {
+        sc.classList.remove('is-drop-into-discipline');
+        void sc.offsetWidth;
+        sc.classList.add('is-drop-into-discipline');
       });
-      requestAnimationFrame(tickEmblemCarousel);
-    }
-    function setCarouselPaused(p) { carouselPaused = p; }
-    function stepEmblemCarousel(delta) { const base = carouselTarget !== null ? Math.round(carouselTarget) : Math.round(carouselOffset); carouselTarget = base + delta; }
-    function openActiveCarouselDiscipline() { const d = DISCIPLINES[carouselCenterIdx]; if (d) triggerDisciplineJourney(d.id, carouselEls[carouselCenterIdx]); }
-    function tickEmblemCarousel(ts) {
-      if (!carouselLastTs) carouselLastTs = ts; const dt = Math.min(0.05, (ts - carouselLastTs) / 1000); carouselLastTs = ts;
-      const n = DISCIPLINES.length;
-      if (carouselTarget !== null) {
-        const diff = carouselTarget - carouselOffset;
-        if (Math.abs(diff) < 0.004) { carouselOffset = ((carouselTarget % n) + n) % n; carouselTarget = null; }
-        else carouselOffset += diff * Math.min(1, dt * 8.5);
-      } else if (!carouselPaused) carouselOffset = (carouselOffset + dt * 0.32) % n;
-      const norm = ((carouselOffset % n) + n) % n;
-      let closestIdx = 0, closestDist = 999;
-      for (let i = 0; i < n; i++) {
-        let rel = ((i - norm) % n + n) % n; if (rel > n / 2) rel -= n;
-        const absRel = Math.abs(rel); if (absRel < closestDist) { closestDist = absRel; closestIdx = i; }
-        const el = carouselEls[i]; if (!el) continue;
-        if (absRel > 2.2) { el.style.opacity = '0'; el.style.pointerEvents = 'none'; continue; }
-        el.style.transform = `translate3d(0, ${(rel * 128).toFixed(1)}px, 0) scale(${Math.max(0.56, 1 - absRel * 0.24).toFixed(3)})`;
-        el.style.opacity = Math.max(0, Math.min(1, Math.pow(Math.max(0, 1 - absRel / 1.95), 1.35))).toFixed(3);
-        el.style.zIndex = String(Math.round(50 - absRel * 10)); el.style.pointerEvents = 'auto';
-      }
-      if (closestIdx !== carouselCenterIdx) { carouselCenterIdx = closestIdx; document.getElementById('emblemActivePill').textContent = `${DISCIPLINES[closestIdx].engName} • ${closestIdx + 1} / ${n}`; }
-      requestAnimationFrame(tickEmblemCarousel);
+
+      let step = 0;
+      setFlapFrame(pigeonImg, FLAP_SEQUENCE[0]);
+      activeFlapTimer = setInterval(() => {
+        step++;
+        const frameIdx = FLAP_SEQUENCE[step % FLAP_SEQUENCE.length];
+        setFlapFrame(pigeonImg, frameIdx);
+      }, 90);
+
+      setTimeout(() => {
+        if (activeFlapTimer) {
+          clearInterval(activeFlapTimer);
+          activeFlapTimer = null;
+        }
+        if (pigeonWrap) pigeonWrap.classList.remove('is-flapping-zoom');
+        scrollPendulums.forEach(sc => sc.classList.remove('is-drop-into-discipline'));
+        setImgWithFallback(pigeonImg, GH_ASSETS.blink[0]);
+        isFlapping = false;
+        showDisciplineView(disc);
+      }, 1260);
     }
 
     function showDisciplineView(disc) {
-      currentDiscipline = disc; currentSubTab = 'all';
-      ['homeView', 'glossaryView', 'liveClassroomView', 'profileView', 'searchResultsSection'].forEach(id => document.getElementById(id).classList.add('hidden'));
-      document.getElementById('disciplineView').classList.remove('hidden');
-      syncPigeonVisibilityForView(false);
-      document.getElementById('discBreadcrumbName').textContent = disc.name;
+      currentDiscipline = disc;
+      document.getElementById('homeView').classList.add('hidden');
+      document.getElementById('floatingPigeonWidget').classList.add('hidden');
+      const view = document.getElementById('disciplineView');
+      view.classList.remove('hidden');
       document.getElementById('discHeaderEmoji').textContent = disc.emoji;
       document.getElementById('discHeaderTitle').textContent = `${disc.name} (${disc.engName})`;
       document.getElementById('discHeaderDesc').textContent = disc.desc;
-      renderSubTabs(); renderDisciplineContent(); renderDisciplineTabBar();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      document.getElementById('disciplineContentArea').innerHTML = `
+        <div class="flex items-center gap-4">
+          <img src="${GH_ASSETS.emblems[disc.id]}" alt="${disc.engName}" onerror="this.style.display='none'" class="w-16 h-16 rounded-full object-cover border-2 border-primary bg-white" />
+          <div>
+            <div class="font-bold text-ink text-base">เข้าสู่คลังความรู้ ${disc.name}</div>
+            <div class="text-xs text-muted">${disc.desc}</div>
+          </div>
+        </div>
+      `;
+      renderDisciplineTabBar();
+      initGlossaryAlphabetBars();
+      filterGlossary();
+      window.scrollTo(0, 0);
     }
-    function renderSubTabs() {
-      const d = currentDiscipline;
-      const tabs = [
-        { id: 'all', label: 'ทั้งหมด' },
-        { id: 'knowledge', label: `📚 คลังความรู้ (${d.knowledge.length})` },
-        { id: 'videos', label: `🎬 วิดีโอสอน (${d.videos.length})` },
-        { id: 'downloads', label: `📥 โซนดาวน์โหลด (${d.downloads.length})` }
-      ];
-      document.getElementById('subSectionTabs').innerHTML = tabs.map(t => `<button onclick="switchSubTab('${t.id}')" class="px-4 py-2 rounded-xl text-xs font-semibold ${currentSubTab === t.id ? 'bg-primary text-white' : 'text-muted hover:bg-primaryLight'}">${t.label}</button>`).join('');
+
+    function navigateHome() {
+      currentDiscipline = null;
+      document.getElementById('disciplineView').classList.add('hidden');
+      document.getElementById('liveClassroomView').classList.add('hidden');
+      document.getElementById('glossaryView').classList.add('hidden');
+      document.getElementById('homeView').classList.remove('hidden');
+      document.getElementById('floatingPigeonWidget').classList.remove('hidden');
+      renderDisciplineTabBar();
+      initGlossaryAlphabetBars();
+      filterGlossary();
     }
-    function switchSubTab(id) { currentSubTab = id; renderSubTabs(); renderDisciplineContent(); }
-    function renderDisciplineContent() {
-      const d = currentDiscipline;
-      let html = '', count = 0;
-      if (currentSubTab === 'all' || currentSubTab === 'knowledge') {
-        count += d.knowledge.length;
-        html += `<div class="space-y-4"><h2 class="text-lg font-bold">📚 คลังความรู้ (${d.knowledge.length})</h2><div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">${d.knowledge.map(k => `<article class="bg-white rounded-3xl border border-bordergray p-5 shadow-soft flex flex-col justify-between gap-4"><div><span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-primaryLight text-primaryDark">${k.level}</span><h3 class="font-bold text-base mt-2">${k.title}</h3><p class="text-xs text-muted mt-1">${k.summary}</p></div><button onclick='openKnowledgeModal(${JSON.stringify(k).replace(/'/g, "&#39;")})' class="w-full py-2 rounded-xl bg-canvas hover:bg-primary hover:text-white text-xs font-semibold">อ่านบทเรียน →</button></article>`).join('')}</div></div>`;
+
+    let carouselOffset = 0, carouselTarget = null, carouselPaused = false, carouselLastTs = 0, carouselEls = [], carouselCenterIdx = 0;
+    function initEmblemCarousel() {
+      const stage = document.getElementById('emblemCarouselStage');
+      stage.innerHTML = '';
+      carouselEls = DISCIPLINES.map((d) => {
+        const el = document.createElement('div');
+        el.className = 'emblem-item';
+        const img = document.createElement('img');
+        setImgWithFallback(img, GH_ASSETS.emblems[d.id]);
+        const ring = document.createElement('div');
+        ring.className = 'emblem-item-ring';
+        ring.appendChild(img);
+        el.appendChild(ring);
+        el.addEventListener('mouseenter', () => { carouselPaused = true; });
+        el.addEventListener('mouseleave', () => { carouselPaused = false; });
+        el.addEventListener('click', () => triggerDisciplineSelection(d.id, { fromTab: false }));
+        stage.appendChild(el);
+        return el;
+      });
+      requestAnimationFrame(tickEmblemCarousel);
+    }
+    function stepEmblemCarousel(delta) {
+      const base = carouselTarget !== null ? Math.round(carouselTarget) : Math.round(carouselOffset);
+      carouselTarget = (base + delta + DISCIPLINES.length) % DISCIPLINES.length;
+    }
+    function openActiveCarouselDiscipline() {
+      const d = DISCIPLINES[carouselCenterIdx];
+      if (d) triggerDisciplineSelection(d.id, { fromTab: false });
+    }
+    function tickEmblemCarousel(ts) {
+      if (!carouselLastTs) carouselLastTs = ts;
+      const dt = Math.min(0.05, (ts - carouselLastTs) / 1000);
+      carouselLastTs = ts;
+      const n = DISCIPLINES.length;
+      if (carouselTarget !== null) {
+        const diff = carouselTarget - carouselOffset;
+        if (Math.abs(diff) < 0.01) {
+          carouselOffset = ((carouselTarget % n) + n) % n;
+          carouselTarget = null;
+        } else {
+          carouselOffset += diff * Math.min(1, dt * 7);
+        }
+      } else if (!carouselPaused) {
+        carouselOffset = (carouselOffset + dt * 0.32) % n;
       }
-      if (currentSubTab === 'all' || currentSubTab === 'videos') {
-        count += d.videos.length;
-        html += `<div class="space-y-4"><h2 class="text-lg font-bold">🎬 วิดีโอสอนปฏิบัติ (${d.videos.length})</h2><div class="grid grid-cols-1 md:grid-cols-2 gap-5">${d.videos.map(v => `<article class="bg-white rounded-3xl border border-bordergray overflow-hidden shadow-soft"><div onclick='openVideoModal(${JSON.stringify(v).replace(/'/g, "&#39;")})' class="h-40 bg-gradient-to-br from-[#2E1065] via-primary to-accent flex items-center justify-center text-white text-3xl cursor-pointer">▶</div><div class="p-5"><h3 class="font-bold text-base">${v.title}</h3><p class="text-xs text-muted mt-1">${v.desc}</p><div class="text-xs text-primaryDark mt-2">👤 ${v.instructor} • ${v.duration}</div></div></article>`).join('')}</div></div>`;
+      const norm = ((carouselOffset % n) + n) % n;
+      let closestIdx = 0, closestDist = 999;
+      for (let i = 0; i < n; i++) {
+        let rel = ((i - norm) % n + n) % n;
+        if (rel > n / 2) rel -= n;
+        const absRel = Math.abs(rel);
+        if (absRel < closestDist) { closestDist = absRel; closestIdx = i; }
+        const el = carouselEls[i];
+        if (!el) continue;
+        if (absRel > 2.2) { el.style.opacity = '0'; el.style.pointerEvents = 'none'; continue; }
+        el.style.transform = `translate3d(0, ${(rel * 128).toFixed(1)}px, 0) scale(${Math.max(0.56, 1 - absRel * 0.24).toFixed(3)})`;
+        el.style.opacity = Math.max(0, Math.min(1, Math.pow(Math.max(0, 1 - absRel / 1.95), 1.35))).toFixed(3);
+        el.style.zIndex = String(Math.round(50 - absRel * 10));
+        el.style.pointerEvents = 'auto';
       }
-      if (currentSubTab === 'all' || currentSubTab === 'downloads') {
-        count += d.downloads.length;
-        html += `<div class="space-y-4"><h2 class="text-lg font-bold">📥 โซนดาวน์โหลดไฟล์ (${d.downloads.length})</h2><div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">${d.downloads.map(item => `<article class="asset-card bg-white rounded-3xl border border-bordergray p-4 shadow-soft flex flex-col justify-between gap-3.5"><div class="space-y-2"><div class="flex justify-between text-[11px] font-mono"><span class="px-2 py-0.5 rounded-full bg-accentLight text-accent">${item.format}</span><span class="text-muted">${item.size}</span></div><h3 class="font-bold text-sm">${item.title}</h3><p class="text-xs text-muted">${item.desc}</p></div><div class="flex gap-2">${item.previewType === 'audio' ? `<button onclick="playPreviewSound('${item.soundType}')" class="px-3 py-2 rounded-xl bg-primaryLight text-primaryDark text-xs font-bold">▶ ฟัง</button>` : ''}<button onclick='triggerInstantDownload(${JSON.stringify(item).replace(/'/g, "&#39;")})' class="flex-1 py-2 rounded-xl bg-gradient-to-r from-primary to-accent text-white text-xs font-semibold">📥 ดาวน์โหลด</button></div></article>`).join('')}</div></div>`;
+      if (closestIdx !== carouselCenterIdx) {
+        carouselCenterIdx = closestIdx;
+        document.getElementById('emblemActivePill').textContent = `${DISCIPLINES[closestIdx].engName} • ${closestIdx + 1} / ${n}`;
       }
-      document.getElementById('discItemCountBadge').textContent = `แสดงผล ${count} รายการ`;
-      document.getElementById('disciplineContentArea').innerHTML = html;
+      requestAnimationFrame(tickEmblemCarousel);
     }
 
     function renderDisciplineTabBar() {
       const bar = document.getElementById('disciplineTabBar');
-      const liveVisible = !document.getElementById('liveClassroomView').classList.contains('hidden');
-      const glossaryVisible = !document.getElementById('glossaryView').classList.contains('hidden');
-      const homeActive = !currentDiscipline && !liveVisible && !glossaryVisible;
-      const homePill = `<button onclick="navigateHome()" class="shrink-0 px-3.5 py-1.5 rounded-full font-semibold ${homeActive ? 'bg-primary text-white' : 'bg-canvas text-ink'}">🏠 รวมทุกศาสตร์</button>`;
-      const glossaryPill = `<button onclick="openGlossaryView()" class="shrink-0 px-3.5 py-1.5 rounded-full font-semibold border ${glossaryVisible ? 'bg-ink text-white' : 'bg-white text-ink border-bordergray'}">📖 คำศัพท์ศาสตร์นิเทศฯ</button>`;
-      const livePill = `<button onclick="openLiveClassroom()" class="shrink-0 px-3.5 py-1.5 rounded-full font-semibold border ${liveVisible ? 'bg-red-500 text-white' : 'bg-red-50 text-red-600 border-red-200'}">ห้องเรียนสด</button>`;
+      const liveOpen = !document.getElementById('liveClassroomView').classList.contains('hidden');
+      const glossaryOpen = !document.getElementById('glossaryView').classList.contains('hidden');
+      const homePill = `<button onclick="navigateHome()" class="shrink-0 px-3.5 py-1.5 rounded-full font-semibold ${!currentDiscipline && !liveOpen && !glossaryOpen ? 'bg-primary text-white' : 'bg-canvas text-ink'}">🏠 รวมทุกศาสตร์</button>
+      <button onclick="openLiveClassroom()" class="shrink-0 px-3.5 py-1.5 rounded-full font-semibold border ${liveOpen ? 'bg-red-500 text-white border-transparent' : 'bg-red-50 text-red-600 border-red-200 hover:bg-red-500 hover:text-white'}">🔴 ห้องเรียนสด</button>
+      <button onclick="openGlossaryView()" class="shrink-0 px-3.5 py-1.5 rounded-full font-semibold border ${glossaryOpen ? 'bg-ink text-white border-transparent' : 'bg-white text-ink border-bordergray hover:bg-primaryLight'}">📖 คำศัพท์ศาสตร์นิเทศฯ</button>`;
       const discPills = DISCIPLINES.map(d => {
         const active = currentDiscipline && currentDiscipline.id === d.id;
-        return `<button onclick="triggerDisciplineJourney('${d.id}', this)" class="shrink-0 px-3.5 py-1.5 rounded-full font-medium border ${active ? 'bg-gradient-to-r from-primary to-accent text-white' : 'bg-white text-ink border-bordergray hover:bg-primaryLight'}">${d.emoji} ${d.name}</button>`;
+        return `<button onclick="triggerDisciplineSelection('${d.id}', { fromTab: true })" class="shrink-0 px-3.5 py-1.5 rounded-full font-medium border ${active ? 'bg-gradient-to-r from-primary to-accent text-white' : 'bg-white text-ink border-bordergray hover:bg-primaryLight'}">${d.emoji} ${d.name}</button>`;
       }).join('');
-      bar.innerHTML = homePill + glossaryPill + livePill + discPills;
+      bar.innerHTML = homePill + discPills;
+    }
+
+    const DISCIPLINE_ITEMS = {
+      storytelling: [
+        { title: 'โครงสร้าง 3 องก์ (Three-Act Structure)', meta: 'ใหม่ • บทเรียน', kind: 'knowledge' },
+        { title: 'เทคนิค Hook 3 วินาทีแรก', meta: 'อัปโหลดใหม่ • บทเรียน', kind: 'knowledge' },
+        { title: 'Storyboard & Story Arc Canvas', meta: 'ไฟล์ดาวน์โหลด', kind: 'downloads' }
+      ],
+      script: [
+        { title: 'รูปแบบมาตรฐานบทภาพยนตร์', meta: 'ใหม่ • บทเรียน', kind: 'knowledge' },
+        { title: 'เขียนบทให้เห็นภาพ (Show, Don’t Tell)', meta: 'วิดีโอสอน', kind: 'videos' },
+        { title: 'Two-Column AV Script Template', meta: 'ไฟล์ดาวน์โหลด', kind: 'downloads' }
+      ],
+      graphic: [
+        { title: 'Hierarchy & Contrast เบื้องต้น', meta: 'ใหม่ • บทเรียน', kind: 'knowledge' },
+        { title: 'สอนทำ Poster โทนม่วง-ชมพู', meta: 'อัปโหลดใหม่ • วิดีโอ', kind: 'videos' },
+        { title: 'CA-Lab Purple-Pink Shape Pack', meta: 'ไฟล์ดาวน์โหลด', kind: 'downloads' }
+      ],
+      animation: [
+        { title: 'หลัก 12 ประการของแอนิเมชัน', meta: 'ใหม่ • บทเรียน', kind: 'knowledge' },
+        { title: 'Motion Text & Lower Third', meta: 'อัปโหลดใหม่ • วิดีโอ', kind: 'videos' },
+        { title: 'Smooth Bounce Lower Third Template', meta: 'ไฟล์ดาวน์โหลด', kind: 'downloads' }
+      ],
+      film: [
+        { title: 'ขนาดภาพและการสื่ออารมณ์', meta: 'ใหม่ • บทเรียน', kind: 'knowledge' },
+        { title: 'เทคนิคการตัดต่อ J-Cut และ L-Cut', meta: 'วิดีโอสอน', kind: 'videos' },
+        { title: 'CA-Lab Cyber Purple Cinema LUT', meta: 'อัปโหลดใหม่ • LUT', kind: 'downloads' }
+      ],
+      audio: [
+        { title: 'มาตรฐานระดับเสียงสำหรับวิดีโอ', meta: 'ใหม่ • บทเรียน', kind: 'knowledge' },
+        { title: 'จัดรายการพอดแคสต์และลด Noise', meta: 'วิดีโอสอน', kind: 'videos' },
+        { title: 'Fast Air Whoosh Transition', meta: 'อัปโหลดใหม่ • SFX', kind: 'downloads' }
+      ],
+      pr: [
+        { title: 'เขียนข่าว PR แบบปิรามิดหัวกลับ', meta: 'ใหม่ • บทเรียน', kind: 'knowledge' },
+        { title: 'สร้าง Personal Branding บนโซเชียล', meta: 'อัปโหลดใหม่ • วิดีโอ', kind: 'videos' },
+        { title: 'Press Release & Campaign Brief Form', meta: 'ไฟล์ดาวน์โหลด', kind: 'downloads' }
+      ]
+    };
+    const cardLatestIdx = {};
+
+    function cycleCardLatest(discId, delta, event) {
+      if (event) event.stopPropagation();
+      const items = DISCIPLINE_ITEMS[discId] || [];
+      if (!items.length) return;
+      const cur = cardLatestIdx[discId] || 0;
+      cardLatestIdx[discId] = (cur + delta + items.length) % items.length;
+      renderHomeDisciplinesGrid();
+    }
+
+    function openLatestItem(discId, event) {
+      if (event) event.stopPropagation();
+      const disc = DISCIPLINES.find(d => d.id === discId);
+      if (!disc) return;
+      const items = DISCIPLINE_ITEMS[discId] || [];
+      const cur = cardLatestIdx[discId] || 0;
+      const item = items[cur];
+      showDisciplineView(disc);
+      if (item) {
+        const area = document.getElementById('disciplineContentArea');
+        area.innerHTML = `
+          <div class="space-y-3">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accentLight text-accent text-xs font-bold">${item.meta}</div>
+            <h2 class="text-xl font-bold text-ink">${item.title}</h2>
+            <p class="text-sm text-muted">เปิดจากรายการล่าสุดในศาสตร์ ${disc.name} (${disc.engName})</p>
+          </div>
+        `;
+      }
     }
 
     function renderHomeDisciplinesGrid() {
-      document.getElementById('homeDisciplinesGrid').innerHTML = DISCIPLINES.map(d => `
-        <div onclick="triggerDisciplineJourney('${d.id}', this)" class="group cursor-pointer bg-white rounded-[1.75rem] p-5 border border-bordergray hover:border-primary shadow-soft transition flex flex-col justify-between gap-4">
-          <div class="space-y-2"><div class="flex items-center justify-between"><span class="text-2xl">${d.emoji}</span><span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-canvas text-primaryDark">${d.badge}</span></div><h3 class="font-bold text-lg text-ink">${d.name}</h3><p class="text-xs text-muted">${d.desc}</p></div>
-          <div class="text-[11px] text-primary font-bold">เข้าดู →</div>
+      document.getElementById('homeDisciplinesGrid').innerHTML = DISCIPLINES.map(d => {
+        const items = DISCIPLINE_ITEMS[d.id] || [];
+        const totalCount = items.length;
+        const idx = cardLatestIdx[d.id] || 0;
+        const currentItem = items[idx] || { title: d.desc, meta: 'อัปเดตล่าสุด' };
+        return `
+          <div class="group bg-white rounded-[1.75rem] p-5 border border-bordergray hover:border-primary shadow-soft transition flex flex-col justify-between gap-4">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-2xl">${d.emoji}</span>
+                <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-canvas text-primaryDark">${d.badge}</span>
+              </div>
+              <div class="flex items-baseline justify-between gap-2">
+                <h3 class="font-bold text-lg text-ink">${d.name}</h3>
+                <span class="text-xs font-semibold text-primary shrink-0">${totalCount} บทเรียน</span>
+              </div>
+              <p class="text-xs text-muted leading-relaxed">${d.desc}</p>
+            </div>
+            <div class="pt-3 border-t border-bordergray/70 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <button type="button" onclick="cycleCardLatest('${d.id}', -1, event)" class="w-7 h-7 rounded-full bg-canvas hover:bg-primaryLight text-ink font-bold text-xs flex items-center justify-center shrink-0" aria-label="เรื่องก่อนหน้า">‹</button>
+                <button type="button" onclick="openLatestItem('${d.id}', event)" class="flex-1 text-left px-2.5 py-1.5 rounded-xl bg-canvas hover:bg-primaryLight/70 transition min-w-0">
+                  <div class="text-[10px] font-bold text-accent truncate">${currentItem.meta} • ${idx + 1}/${totalCount}</div>
+                  <div class="text-xs font-semibold text-ink truncate">${currentItem.title}</div>
+                </button>
+                <button type="button" onclick="cycleCardLatest('${d.id}', 1, event)" class="w-7 h-7 rounded-full bg-canvas hover:bg-primaryLight text-ink font-bold text-xs flex items-center justify-center shrink-0" aria-label="เรื่องถัดไป">›</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleAiChat() { document.getElementById('aiChatWindow').classList.toggle('hidden'); }
+    function openAiChat() { document.getElementById('aiChatWindow').classList.remove('hidden'); }
+    function handleAiChatSubmit(e) {
+      e.preventDefault(); const i = document.getElementById('aiChatInput'); const t = i.value.trim(); if (!t) return; i.value = '';
+      const box = document.getElementById('aiChatMessages');
+      box.innerHTML += `<div class="text-right"><span class="inline-block bg-primary text-white px-3.5 py-2 rounded-2xl">${t}</span></div>`;
+      box.innerHTML += `<div class="text-left"><span class="inline-block bg-white border border-bordergray px-3.5 py-2 rounded-2xl">พิราบ AI รับทราบเรื่อง "${t}" แล้วครับ</span></div>`;
+    }
+    function openContactModal() { document.getElementById('contactModal').classList.remove('hidden'); }
+    function closeContactModal() { document.getElementById('contactModal').classList.add('hidden'); }
+
+    // --- AUTH & LIVE CLASSROOM (from ca_lab1.html) ---
+    let authMode = 'login';
+    let currentUser = null;
+    let liveCamStream = null;
+    let liveScreenStream = null;
+    let isMicEnabled = false;
+    let isLiveSessionActive = true;
+    let liveEvents = [
+      { topic: 'CA-Lab Creative Talk: เล่าเรื่องยังไงให้คนจำ', date: '2026-12-28', time: '14:00', host: 'อ.พรหมศิริ สว่างแข' },
+      { topic: 'Showcase ผลงานแอนิเมชันและกราฟิกนักศึกษา', date: '2027-01-05', time: '13:30', host: 'ฝ่ายปฏิบัติการนิเทศศาสตร์' }
+    ];
+
+    function openAuthModal() { document.getElementById('authModal').classList.remove('hidden'); }
+    function closeAuthModal() { document.getElementById('authModal').classList.add('hidden'); }
+    function openForgotModal() { closeAuthModal(); document.getElementById('forgotModal').classList.remove('hidden'); }
+
+    function simulateForgotPasswordEmail() {
+      const email = document.getElementById('forgotEmailInput').value.trim();
+      if (!email) { alert('กรุณากรอกอีเมล'); return; }
+      document.getElementById('previewTargetEmail').textContent = email;
+      document.getElementById('forgotEmailPreview').classList.remove('hidden');
+    }
+
+    function switchAuthMode(mode) {
+      authMode = mode;
+      const isReg = mode === 'register';
+      document.getElementById('tabAuthRegister').className = isReg ? 'py-2 rounded-xl bg-white text-primaryDark shadow-xs transition' : 'py-2 rounded-xl text-muted hover:text-ink transition';
+      document.getElementById('tabAuthLogin').className = !isReg ? 'py-2 rounded-xl bg-white text-primaryDark shadow-xs transition' : 'py-2 rounded-xl text-muted hover:text-ink transition';
+      document.getElementById('registerExtraFields').classList.toggle('hidden', !isReg);
+      document.getElementById('authModalTitle').textContent = isReg ? 'สมัครสมาชิก CA-Lab' : 'เข้าสู่ระบบ CA-Lab';
+      document.getElementById('authSubmitBtn').textContent = isReg ? 'สมัครสมาชิก' : 'เข้าสู่ระบบ';
+    }
+
+    function handleSocialLogin(provider, emoji) {
+      const role = document.querySelector('input[name="authRole"]:checked')?.value || 'นักศึกษา';
+      completeLogin({ name: provider, fullName: `ผู้ใช้ ${provider}`, username: provider.toLowerCase(), role, emoji, purpose: 'เข้าสู่ระบบผ่าน ' + provider });
+    }
+
+    function handleEmailAuthSubmit(e) {
+      e.preventDefault();
+      const username = document.getElementById('authUsername').value.trim();
+      const role = document.querySelector('input[name="authRole"]:checked')?.value || 'นักศึกษา';
+      let fullName = username;
+      let purpose = 'ศึกษาเรียนรู้ด้วยตนเอง';
+      if (authMode === 'register') {
+        const prefix = document.getElementById('authPrefix').value;
+        const first = document.getElementById('authFirstName').value.trim() || username;
+        const last = document.getElementById('authLastName').value.trim();
+        fullName = `${prefix}${first} ${last}`.trim();
+        purpose = document.getElementById('authPurpose').value;
+      }
+      completeLogin({ name: fullName, fullName, username, role, emoji: role === 'อาจารย์' ? '👨‍🏫' : '🎓', purpose });
+    }
+
+    function completeLogin(user) {
+      currentUser = user;
+      document.getElementById('authNavBtn').classList.add('hidden');
+      const pill = document.getElementById('userProfilePill');
+      pill.classList.remove('hidden');
+      pill.classList.add('flex');
+      document.getElementById('userAvatarEmoji').textContent = user.emoji || '🎓';
+      document.getElementById('userDisplayName').textContent = user.name || user.username;
+      closeAuthModal();
+    }
+
+    function logoutUser() {
+      currentUser = null;
+      document.getElementById('authNavBtn').classList.remove('hidden');
+      const pill = document.getElementById('userProfilePill');
+      pill.classList.add('hidden');
+      pill.classList.remove('flex');
+      navigateHome();
+    }
+
+    function openProfileView() {
+      alert(`โปรไฟล์: ${currentUser?.fullName || ''} (${currentUser?.role || ''})`);
+    }
+
+    function openLiveClassroom() {
+      if (!currentUser) {
+        openAuthModal();
+        return;
+      }
+      currentDiscipline = null;
+      ['homeView', 'disciplineView', 'searchResultsSection'].forEach(id => document.getElementById(id).classList.add('hidden'));
+      document.getElementById('liveClassroomView').classList.remove('hidden');
+      renderLiveEventsList();
+      renderDisciplineTabBar();
+      initGlossaryAlphabetBars();
+      filterGlossary();
+      window.scrollTo(0, 0);
+    }
+
+    function updateLiveStageVisibility() {
+      const camVideo = document.getElementById('cameraVideo');
+      const screenVideo = document.getElementById('screenVideo');
+      const empty = document.getElementById('liveEmptyState');
+      const hasCam = !!liveCamStream && liveCamStream.getVideoTracks().length > 0;
+      const hasScreen = !!liveScreenStream;
+      if (hasScreen) {
+        screenVideo.classList.remove('hidden');
+        camVideo.className = hasCam ? 'w-32 sm:w-44 aspect-video object-cover rounded-xl border-2 border-white shadow-lg absolute bottom-4 right-4 z-10' : 'hidden';
+        empty.classList.add('hidden');
+      } else if (hasCam) {
+        screenVideo.classList.add('hidden');
+        camVideo.className = 'w-full h-full object-cover';
+        empty.classList.add('hidden');
+      } else {
+        screenVideo.classList.add('hidden');
+        camVideo.classList.add('hidden');
+        empty.classList.remove('hidden');
+      }
+      document.getElementById('liveCamBadge').classList.toggle('hidden', !hasCam);
+      document.getElementById('liveMicBadge').classList.toggle('hidden', !isMicEnabled);
+      document.getElementById('liveScreenBadge').classList.toggle('hidden', !hasScreen);
+    }
+
+    async function toggleLiveCamera() {
+      if (liveCamStream && liveCamStream.getVideoTracks().length > 0) {
+        liveCamStream.getVideoTracks().forEach((t) => t.stop()); liveCamStream = null;
+        document.getElementById('cameraVideo').srcObject = null;
+        updateLiveStageVisibility(); return;
+      }
+      try {
+        liveCamStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: isMicEnabled });
+        document.getElementById('cameraVideo').srcObject = liveCamStream;
+        updateLiveStageVisibility();
+      } catch (err) { alert('ไม่สามารถเปิดกล้องได้'); }
+    }
+
+    async function toggleLiveMic() {
+      isMicEnabled = !isMicEnabled;
+      updateLiveStageVisibility();
+    }
+
+    async function toggleScreenShare() {
+      if (liveScreenStream) {
+        liveScreenStream.getTracks().forEach((t) => t.stop()); liveScreenStream = null;
+        document.getElementById('screenVideo').srcObject = null;
+        updateLiveStageVisibility(); return;
+      }
+      try {
+        liveScreenStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+        document.getElementById('screenVideo').srcObject = liveScreenStream;
+        updateLiveStageVisibility();
+      } catch (err) { alert('ยกเลิกการแชร์หน้าจอ'); }
+    }
+
+    function stopAllLiveMedia() {
+      if (liveCamStream) { liveCamStream.getTracks().forEach((t) => t.stop()); liveCamStream = null; }
+      if (liveScreenStream) { liveScreenStream.getTracks().forEach((t) => t.stop()); liveScreenStream = null; }
+      isMicEnabled = false;
+      updateLiveStageVisibility();
+    }
+
+    function copyLiveRoomLink() {
+      const code = document.getElementById('liveRoomCode').textContent;
+      navigator.clipboard?.writeText(`https://ca-lab.hu.ac.th/live/${code}`);
+      alert('คัดลอกลิงก์ห้องเรียน ' + code + ' แล้ว');
+    }
+
+    function sendLiveChatMessage(e) {
+      e.preventDefault();
+      if (!isLiveSessionActive) return;
+      const input = document.getElementById('liveChatInput');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      const sender = currentUser ? (currentUser.fullName || currentUser.name) : 'ผู้เรียน';
+      const box = document.getElementById('liveChatMessages');
+      box.innerHTML += `<div class="bg-primaryLight/60 border border-primary/20 rounded-2xl p-3"><span class="font-bold text-primaryDark">${sender}:</span><p class="text-ink mt-0.5">${text}</p></div>`;
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function switchLiveMode(mode) {
+      const isTeach = mode === 'teach';
+      document.getElementById('liveTeachPanel').classList.toggle('hidden', !isTeach);
+      document.getElementById('liveEventPanel').classList.toggle('hidden', isTeach);
+      document.getElementById('btnLiveModeTeach').className = isTeach ? 'px-5 py-2.5 rounded-xl bg-primary text-white text-xs sm:text-sm font-semibold transition' : 'px-5 py-2.5 rounded-xl bg-canvas text-ink text-xs sm:text-sm font-semibold transition';
+      document.getElementById('btnLiveModeEvent').className = !isTeach ? 'px-5 py-2.5 rounded-xl bg-accent text-white text-xs sm:text-sm font-semibold transition' : 'px-5 py-2.5 rounded-xl bg-canvas text-ink text-xs sm:text-sm font-semibold transition';
+    }
+
+    function toggleLiveSessionActive() {
+      isLiveSessionActive = !isLiveSessionActive;
+      const btn = document.getElementById('btnToggleLiveActive');
+      const pill = document.getElementById('liveChatStatusPill');
+      document.getElementById('liveChatInput').disabled = !isLiveSessionActive;
+      document.getElementById('liveChatSendBtn').disabled = !isLiveSessionActive;
+      if (isLiveSessionActive) {
+        btn.textContent = '🟢 กำลังมีการสอน (แชทเปิดอยู่)';
+        btn.className = 'px-3.5 py-1.5 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold border border-emerald-300 transition';
+        pill.textContent = 'เปิดใช้งาน'; pill.className = 'text-[11px] font-semibold bg-white px-2.5 py-0.5 rounded-full text-emerald-600';
+      } else {
+        btn.textContent = '🔴 ไม่มีการสอน (ปิดระบบแชทแล้ว)';
+        btn.className = 'px-3.5 py-1.5 rounded-full bg-red-100 text-red-700 text-xs font-bold border border-red-300 transition';
+        pill.textContent = 'ปิดแชท'; pill.className = 'text-[11px] font-semibold bg-white px-2.5 py-0.5 rounded-full text-red-600';
+      }
+    }
+
+    function handleLiveFileUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const list = document.getElementById('liveSharedFilesList');
+      if (list.textContent.includes('ยังไม่มีไฟล์')) list.innerHTML = '';
+      list.innerHTML += `<div class="p-2.5 rounded-xl bg-canvas border border-bordergray flex items-center justify-between gap-2"><span class="truncate font-medium text-ink">📄 ${file.name}</span><span class="text-[10px] text-primary font-bold shrink-0">พร้อมแจก</span></div>`;
+    }
+
+    function renderLiveEventsList() {
+      const el = document.getElementById('liveEventsList');
+      if (!el) return;
+      el.innerHTML = liveEvents.map((ev) => `<div class="p-3 rounded-2xl bg-canvas border border-bordergray"><div class="font-bold text-ink">${ev.topic}</div><div class="text-[11px] text-muted mt-0.5">📅 ${ev.date} • ⏰ ${ev.time} น. • โดย ${ev.host}</div></div>`).join('');
+    }
+
+    function registerLiveEvent(e) {
+      e.preventDefault();
+      const topic = document.getElementById('eventTopicInput').value.trim();
+      const date = document.getElementById('eventDateInput').value;
+      const time = document.getElementById('eventTimeInput').value;
+      liveEvents.unshift({ topic, date, time, host: currentUser ? currentUser.name : 'สมาชิก CA-Lab' });
+      renderLiveEventsList();
+      e.target.reset();
+    }
+
+    function handleGlobalSearch(q) {
+      const s = q.trim().toLowerCase();
+      document.getElementById('clearSearchBtn').classList.toggle('hidden', !s);
+      if (!s) { clearGlobalSearch(); return; }
+      document.getElementById('homeView').classList.add('hidden');
+      document.getElementById('disciplineView').classList.add('hidden');
+      document.getElementById('liveClassroomView').classList.add('hidden');
+      document.getElementById('glossaryView').classList.add('hidden');
+      document.getElementById('searchResultsSection').classList.remove('hidden');
+      document.getElementById('searchQueryLabel').textContent = q;
+      const matches = DISCIPLINES.filter(d => d.name.toLowerCase().includes(s) || d.engName.toLowerCase().includes(s) || d.desc.toLowerCase().includes(s));
+      document.getElementById('searchCountLabel').textContent = matches.length;
+      document.getElementById('searchResultsGrid').innerHTML = matches.map(d => `
+        <div onclick="triggerDisciplineSelection('${d.id}', { fromTab: false })" class="cursor-pointer bg-white rounded-3xl p-5 border border-bordergray hover:border-primary">
+          <h4 class="font-bold text-sm">${d.emoji} ${d.name}</h4>
+          <p class="text-xs text-muted mt-1">${d.desc}</p>
         </div>
       `).join('');
     }
-
-    function navigateHome() { currentDiscipline = null; ['disciplineView', 'glossaryView', 'liveClassroomView', 'profileView', 'searchResultsSection'].forEach(id => document.getElementById(id).classList.add('hidden')); document.getElementById('homeView').classList.remove('hidden'); document.getElementById('pigeonSpriteWrap')?.classList.remove('is-departed'); syncPigeonVisibilityForView(true); renderDisciplineTabBar(); }
-    function openGlossaryView() { currentDiscipline = null; ['homeView', 'disciplineView', 'liveClassroomView', 'profileView', 'searchResultsSection'].forEach(id => document.getElementById(id).classList.add('hidden')); document.getElementById('glossaryView').classList.remove('hidden'); syncPigeonVisibilityForView(false); filterGlossary(); renderDisciplineTabBar(); }
-    function openLiveClassroom() { currentDiscipline = null; ['homeView', 'disciplineView', 'liveClassroomView', 'profileView', 'searchResultsSection'].forEach(id => document.getElementById(id).classList.add('hidden')); document.getElementById('liveClassroomView').classList.remove('hidden'); syncPigeonVisibilityForView(false); renderDisciplineTabBar(); }
-    function openProfileView() { currentDiscipline = null; ['homeView', 'disciplineView', 'liveClassroomView', 'profileView', 'searchResultsSection'].forEach(id => document.getElementById(id).classList.add('hidden')); document.getElementById('profileView').classList.remove('hidden'); syncPigeonVisibilityForView(false); renderDisciplineTabBar(); }
-    function initGlossaryAlphabetBars() {
-      document.getElementById('glossaryAlphaEn').innerHTML = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(l => `<button onclick="setGlossaryLetter('${l}')" class="w-7 h-7 rounded-lg text-[11px] font-bold bg-canvas text-ink">${l}</button>`).join('');
-      document.getElementById('glossaryAlphaTh').innerHTML = 'กขคฆงจฉชซญฎฏฐฑฒณดตถทธนบปผฝพฟภมยรลวศษสหฬอฮ'.split('').map(l => `<button onclick="setGlossaryLetter('${l}')" class="w-7 h-7 rounded-lg text-[11px] font-bold bg-canvas text-ink">${l}</button>`).join('');
+    function clearGlobalSearch() {
+      document.getElementById('globalSearchInput').value = '';
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      document.getElementById('searchResultsSection').classList.add('hidden');
+      if (currentDiscipline) {
+        document.getElementById('disciplineView').classList.remove('hidden');
+      } else {
+        document.getElementById('homeView').classList.remove('hidden');
+      }
     }
+
+    const PIGEON_PROMPTS = [
+      'สวัสดี! พิราบแชทบอทพร้อมช่วยแล้ว ✨',
+      'อยากเริ่มเรียนศาสตร์ไหน ทักมาถามได้เลย 💬',
+      'ติดตรงเขียนบทหรือเล่าเรื่อง? มาคุยกันนะ ✍️',
+      'ลองแวะดูเทคนิคกราฟิก & แอนิเมชันไหม 🎨',
+      'มีคำศัพท์นิเทศฯ ที่สงสัย ให้ช่วยแปลไหม 📖',
+      'กำลังตัดต่อหรือจัดแสง? ถามพิราบ AI ได้เลย 🎬',
+      'อยากได้ไอเดียทำพอดแคสต์หรือเสียงประกอบไหม 🎧',
+      'ปรึกษาเรื่อง PR และปั้นแบรนด์กันเถอะ 📢',
+      'กดเลือกศาสตร์ด้านบน แล้วมาลุยพร้อมกันนะ 🚀',
+      'พร้อมติวเข้มหรือยัง? คลิกแชทได้เลย 🕊️'
+    ];
+
+    function startSpeechBubbleRotation() {
+      const bubble = document.getElementById('heroSpeechBubble');
+      if (!bubble) return;
+      let idx = 0;
+      bubble.textContent = PIGEON_PROMPTS[idx];
+      setInterval(() => {
+        if (isFlapping) return;
+        bubble.classList.add('is-fading');
+        setTimeout(() => {
+          idx = (idx + 1) % PIGEON_PROMPTS.length;
+          bubble.textContent = PIGEON_PROMPTS[idx];
+          bubble.classList.remove('is-fading');
+        }, 280);
+      }, 4000);
+    }
+
+    const GLOSSARY_TERMS = [
+      // --- Storytelling & Narrative ---
+      { en: 'Storytelling', th: 'การเล่าเรื่อง', cat: 'Storytelling', desc: 'ศิลปะการร้อยเรียงเหตุการณ์และอารมณ์เพื่อให้ผู้ชมเกิดความสนใจ จดจำ และคล้อยตามสารที่ต้องการสื่อ' },
+      { en: 'Three-Act Structure', th: 'โครงสร้าง 3 องก์', cat: 'Storytelling', desc: 'โครงสร้างการเล่าเรื่องมาตรฐานที่แบ่งออกเป็น การปูเรื่อง (Setup), ความขัดแย้ง (Confrontation) และการคลี่คลาย (Resolution)' },
+      { en: 'Hook', th: 'จุดดึงดูดเปิดเรื่อง', cat: 'Storytelling', desc: 'เทคนิคการดึงความสนใจผู้ชมในช่วง 3-5 วินาทีแรก เพื่อไม่ให้ผู้ชมเลื่อนผ่านคอนเทนต์' },
+      { en: 'Hero’s Journey', th: 'วงจรวีรบุรุษ', cat: 'Storytelling', desc: 'โครงเรื่องคลาสสิก 12 ขั้นตอนของ Joseph Campbell ที่พาตัวละครออกผจญภัย เผชิญอุปสรรค และเติบโต' },
+      { en: 'Climax', th: 'จุดไคลแม็กซ์', cat: 'Storytelling', desc: 'จุดสูงสุดของความขัดแย้งและความตื่นเต้นในเรื่อง ก่อนที่จะคลี่คลายไปสู่บทสรุป' },
+      { en: 'Conflict', th: 'ความขัดแย้ง', cat: 'Storytelling', desc: 'อุปสรรคหรือปัญหาที่ตัวละครต้องเผชิญ ซึ่งเป็นแรงขับเคลื่อนหลักที่ทำให้เรื่องราวน่าติดตาม' },
+      { en: 'Plot Twist', th: 'จุดหักมุม', cat: 'Storytelling', desc: 'เหตุการณ์ที่เปลี่ยนทิศทางของเรื่องอย่างคาดไม่ถึง เพื่อสร้างความประหลาดใจให้ผู้ชม' },
+      { en: 'Character Arc', th: 'พัฒนาการตัวละคร', cat: 'Storytelling', desc: 'การเปลี่ยนแปลงด้านความคิด อารมณ์ หรือทัศนคติของตัวละครตั้งแต่ต้นจนจบเรื่อง' },
+      { en: 'Protagonist', th: 'ตัวละครเอก', cat: 'Storytelling', desc: 'ตัวละครหลักที่เป็นศูนย์กลางของการเล่าเรื่องและเป็นผู้ตัดสินใจแก้ไขปัญหาในเรื่อง' },
+      { en: 'Antagonist', th: 'ตัวละครฝ่ายตรงข้าม', cat: 'Storytelling', desc: 'ตัวละครหรือพลังที่เข้ามาสร้างอุปสรรคและความขัดแย้งให้กับตัวละครเอก' },
+      { en: 'Foreshadowing', th: 'การบอกใบ้ล่วงหน้า', cat: 'Storytelling', desc: 'การซ่อนเบาะแสหรือสัญลักษณ์ไว้ในช่วงต้นเรื่อง เพื่อปูทางไปสู่เหตุการณ์สำคัญในอนาคต' },
+      { en: 'Pacing', th: 'จังหวะการเล่าเรื่อง', cat: 'Storytelling', desc: 'ความเร็วและช้าในการดำเนินเรื่อง เพื่อควบคุมอารมณ์และความตื่นเต้นของผู้ชม' },
+
+      // --- Screenwriting & Script ---
+      { en: 'Slugline', th: 'หัวฉากในบทภาพยนตร์', cat: 'การเขียนบท', desc: 'บรรทัดแรกของแต่ละฉากในบทภาพยนตร์ที่ระบุสถานที่ภายใน/ภายนอก (INT./EXT.) และเวลา (DAY/NIGHT)' },
+      { en: 'Storyboard', th: 'สตอรีบอร์ด', cat: 'การเขียนบท', desc: 'ภาพร่างลำดับเหตุการณ์เป็นช่องๆ เพื่อใช้เป็นแผนผังก่อนลงมือถ่ายทำหรือทำแอนิเมชันจริง' },
+      { en: 'Show, Don’t Tell', th: 'แสดงให้เห็นแทนการบอกเล่า', cat: 'การเขียนบท', desc: 'หลักการเขียนบทที่เน้นใช้ภาพ การกระทำ และสีหน้าของตัวละครสื่อความหมายแทนคำพูดอธิบายตรงๆ' },
+      { en: 'Dialogue', th: 'บทสนทนา', cat: 'การเขียนบท', desc: 'คำพูดที่ตัวละครสื่อสารกัน ซึ่งควรสะท้อนบุคลิกภาพ อารมณ์ และขับเคลื่อนเรื่องราวไปข้างหน้า' },
+      { en: 'Logline', th: 'ประโยคสรุปเรื่องย่อ', cat: 'การเขียนบท', desc: 'การสรุปใจความสำคัญของเรื่องทั้งหมดให้จบภายใน 1-2 ประโยค เพื่อใช้เสนองาน (Pitching)' },
+      { en: 'Treatment', th: 'โครงเรื่องขยายความ', cat: 'การเขียนบท', desc: 'เอกสารเล่าเรื่องราวตั้งแต่ต้นจนจบแบบร้อยแก้วอย่างละเอียดก่อนนำไปแตกเป็นบทภาพยนตร์' },
+      { en: 'Synopsis', th: 'เรื่องย่อ', cat: 'การเขียนบท', desc: 'สรุปเนื้อหาสำคัญของเรื่องแบบสั้นกระชับ มักมีความยาว 1 ย่อหน้าถึง 1 หน้ากระดาษ' },
+      { en: 'Voice-Over (V.O.)', th: 'เสียงบรรยาย', cat: 'การเขียนบท', desc: 'เสียงพูดของตัวละครหรือผู้บรรยายที่ไม่ได้ปรากฏตัวพูดอยู่ในฉากนั้นโดยตรง' },
+      { en: 'Montage', th: 'มอนทาจ', cat: 'การเขียนบท', desc: 'การลำดับภาพสั้นๆ หลายช็อตมาต่อกันเพื่อรวบรัดเวลาหรือแสดงการเปลี่ยนแปลงอย่างรวดเร็ว' },
+
+      // --- Graphic Design ---
+      { en: 'Visual Hierarchy', th: 'ลำดับความสำคัญทางสายตา', cat: 'กราฟิกดีไซน์', desc: 'การจัดขนาด สี ตำแหน่ง และน้ำหนักขององค์ประกอบในงานออกแบบเพื่อนำสายตาผู้ชมว่าควรอ่านอะไรก่อน-หลัง' },
+      { en: 'Typography', th: 'ศิลปะการจัดวางตัวอักษร', cat: 'กราฟิกดีไซน์', desc: 'การเลือกใช้ฟอนต์ ขนาด ช่องไฟ และระยะห่างระหว่างบรรทัดเพื่อให้งานออกแบบสวยงามและอ่านง่าย' },
+      { en: 'White Space', th: 'พื้นที่ว่าง', cat: 'กราฟิกดีไซน์', desc: 'พื้นที่ที่เว้นว่างไว้ในงานกราฟิกเพื่อลดความแออัดและช่วยขับเน้นจุดสำคัญให้โดดเด่นขึ้น' },
+      { en: 'Contrast', th: 'ความเปรียบต่าง', cat: 'กราฟิกดีไซน์', desc: 'ความแตกต่างระหว่างองค์ประกอบ เช่น สีเข้มกับสีอ่อน ตัวใหญ่กับตัวเล็ก เพื่อสร้างความโดดเด่น' },
+      { en: 'Kerning', th: 'การปรับช่องไฟระหว่างตัวอักษร', cat: 'กราฟิกดีไซน์', desc: 'การปรับระยะห่างระหว่างตัวอักษรแต่ละคู่ให้ดูสมดุลและสบายตา' },
+      { en: 'Leading', th: 'ระยะห่างระหว่างบรรทัด', cat: 'กราฟิกดีไซน์', desc: 'ระยะห่างแนวตั้งระหว่างเส้นฐานของบรรทัดหนึ่งไปยังอีกบรรทัดหนึ่ง' },
+      { en: 'Grid System', th: 'ระบบตารางจัดวาง', cat: 'กราฟิกดีไซน์', desc: 'โครงสร้างเส้นแนวตั้งและแนวนอนที่ช่วยจัดระเบียบองค์ประกอบให้เป็นสัดส่วนและสอดคล้องกัน' },
+      { en: 'Vector Graphic', th: 'ภาพเวกเตอร์', cat: 'กราฟิกดีไซน์', desc: 'ภาพกราฟิกที่สร้างจากสมการคณิตศาสตร์ สามารถย่อ-ขยายได้ไม่จำกัดโดยไม่เสียความคมชัด' },
+      { en: 'Raster Image', th: 'ภาพแรสเตอร์', cat: 'กราฟิกดีไซน์', desc: 'ภาพที่เกิดจากการเรียงตัวของจุดพิกเซล (Pixel) เช่นไฟล์ JPG และ PNG' },
+      { en: 'CMYK', th: 'ระบบสีสำหรับงานพิมพ์', cat: 'กราฟิกดีไซน์', desc: 'โหมดสี Cyan, Magenta, Yellow และ Key (Black) ที่ใช้ในอุตสาหกรรมการพิมพ์' },
+      { en: 'RGB', th: 'ระบบสีสำหรับหน้าจอ', cat: 'กราฟิกดีไซน์', desc: 'โหมดสี Red, Green และ Blue ที่ใช้แสดงผลบนหน้าจอดิจิทัลต่างๆ' },
+      { en: 'Moodboard', th: 'บอร์ดกำหนดอารมณ์งาน', cat: 'กราฟิกดีไซน์', desc: 'การรวบรวมภาพ สี ฟอนต์ และแรงบันดาลใจเพื่อกำหนดทิศทางของงานออกแบบก่อนลงมือทำ' },
+      { en: 'Mockup', th: 'ภาพจำลองชิ้นงาน', cat: 'กราฟิกดีไซน์', desc: 'การนำงานออกแบบไปวางบนแบบจำลองสินค้าจริง เช่น ป้ายโฆษณา กล่อง หรือหน้าจอมือถือ' },
+
+      // --- Animation & Motion ---
+      { en: 'Squash & Stretch', th: 'การยืดและหดตัว', cat: 'แอนิเมชัน', desc: 'หนึ่งในหลัก 12 ประการของแอนิเมชัน ที่ทำให้วัตถุเคลื่อนไหวดูมีน้ำหนัก ความยืดหยุ่น และมีชีวิตชีวา' },
+      { en: 'Easing (Slow In / Out)', th: 'การเร่งและชะลอจังหวะ', cat: 'แอนิเมชัน', desc: 'การปรับความเร็วของ Keyframe ในช่วงเริ่มต้นและสิ้นสุดให้ค่อยๆ เร่งหรือชะลออย่างเป็นธรรมชาติ' },
+      { en: 'Anticipation', th: 'ท่าเตรียมก่อนเคลื่อนไหว', cat: 'แอนิเมชัน', desc: 'การขยับตัวถอยหลังหรือย่อตัวเล็กน้อยก่อนพุ่งไปข้างหน้า เพื่อบอกใบ้ผู้ชมถึงการเคลื่อนไหวที่จะเกิด' },
+      { en: 'Keyframe', th: 'คีย์เฟรม', cat: 'แอนิเมชัน', desc: 'จุดกำหนดค่าตำแหน่ง ขนาด มุมหมุน หรือความโปร่งใส บนไทม์ไลน์เพื่อสร้างการเคลื่อนไหว' },
+      { en: 'Frame Rate (FPS)', th: 'อัตราเฟรมต่อวินาที', cat: 'แอนิเมชัน', desc: 'จำนวนภาพนิ่งที่แสดงผลใน 1 วินาที เช่น 24fps (ภาพยนตร์), 30fps หรือ 60fps' },
+      { en: 'Rigging', th: 'การใส่โครงกระดูกตัวละคร', cat: 'แอนิเมชัน', desc: 'กระบวนการสร้างข้อต่อและตัวควบคุมให้โมเดล 2D หรือ 3D เพื่อให้สามารถขยับท่าทางได้' },
+      { en: 'Render', th: 'การประมวลผลออกเป็นไฟล์ภาพ/วิดีโอ', cat: 'แอนิเมชัน', desc: 'การคำนวณแสง เงา และเอฟเฟกต์ทั้งหมดเพื่อส่งออกเป็นไฟล์สำเร็จรูป' },
+      { en: 'Lower Third', th: 'แถบข้อความส่วนล่าง', cat: 'แอนิเมชัน', desc: 'กราฟิกเคลื่อนไหวที่วางบริเวณด้านล่างของหน้าจอเพื่อระบุชื่อ ตำแหน่ง หรือหัวข้อสำคัญ' },
+
+      // --- Film & Editing ---
+      { en: 'J-Cut / L-Cut', th: 'เทคนิคตัดต่อเหลื่อมเสียง', cat: 'การตัดต่อ', desc: 'การให้เสียงของฉากถัดไปมาก่อนภาพ (J-Cut) หรือให้เสียงฉากเก่าค้างต่อไปในฉากใหม่ (L-Cut) เพื่อให้รอยต่อลื่นไหล' },
+      { en: 'B-Roll', th: 'ฟุตเทจภาพเสริม', cat: 'การตัดต่อ', desc: 'ภาพประกอบรองที่นำมาวางทับช่วงเสียงบรรยายหรือการสัมภาษณ์ เพื่อเพิ่มความน่าสนใจและสื่อบริบทของเรื่อง' },
+      { en: 'LUT (Look-Up Table)', th: 'ตารางเทียบสีภาพยนตร์', cat: 'การตัดต่อ', desc: 'ไฟล์พรีเซ็ต (.cube) ที่ใช้สำหรับแปลงและปรับโทนสีของฟุตเทจวิดีโอให้ได้อารมณ์ตามต้องการ' },
+      { en: 'Color Grading', th: 'การเกรดสีภาพยนตร์', cat: 'การตัดต่อ', desc: 'การปรับแต่งโทนสีและอารมณ์ของภาพวิดีโอเพื่อสื่อความรู้สึกและคุมสไตล์ให้สม่ำเสมอทั้งเรื่อง' },
+      { en: 'Jump Cut', th: 'การตัดกระโดด', cat: 'การตัดต่อ', desc: 'การตัดช่วงเวลาบางส่วนออกจากช็อตเดิมอย่างฉับพลัน นิยมใช้ในคลิป YouTube หรือสื่อออนไลน์ให้กระชับ' },
+      { en: 'Rule of Thirds', th: 'กฎสามส่วน', cat: 'การตัดต่อ', desc: 'การแบ่งเฟรมภาพเป็น 9 ช่องเท่าๆ กัน แล้ววางจุดสนใจไว้ที่จุดตัดเพื่อให้องค์ประกอบภาพสมดุล' },
+      { en: 'Establishing Shot', th: 'ช็อตเปิดสถานที่', cat: 'การตัดต่อ', desc: 'ภาพมุมกว้างที่ช่วยบอกผู้ชมว่าเหตุการณ์นี้เกิดขึ้นที่ไหนและเวลาใด' },
+      { en: 'Close-Up (CU)', th: 'ภาพระยะใกล้', cat: 'การตัดต่อ', desc: 'ขนาดภาพที่เน้นใบหน้าหรือวัตถุอย่างใกล้ชิดเพื่อถ่ายทอดอารมณ์และรายละเอียดสำคัญ' },
+      { en: 'Depth of Field (DoF)', th: 'ระยะชัดลึก-ชัดตื้น', cat: 'การตัดต่อ', desc: 'ช่วงระยะห่างของภาพที่ยังคงความคมชัด การทำหน้าชัดหลังเบลอเรียกว่า Shallow DoF' },
+      { en: 'Three-Point Lighting', th: 'การจัดแสงสามจุด', cat: 'การตัดต่อ', desc: 'เทคนิคจัดแสงพื้นฐานประกอบด้วย Key Light (แสงหลัก), Fill Light (แสงลบเงา) และ Back Light (แสงขอบหลัง)' },
+      { en: 'Green Screen / Chroma Key', th: 'ฉากเขียวและคีย์สี', cat: 'การตัดต่อ', desc: 'การถ่ายทำหน้าฉากสีเขียวแล้วใช้ซอฟต์แวร์ลบสีพื้นหลังออกเพื่อซ้อนฉากใหม่เข้าไป' },
+
+      // --- Audio & Podcast ---
+      { en: 'Foley', th: 'การสร้างเสียงประกอบจริง', cat: 'เสียง & พอดแคสต์', desc: 'การบันทึกเสียงเอฟเฟกต์เช่นเสียงฝีเท้า เสียงเปิดประตู ให้ตรงจังหวะกับภาพในวิดีโอเพื่อความสมจริง' },
+      { en: 'Ambience', th: 'เสียงบรรยากาศ', cat: 'เสียง & พอดแคสต์', desc: 'เสียงพื้นหลังตามธรรมชาติของสถานที่นั้นๆ เช่น เสียงลมพัด เสียงร้านกาแฟ เพื่อไม่ให้คลิปเงียบผิดปกติ' },
+      { en: 'Whoosh SFX', th: 'เสียงลมเปลี่ยนฉาก', cat: 'เสียง & พอดแคสต์', desc: 'ซาวด์เอฟเฟกต์ที่นิยมวางตรงรอยต่อระหว่างคลิปเพื่อเพิ่มความลื่นไหลและพลังงาน' },
+      { en: 'Equalizer (EQ)', th: 'ตัวปรับความถี่เสียง', cat: 'เสียง & พอดแคสต์', desc: 'เครื่องมือสำหรับเพิ่มหรือลดย่านความถี่เสียง (ทุ้ม กลาง แหลม) เพื่อให้เสียงพูดคมชัดและน่าฟัง' },
+      { en: 'Compressor', th: 'คอมเพรสเซอร์คุมความดัง', cat: 'เสียง & พอดแคสต์', desc: 'เครื่องมือลดช่วงต่างระหว่างเสียงที่ดังที่สุดและเบาที่สุดเพื่อให้ระดับเสียงสม่ำเสมอ' },
+      { en: 'Gain Staging', th: 'การตั้งค่าระดับความดังเสียง', cat: 'เสียง & พอดแคสต์', desc: 'การจัดสมดุลความดังของแต่ละแทร็กเสียงเพื่อป้องกันเสียงแตกพร่า (Clipping)' },
+
+      // --- PR & Branding ---
+      { en: 'Press Release', th: 'ข่าวประชาสัมพันธ์', cat: 'PR & แบรนด์', desc: 'เอกสารข่าวอย่างเป็นทางการที่องค์กรส่งให้สื่อมวลชนเผยแพร่ โดยนิยมเขียนแบบปิรามิดหัวกลับ' },
+      { en: 'Brand Identity', th: 'อัตลักษณ์ของแบรนด์', cat: 'PR & แบรนด์', desc: 'องค์ประกอบที่มองเห็นและรับรู้ได้ของแบรนด์ เช่น โลโก้ สี ฟอนต์ และสไตล์การสื่อสาร' },
+      { en: 'Tone of Voice', th: 'น้ำเสียงของแบรนด์', cat: 'PR & แบรนด์', desc: 'บุคลิกและลักษณะการใช้ภาษาของแบรนด์ในการสื่อสารกับกลุ่มเป้าหมาย' },
+      { en: 'Call to Action (CTA)', th: 'คำกระตุ้นให้ลงมือทำ', cat: 'PR & แบรนด์', desc: 'ข้อความหรือปุ่มที่ชวนให้ผู้ชมทำบางอย่างทันที เช่น กดติดตาม สมัครเรียน หรือดาวน์โหลด' },
+      { en: 'Target Audience', th: 'กลุ่มเป้าหมาย', cat: 'PR & แบรนด์', desc: 'กลุ่มผู้คนที่แบรนด์หรือคอนเทนต์ต้องการสื่อสารด้วยมากที่สุด' },
+      { en: 'Media Kit', th: 'ชุดข้อมูลสำหรับสื่อ', cat: 'PR & แบรนด์', desc: 'แฟ้มรวมข้อมูลแบรนด์ โลโก้ รูปภาพ และสถิติสำคัญสำหรับส่งให้สื่อมวลชนหรือสปอนเซอร์' },
+      { en: 'Engagement Rate', th: 'อัตราการมีส่วนร่วม', cat: 'PR & แบรนด์', desc: 'ตัวชี้วัดความสนใจของผู้ชมบนโซเชียลมีเดีย จากยอดกดไลก์ คอมเมนต์ แชร์ และบันทึก' }
+    ];
+
+
+    // GLOSSARY
     let selectedGlossaryLetter = 'ALL';
-    function setGlossaryLetter(l) { selectedGlossaryLetter = l; filterGlossary(); }
-    function filterGlossary() {
-      const q = (document.getElementById('glossarySearchInput').value || '').toLowerCase();
-      const list = GLOSSARY_TERMS.filter(t => (!q || t.en.toLowerCase().includes(q) || t.th.toLowerCase().includes(q)) && (selectedGlossaryLetter === 'ALL' || t.en.toUpperCase().startsWith(selectedGlossaryLetter) || t.th.startsWith(selectedGlossaryLetter)));
-      document.getElementById('glossaryCountBadge').textContent = `${list.length} คำ`;
-      document.getElementById('glossaryTableBody').innerHTML = list.map(t => `<tr><td class="p-4 font-bold text-primaryDark">${t.en}</td><td class="p-4">${t.th}</td><td class="p-4">${t.cat}</td><td class="p-4 text-muted">${t.desc}</td></tr>`).join('');
+
+    function initGlossaryAlphabetBars() {
+      const enLetters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+      const thLetters = 'กขคฆงจฉชซญฎฏฐฑฒณดตถทธนบปผฝพฟภมยรลวศษสหฬอฮ'.split('');
+
+      const enBox = document.getElementById('glossaryAlphaEn');
+      const thBox = document.getElementById('glossaryAlphaTh');
+      if (!enBox || !thBox) return;
+
+      enBox.innerHTML = enLetters.map((l) => `
+        <button onclick="setGlossaryLetter('${l}')" id="gLetter-${l}" class="g-letter-btn w-7 h-7 rounded-lg text-[11px] font-bold bg-canvas text-ink hover:bg-primaryLight hover:text-primaryDark border border-bordergray/60 transition">${l}</button>
+      `).join('');
+
+      thBox.innerHTML = thLetters.map((l) => `
+        <button onclick="setGlossaryLetter('${l}')" id="gLetter-${l}" class="g-letter-btn w-7 h-7 rounded-lg text-[11px] font-bold bg-canvas text-ink hover:bg-accentLight hover:text-accent border border-bordergray/60 transition">${l}</button>
+      `).join('');
     }
 
-    function openKnowledgeModal(item) { document.getElementById('modalIcon').textContent = '📚'; document.getElementById('modalTitle').textContent = item.title; document.getElementById('modalMeta').textContent = `${item.level} • ${item.readTime}`; document.getElementById('modalBody').innerHTML = `<p class="text-muted mb-3">${item.summary}</p>${item.content}`; const btn = document.getElementById('modalActionBtn'); btn.classList.remove('hidden'); btn.onclick = () => triggerInstantDownload({ title: item.title, fileName: `${item.id}.txt`, desc: item.summary }); document.getElementById('contentModal').classList.remove('hidden'); }
-    function openVideoModal(v) { document.getElementById('modalIcon').textContent = '🎬'; document.getElementById('modalTitle').textContent = v.title; document.getElementById('modalMeta').textContent = `${v.instructor} • ${v.duration}`; document.getElementById('modalBody').innerHTML = `<div class="aspect-video rounded-2xl bg-gradient-to-br from-[#2E1065] via-primary to-accent text-white flex flex-col items-center justify-center p-6 text-center"><div class="text-3xl mb-2">▶</div><div class="font-bold">${v.title}</div></div>`; document.getElementById('modalActionBtn').classList.add('hidden'); document.getElementById('contentModal').classList.remove('hidden'); }
-    function closeContentModal() { document.getElementById('contentModal').classList.add('hidden'); }
-    function playPreviewSound(type) { try { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); const now = audioCtx.currentTime, o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.frequency.setValueAtTime(type === 'pop' ? 520 : 280, now); o.frequency.exponentialRampToValueAtTime(type === 'pop' ? 980 : 760, now + 0.15); g.gain.setValueAtTime(0.25, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.2); o.connect(g); g.connect(audioCtx.destination); o.start(now); o.stop(now + 0.2); } catch(e) {} }
-    function triggerInstantDownload(item) { const b = new Blob([`CA-Lab Asset: ${item.title}`], { type: 'text/plain;charset=utf-8' }); const u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = item.fileName || 'CA-Lab.txt'; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(u); totalDownloaded++; document.getElementById('downloadCounter').textContent = totalDownloaded; showToast('ดาวน์โหลดสำเร็จ', item.title); }
-    function showToast(t, m) { const el = document.createElement('div'); el.className = 'pointer-events-auto bg-ink text-white rounded-2xl p-3.5 shadow-xl border border-primary/40'; el.innerHTML = `<div class="text-xs font-bold text-pink-300">${t}</div><div class="text-[11px] text-white/80">${m}</div>`; document.getElementById('toastContainer').appendChild(el); setTimeout(() => el.remove(), 3000); }
-    function toggleAiChat() { document.getElementById('aiChatWindow').classList.toggle('hidden'); }
-    function openAiChat() { document.getElementById('aiChatWindow').classList.remove('hidden'); }
-    function handleAiChatSubmit(e) { e.preventDefault(); const i = document.getElementById('aiChatInput'); const t = i.value.trim(); if (!t) return; i.value = ''; const box = document.getElementById('aiChatMessages'); box.innerHTML += `<div class="text-right"><span class="inline-block bg-primary text-white px-3.5 py-2 rounded-2xl">${t}</span></div>`; box.innerHTML += `<div class="text-left"><span class="inline-block bg-white border border-bordergray px-3.5 py-2 rounded-2xl">พิราบ AI รับทราบเรื่อง "${t}" แล้วครับ</span></div>`; }
-    function openContactModal() { document.getElementById('contactModal').classList.remove('hidden'); }
-    function closeContactModal() { document.getElementById('contactModal').classList.add('hidden'); }
-    function openAuthModal() { document.getElementById('authModal').classList.remove('hidden'); }
-    function closeAuthModal() { document.getElementById('authModal').classList.add('hidden'); }
-    function openCertificatePreview(n) { document.getElementById('certCourseName').textContent = n; document.getElementById('certModal').classList.remove('hidden'); }
-    function handleEmailAuthSubmit(e) { e.preventDefault(); const u = document.getElementById('authUsername').value.trim(); currentUser = { name: u, fullName: u, role: document.querySelector('input[name="authRole"]:checked').value }; closeAuthModal(); document.getElementById('authNavBtn').classList.add('hidden'); const p = document.getElementById('userProfilePill'); p.classList.remove('hidden'); p.classList.add('flex'); document.getElementById('userDisplayName').textContent = u; document.getElementById('profileFullName').textContent = u; showToast('เข้าสู่ระบบสำเร็จ', u); }
-    function logoutUser() { currentUser = null; document.getElementById('authNavBtn').classList.remove('hidden'); const p = document.getElementById('userProfilePill'); p.classList.add('hidden'); p.classList.remove('flex'); navigateHome(); }
-    function submitSiteFeedback(e) { e.preventDefault(); const t = document.getElementById('feedbackInput').value.trim(); if (!t) return; siteFeedbacks.unshift({ id: Date.now(), author: currentUser ? currentUser.name : 'ผู้เรียน', role: 'สมาชิก', text: t, reply: '' }); document.getElementById('feedbackInput').value = ''; renderFeedbackList(); showToast('ส่งความคิดเห็นแล้ว', ''); }
-    function renderFeedbackList() { document.getElementById('feedbackList').innerHTML = siteFeedbacks.map(f => `<div class="bg-canvas rounded-3xl border border-bordergray p-5 space-y-2"><div class="font-bold text-sm">${f.author}</div><p class="text-xs sm:text-sm">${f.text}</p>${f.reply ? `<div class="p-3 rounded-2xl bg-white border border-primary/20 text-xs">${f.reply}</div>` : ''}</div>`).join(''); }
-    function sendLiveChatMessage(e) { e.preventDefault(); const i = document.getElementById('liveChatInput'); if (!i.value.trim()) return; document.getElementById('liveChatMessages').innerHTML += `<div class="bg-primaryLight/60 rounded-2xl p-2.5">${i.value}</div>`; i.value = ''; }
-    function copyLiveRoomLink() { showToast('คัดลอกแล้ว', 'CA-LAB-2026'); }
-    function handleProfileAvatarUpload(e) { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = ev => { document.getElementById('profileAvatarImg').src = ev.target.result; document.getElementById('profileAvatarImg').classList.remove('hidden'); document.getElementById('profileAvatarEmoji').classList.add('hidden'); }; r.readAsDataURL(f); }
-    async function toggleLiveCamera() { try { const s = await navigator.mediaDevices.getUserMedia({ video: true }); document.getElementById('cameraVideo').srcObject = s; document.getElementById('cameraVideo').classList.remove('hidden'); document.getElementById('liveEmptyState').classList.add('hidden'); } catch(e) { showToast('เปิดกล้องไม่ได้', ''); } }
-    async function toggleScreenShare() { try { const s = await navigator.mediaDevices.getDisplayMedia({ video: true }); document.getElementById('screenVideo').srcObject = s; document.getElementById('screenVideo').classList.remove('hidden'); document.getElementById('liveEmptyState').classList.add('hidden'); } catch(e) { showToast('ยกเลิกแชร์จอ', ''); } }
-    function stopAllLiveMedia() { document.getElementById('cameraVideo').classList.add('hidden'); document.getElementById('screenVideo').classList.add('hidden'); document.getElementById('liveEmptyState').classList.remove('hidden'); }
-    function handleGlobalSearch(q) { const s = q.trim().toLowerCase(); document.getElementById('clearSearchBtn').classList.toggle('hidden', !s); if (!s) { document.getElementById('searchResultsSection').classList.add('hidden'); document.getElementById('homeView').classList.remove('hidden'); document.getElementById('pigeonSpriteWrap')?.classList.remove('is-departed'); syncPigeonVisibilityForView(true); return; } document.getElementById('homeView').classList.add('hidden'); syncPigeonVisibilityForView(false); document.getElementById('searchResultsSection').classList.remove('hidden'); document.getElementById('searchQueryLabel').textContent = q; const m = DISCIPLINES.filter(d => d.name.toLowerCase().includes(s) || d.engName.toLowerCase().includes(s)); document.getElementById('searchCountLabel').textContent = m.length; document.getElementById('searchResultsGrid').innerHTML = m.map(d => `<div onclick="triggerDisciplineJourney('${d.id}', this)" class="cursor-pointer bg-white rounded-3xl p-5 border border-bordergray"><h4 class="font-bold text-sm">${d.emoji} ${d.name}</h4><p class="text-xs text-muted mt-1">${d.desc}</p></div>`).join(''); }
-    function clearGlobalSearch() { document.getElementById('globalSearchInput').value = ''; handleGlobalSearch(''); }
+    function setGlossaryLetter(letter) {
+      selectedGlossaryLetter = letter;
+      document.querySelectorAll('.g-letter-btn, #gLetter-ALL').forEach((btn) => {
+        btn.classList.remove('bg-primary', 'text-white', 'border-primary');
+        btn.classList.add('bg-canvas', 'text-ink');
+      });
+      const activeBtn = document.getElementById(`gLetter-${letter}`);
+      if (activeBtn) {
+        activeBtn.classList.remove('bg-canvas', 'text-ink');
+        activeBtn.classList.add('bg-primary', 'text-white', 'border-primary');
+      }
+      filterGlossary();
+    }
+
+    function filterGlossary() {
+      const input = document.getElementById('glossarySearchInput');
+      const q = (input ? input.value : '').trim().toLowerCase();
+
+      const filtered = GLOSSARY_TERMS.filter((t) => {
+        const matchSearch = !q ||
+          t.en.toLowerCase().includes(q) ||
+          t.th.toLowerCase().includes(q) ||
+          t.cat.toLowerCase().includes(q) ||
+          t.desc.toLowerCase().includes(q);
+
+        if (!matchSearch) return false;
+        if (selectedGlossaryLetter === 'ALL') return true;
+
+        const letter = selectedGlossaryLetter;
+        const isEn = /^[A-Z]$/.test(letter);
+        if (isEn) {
+          return t.en.toUpperCase().startsWith(letter);
+        }
+        return t.th.startsWith(letter);
+      });
+
+      const badge = document.getElementById('glossaryCountBadge');
+      if (badge) badge.textContent = `${filtered.length} คำ`;
+
+      const tbody = document.getElementById('glossaryTableBody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" class="p-10 text-center text-muted text-sm">ไม่พบคำศัพท์ที่ขึ้นต้นด้วยตัวอักษร "${selectedGlossaryLetter}" หรือตรงกับคำค้นหา</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((t) => `
+        <tr class="hover:bg-canvas/70 transition">
+          <td class="p-4 font-bold text-primaryDark">${t.en}</td>
+          <td class="p-4 font-semibold text-ink">${t.th}</td>
+          <td class="p-4"><span class="px-2.5 py-1 rounded-full bg-primaryLight text-primaryDark text-[11px] font-semibold">${t.cat}</span></td>
+          <td class="p-4 text-muted leading-relaxed">${t.desc}</td>
+        </tr>
+      `).join('');
+    }
+
+
+    function openGlossaryView() {
+      currentDiscipline = null;
+      ['homeView', 'disciplineView', 'liveClassroomView', 'searchResultsSection'].forEach(id => document.getElementById(id).classList.add('hidden'));
+      document.getElementById('glossaryView').classList.remove('hidden');
+      renderDisciplineTabBar();
+      initGlossaryAlphabetBars();
+      filterGlossary();
+      window.scrollTo(0, 0);
+    }
 
     window.addEventListener('DOMContentLoaded', () => {
+      preloadFlapFrames();
       setImgWithFallback(document.getElementById('heroScrollImg'), GH_ASSETS.scroll);
-      document.querySelectorAll('.js-scroll-img').forEach(img => setImgWithFallback(img, GH_ASSETS.scroll));
-      document.querySelectorAll('.js-bird-icon').forEach(img => setImgWithFallback(img, GH_ASSETS.blink[0]));
-      setImgWithFallback(document.getElementById('pigeonBotImg'), GH_ASSETS.blink[0]);
-      syncPigeonVisibilityForView(true);
-      renderDisciplineTabBar(); renderHomeDisciplinesGrid(); initEmblemCarousel(); initGlossaryAlphabetBars(); filterGlossary(); renderFeedbackList(); startBlinkLoop(); initMouseGaze();
-      setTimeout(playIntroFlightToStand, 180);
+      document.querySelectorAll('#pigeonBotImg, .js-bird-icon').forEach((img) => {
+        setImgWithFallback(img, GH_ASSETS.blink[0]);
+      });
+      renderDisciplineTabBar();
+      initGlossaryAlphabetBars();
+      filterGlossary();
+      renderHomeDisciplinesGrid();
+      initEmblemCarousel();
+      startBlinkLoop();
+      initMouseGaze();
+      startSpeechBubbleRotation();
     });
   </script>
 </body>
