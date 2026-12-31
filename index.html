@@ -69,7 +69,7 @@
       animation: scrollShakeHardThenDrop 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
-    /* Discipline Carousel: ขยายใหญ่ขึ้นทุกวง และวงที่อยู่ตรงกลางใหญ่กว่าและชัดกว่าวงอื่น */
+    /* Discipline Carousel */
     .emblem-stage {
       position: relative;
       width: 248px;
@@ -117,7 +117,7 @@
       box-shadow: 0 20px 46px rgba(15, 6, 40, 0.52), 0 0 30px rgba(250, 204, 21, 0.88);
     }
 
-    /* Pigeon Bot: ทุกภาพให้ใหญ่ต่อเนื่องกัน อยู่กึ่งกลางแถบม่วงเข้ม และ layer หน้าสุดไม่ให้ปีกโดนขอบกิน */
+    /* Pigeon Bot */
     @keyframes pigeonBreathe {
       0%, 100% { transform: translateY(0px); }
       50%      { transform: translateY(-3px); }
@@ -180,18 +180,11 @@
       display: block;
       transition: transform 0.08s linear;
     }
-    #pigeonBotImg[data-pigeon-mode="sleep"] {
-      transform: translate3d(0px, 2px, 0) scale(1.16);
-    }
-    #pigeonBotImg[data-pigeon-mode="gaze"] {
-      transform: translate3d(0px, -6px, 0) scale(1.32);
-    }
+    #pigeonBotImg[data-pigeon-mode="sleep"] { transform: translate3d(0px, 2px, 0) scale(1.16); }
+    #pigeonBotImg[data-pigeon-mode="gaze"]  { transform: translate3d(0px, -6px, 0) scale(1.32); }
     #pigeonBotImg[data-pigeon-mode="flap"],
-    #pigeonBotImg[data-pigeon-mode="fly"] {
-      transform: translate3d(0px, -6px, 0) scale(1.32);
-    }
+    #pigeonBotImg[data-pigeon-mode="fly"]  { transform: translate3d(0px, -6px, 0) scale(1.32); }
 
-    /* แถบม่วงเข้มพื้นหลังพิราบบอท: แคบลง ล็อกความสูงคงที่ และไม่ตัดปีกที่กางออก */
     .pigeon-panel {
       position: relative;
       z-index: 30;
@@ -231,7 +224,6 @@
     }
     #heroSpeechBubble.is-fading { opacity: 0; transform: translate3d(10px, -4px, 0); }
 
-    /* SVG Feather Burst & Flutter */
     .feather-particle {
       position: fixed;
       pointer-events: none;
@@ -270,14 +262,14 @@
 
       <nav class="flex items-center gap-2 order-2 md:order-3 flex-wrap">
         <div class="hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primaryLight/70 border border-primary/20 text-xs font-semibold text-primaryDark">
-          <span>👁️ เข้าชม:</span><span id="visitorCounter" class="font-display text-sm font-bold text-primary">1,428</span>
+          <span>👁️ เข้าชม:</span><span id="visitorCounter" class="font-display text-sm font-bold text-primary">0</span>
         </div>
         <button onclick="navigateHome()" class="px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold bg-primary text-white shadow-sm">หน้าหลัก</button>
         <button onclick="openContactModal()" class="px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold bg-white text-primaryDark border border-primary/30">📞 Contact</button>
         <div class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-accentLight border border-accent/20 text-xs font-semibold text-primaryDark">
           <span>📥 โหลดแล้ว:</span><span id="downloadCounter" class="font-display text-sm font-bold text-accent">0</span>
         </div>
-        <button onclick="openAuthModal()" id="authNavBtn" class="px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold bg-white text-primaryDark border border-primary/30">👤 เข้าสู่ระบบ</button>
+        <button onclick="openAuthModal('login')" id="authNavBtn" class="px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold bg-white text-primaryDark border border-primary/30">👤 เข้าสู่ระบบ</button>
         <div id="userProfilePill" onclick="openProfileView()" class="hidden cursor-pointer items-center gap-2 px-2.5 py-1 rounded-full bg-gradient-to-r from-primaryLight to-accentLight border border-primary/20 text-xs font-semibold text-primaryDark hover:shadow-sm transition" title="คลิกเพื่อเปิดโปรไฟล์ส่วนตัว">
           <div class="w-7 h-7 rounded-full overflow-hidden bg-white border border-primary/30 flex items-center justify-center shrink-0">
             <img id="navAvatarImg" src="" alt="avatar" class="hidden w-full h-full object-cover" />
@@ -311,7 +303,7 @@
       <div class="w-72 h-72 rounded-full bg-white/10 absolute -top-24 -left-16 pointer-events-none blur-2xl"></div>
       <div class="w-64 h-64 rounded-full bg-accent/25 absolute -bottom-16 left-1/3 pointer-events-none blur-2xl"></div>
 
-      <!-- Large Hanging Scroll: ขยายให้ใหญ่ขึ้นและขยับไปทางซ้ายให้อยู่ระหว่างข้อความกับโลโก้ศาสตร์ -->
+      <!-- Large Hanging Scroll -->
       <div class="hidden lg:flex justify-center pointer-events-none absolute top-0 z-20" style="left: 31.8%; width: 256px;" aria-hidden="true">
         <div id="heroScrollPendulum" class="scroll-pendulum flex flex-col items-center">
           <img id="heroScrollImg" src="" alt="ม้วนสารแขวน" class="w-[232px] xl:w-[254px] h-auto select-none" />
@@ -336,7 +328,6 @@
             </div>
           </div>
 
-          <!-- บับเบิ้ลเลือกศาสตร์ที่สนใจ อยู่กึ่งกลางระหว่างข้อความกับแถบสถิติด้านล่าง และชี้ไปทางโลโก้ศาสตร์ -->
           <div class="flex items-center justify-between gap-3 my-auto pr-2">
             <button type="button" onclick="openActiveCarouselDiscipline()" class="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/30 text-white font-bold text-sm tracking-wide transition shadow-sm shrink-0">
               <span>เลือกศาสตร์ที่สนใจ</span>
@@ -345,15 +336,14 @@
             <div class="hidden xl:block flex-1 h-[1px] bg-white/25"></div>
           </div>
 
-          <!-- ปรับขนาด 7 ศาสตร์, 150+, AI Tutor ให้เลเอาท์สมบูรณ์ -->
           <div class="grid grid-cols-3 gap-4 pt-5 border-t border-white/25">
             <div class="space-y-1 min-w-0">
               <div class="font-display font-bold text-xl lg:text-[1.5rem] leading-tight whitespace-nowrap">7 ศาสตร์</div>
               <div class="text-[11px] sm:text-xs text-white/85 leading-snug">แยกแท็บชัดเจน</div>
             </div>
             <div class="space-y-1 min-w-0">
-              <div class="font-display font-bold text-xl lg:text-[1.5rem] leading-tight whitespace-nowrap">150+</div>
-              <div class="text-[11px] sm:text-xs text-white/85 leading-snug">บทเรียนและวิดีโอ</div>
+              <div id="heroLessonCount" class="font-display font-bold text-xl lg:text-[1.5rem] leading-tight whitespace-nowrap">0 บทเรียน</div>
+              <div class="text-[11px] sm:text-xs text-white/85 leading-snug">นับจากระบบจริง</div>
             </div>
             <div class="space-y-1 min-w-0">
               <div class="font-display font-bold text-xl lg:text-[1.5rem] leading-tight whitespace-nowrap">AI Tutor</div>
@@ -362,7 +352,7 @@
           </div>
         </div>
 
-        <!-- พื้นที่สีม่วงตรงกลาง: ขยายโลโก้ศาสตร์ให้ใหญ่ขึ้น เห็นพร้อมกัน 3 โลโก้ และเลื่อนครบ 7 ศาสตร์ -->
+        <!-- พื้นที่สีม่วงตรงกลาง -->
         <div class="lg:col-span-3 flex flex-col items-center justify-center relative py-2">
           <button type="button" onclick="stepEmblemCarousel(-1)" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/30 border border-white/25 text-white flex items-center justify-center text-xs mb-1.5 z-20">▲</button>
           <div id="emblemCarouselStage" class="emblem-stage select-none"></div>
@@ -370,7 +360,7 @@
           <button type="button" id="emblemActivePill" onclick="openActiveCarouselDiscipline()" class="mt-2.5 px-3.5 py-1.5 rounded-full bg-white text-primaryDark text-[11px] font-bold shadow-md z-20 whitespace-nowrap">📖 การเล่าเรื่อง • 1 / 7</button>
         </div>
 
-        <!-- บับเบิลคำพูด AI + พิราบ: นกอยู่กึ่งกลางม่วงเข้ม layer หน้าสุด ปุ่มเปิดแชทเล็กลงซ้ายขวาไม่โดนขอบกิน -->
+        <!-- บับเบิลคำพูด AI + พิราบ -->
         <div class="lg:col-span-4 pigeon-panel p-5 flex flex-col items-center justify-between gap-2 group">
           <button type="button" onclick="openAiChat()" class="relative z-40 shrink-0 text-xs font-bold px-4 py-1 rounded-full bg-white/15 border border-white/20 text-white hover:bg-white/25 transition translate-x-[10px]">พิราบแชทบอท</button>
           <div id="heroSpeechBubble" onclick="openAiChat()" class="shrink-0 cursor-pointer w-full max-w-[290px] px-4 py-1.5 rounded-2xl bg-white text-primaryDark text-xs font-semibold text-center shadow-md hover:scale-[1.02] transition line-clamp-2">สวัสดี! พิราบแชทบอทพร้อมช่วยแล้ว ✨</div>
@@ -411,7 +401,7 @@
         </div>
       </div>
     </div>
-    <div id="disciplineContentArea" class="bg-white rounded-3xl p-6 border border-bordergray text-sm text-muted"></div>
+    <div id="disciplineContentArea" class="bg-white rounded-3xl p-6 border border-bordergray text-sm text-muted space-y-5"></div>
   </section>
 
   <!-- VIEW 3: LIVE CLASSROOM (LIVE TEACH + LIVE EVENT) -->
@@ -423,11 +413,11 @@
           <span>CA-Lab Live Studio • ระบบห้องเรียนและกิจกรรมสด</span>
         </div>
         <h1 class="text-2xl sm:text-3xl font-bold">ห้องเรียนสด (Live สอนสด & ห้องกิจกรรมสด)</h1>
-        <p class="text-xs sm:text-sm text-white/85">บังคับล็อกอินเพื่อระบุตัวตน ความปลอดภัย และเช็กชื่อเข้าเรียนอัตโนมัติเข้าโปรไฟล์อาจารย์</p>
+        <p class="text-xs sm:text-sm text-white/85">บังคับล็อกอินเพื่อระบุตัวตน ความปลอดภัย และเช็กชื่อเข้าเรียนอัตโนมัติเข้าโปรไฟล์</p>
       </div>
       <div class="flex flex-wrap items-center gap-2.5">
         <div class="px-3.5 py-2 rounded-xl bg-white/15 border border-white/25 text-xs font-mono">
-          รหัสห้อง: <span id="liveRoomCode" class="font-bold">CA-LAB-2026</span>
+          รหัสห้อง: <span id="liveRoomCode" class="font-bold">CA-LAB-LIVE</span>
         </div>
         <button onclick="copyLiveRoomLink()" class="px-4 py-2 rounded-xl bg-white text-primaryDark font-bold text-xs hover:bg-primaryLight transition shadow-sm">
           🔗 คัดลอกลิงก์เชิญ
@@ -477,8 +467,17 @@
             <button onclick="stopAllLiveMedia()" class="px-4 py-2 rounded-full bg-canvas text-muted hover:bg-red-500 hover:text-white font-semibold text-xs transition flex items-center gap-1.5"><span>⏹️</span><span>ปิดทั้งหมด</span></button>
           </div>
 
-          <div class="bg-white rounded-3xl border border-bordergray p-5 shadow-sm space-y-3">
-            <h3 class="font-bold text-sm text-ink flex items-center gap-2">📅 ตารางเวลา Live สอนสด</h3>
+          <div class="bg-white rounded-3xl border border-bordergray p-5 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-bold text-sm text-ink flex items-center gap-2">📅 ตารางการสอนและ Live สด (บันทึกจริง)</h3>
+              <span id="scheduleCountBadge" class="text-[11px] px-2.5 py-1 rounded-full bg-primaryLight text-primaryDark font-bold">0 รายการ</span>
+            </div>
+            <form onsubmit="addTeachingSchedule(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2 text-xs">
+              <input id="schedSlotInput" type="text" required placeholder="วัน / เวลา เช่น จันทร์ 09:00-12:00" class="sm:col-span-3 px-3 py-2 rounded-xl bg-canvas border border-bordergray" />
+              <input id="schedTopicInput" type="text" required placeholder="รายวิชา / หัวข้อสอน" class="sm:col-span-4 px-3 py-2 rounded-xl bg-canvas border border-bordergray" />
+              <input id="schedInstructorInput" type="text" required placeholder="ผู้สอน" class="sm:col-span-3 px-3 py-2 rounded-xl bg-canvas border border-bordergray" />
+              <button type="submit" class="sm:col-span-2 px-3 py-2 rounded-xl bg-primary text-white font-bold hover:bg-primaryDark transition">+ เพิ่ม</button>
+            </form>
             <div class="overflow-x-auto">
               <table class="w-full text-xs text-left border-collapse">
                 <thead class="bg-canvas text-muted">
@@ -486,23 +485,11 @@
                     <th class="p-3 rounded-l-xl">วัน / เวลา</th>
                     <th class="p-3">รายวิชา / หัวข้อ</th>
                     <th class="p-3">ผู้สอน</th>
-                    <th class="p-3 rounded-r-xl">สถานะ</th>
+                    <th class="p-3">สถานะ</th>
+                    <th class="p-3 rounded-r-xl text-right">จัดการ</th>
                   </tr>
                 </thead>
-                <tbody class="divide-y divide-bordergray/60">
-                  <tr>
-                    <td class="p-3 font-medium">พฤหัสบดี 10:00 - 12:00</td>
-                    <td class="p-3">การเล่าเรื่อง Storytelling & Hook</td>
-                    <td class="p-3 text-primaryDark font-semibold">อ.พรหมศิริ สว่างแข</td>
-                    <td class="p-3"><span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold">กำลังสอน</span></td>
-                  </tr>
-                  <tr>
-                    <td class="p-3 font-medium">ศุกร์ 13:30 - 15:30</td>
-                    <td class="p-3">Workshop กราฟิกดีไซน์ & โมชัน</td>
-                    <td class="p-3 text-primaryDark font-semibold">อ.แพรว นิเทศศาสตร์</td>
-                    <td class="p-3"><span class="px-2.5 py-0.5 rounded-full bg-primaryLight text-primaryDark font-bold">เร็วๆ นี้</span></td>
-                  </tr>
-                </tbody>
+                <tbody id="teachingScheduleBody" class="divide-y divide-bordergray/60"></tbody>
               </table>
             </div>
           </div>
@@ -516,18 +503,18 @@
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="bg-white rounded-3xl border border-bordergray p-5 shadow-sm space-y-3">
-              <h3 class="font-bold text-sm text-ink">🎉 กิจกรรมสดที่กำลังจะเกิดขึ้น</h3>
+              <h3 class="font-bold text-sm text-ink">🎉 ตารางไลฟ์สดและกิจกรรมที่บันทึกไว้</h3>
               <div id="liveEventsList" class="space-y-2.5 text-xs"></div>
             </div>
             <form onsubmit="registerLiveEvent(event)" class="bg-white rounded-3xl border border-bordergray p-5 shadow-sm space-y-3">
-              <h3 class="font-bold text-sm text-ink">📝 ลงทะเบียนขอใช้ห้องกิจกรรมสด</h3>
+              <h3 class="font-bold text-sm text-ink">📝 บันทึกตารางไลฟ์สด / กิจกรรมสด</h3>
               <input id="eventTopicInput" type="text" required placeholder="หัวข้อกิจกรรม / โชว์เคส" class="w-full px-3.5 py-2 rounded-xl bg-canvas border border-bordergray text-xs" />
               <div class="grid grid-cols-2 gap-2">
                 <input id="eventDateInput" type="date" required class="w-full px-3 py-2 rounded-xl bg-canvas border border-bordergray text-xs" />
                 <input id="eventTimeInput" type="time" required class="w-full px-3 py-2 rounded-xl bg-canvas border border-bordergray text-xs" />
               </div>
               <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-primary to-accent text-white text-xs font-bold shadow-sm hover:opacity-95 transition">
-                ยืนยันลงทะเบียนกิจกรรม
+                บันทึกลงตารางไลฟ์สด
               </button>
             </form>
           </div>
@@ -540,18 +527,13 @@
             <div class="font-bold text-sm text-primaryDark flex items-center gap-2"><span>💬</span><span>แชทในห้องสด</span></div>
             <span id="liveChatStatusPill" class="text-[11px] font-semibold bg-white px-2.5 py-0.5 rounded-full text-emerald-600">เปิดใช้งาน</span>
           </div>
-          <div id="liveChatMessages" class="flex-1 p-4 overflow-y-auto space-y-2.5 bg-canvas/50 text-xs">
-            <div class="bg-white border border-bordergray rounded-2xl p-3">
-              <span class="font-bold text-primary">อาจารย์พรหมศิริ:</span>
-              <p class="text-ink mt-0.5">ยินดีต้อนรับสู่ห้องเรียนสด CA-Lab ครับ ระบบได้เช็กชื่อเข้าเรียนของคุณอัตโนมัติแล้ว!</p>
-            </div>
-          </div>
+          <div id="liveChatMessages" class="flex-1 p-4 overflow-y-auto space-y-2.5 bg-canvas/50 text-xs"></div>
           <div class="px-3 py-2 bg-primaryLight/40 border-t border-bordergray flex items-center justify-between gap-2">
             <label class="cursor-pointer flex items-center gap-1.5 text-[11px] font-semibold text-primaryDark hover:text-accent transition">
               <span>📎 อัปโหลดไฟล์แจกสด</span>
               <input type="file" onchange="handleLiveFileUpload(event)" class="hidden" />
             </label>
-            <span class="text-[10px] text-muted">สำหรับผู้สอน/ผู้ไลฟ์</span>
+            <span class="text-[10px] text-muted">บันทึกในเซสชันนี้</span>
           </div>
           <form id="liveChatForm" onsubmit="sendLiveChatMessage(event)" class="p-3 bg-white border-t border-bordergray flex items-center gap-2">
             <input id="liveChatInput" type="text" placeholder="พิมพ์ข้อความพูดคุยในห้อง..." class="flex-1 px-3.5 py-2 rounded-full bg-canvas border border-bordergray text-xs focus:outline-none focus:border-primary" />
@@ -563,6 +545,13 @@
           <h4 class="font-bold text-xs text-ink flex items-center gap-1.5">📂 ไฟล์แจกสดในห้องนี้</h4>
           <div id="liveSharedFilesList" class="space-y-2 text-[11px] text-muted">
             ยังไม่มีไฟล์ที่อัปโหลดในขณะนี้
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-bordergray p-4 shadow-sm space-y-2.5">
+          <h4 class="font-bold text-xs text-ink flex items-center gap-1.5">✅ รายชื่อเช็กชื่อเข้าห้องสด</h4>
+          <div id="liveAttendanceList" class="space-y-1.5 text-[11px] text-muted">
+            ยังไม่มีผู้เช็กชื่อในรอบนี้
           </div>
         </div>
       </div>
@@ -617,7 +606,7 @@
       <div class="bg-gradient-to-r from-primary to-accent px-6 py-4 text-white flex items-center justify-between sticky top-0 z-10">
         <div>
           <h3 id="authModalTitle" class="font-bold text-lg">เข้าสู่ระบบ CA-Lab</h3>
-          <p class="text-xs text-white/85">เชื่อมต่อเพื่อเรียนต่อ ออกใบ Certificate และเข้าห้องเรียนสด</p>
+          <p class="text-xs text-white/85">เชื่อมต่อเพื่อเรียนต่อ เช็กชื่อเข้าห้องสด และจัดการข้อมูลจริง</p>
         </div>
         <button onclick="closeAuthModal()" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 font-bold transition">✕</button>
       </div>
@@ -709,6 +698,7 @@
             <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="authRole" value="นักศึกษา" checked class="accent-primary" /><span>นักศึกษา / ผู้เรียน</span></label>
             <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="authRole" value="อาจารย์" class="accent-accent" /><span>อาจารย์ / แอดมิน</span></label>
           </div>
+          <p id="authErrorMsg" class="hidden text-[11px] text-red-600 font-semibold"></p>
           <button type="submit" id="authSubmitBtn" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-primary to-accent text-white font-bold text-sm hover:opacity-95 transition shadow-sm">
             เข้าสู่ระบบ
           </button>
@@ -721,31 +711,30 @@
   <div id="forgotModal" class="hidden fixed inset-0 z-50 bg-ink/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full border border-bordergray shadow-2xl overflow-hidden">
       <div class="bg-primaryDark px-5 py-4 text-white flex items-center justify-between">
-        <h3 class="font-bold text-sm">กู้คืนรหัสผ่าน (ส่งเข้าอีเมล)</h3>
+        <h3 class="font-bold text-sm">กู้คืนรหัสผ่าน (ออกรหัสตั้งใหม่จริงในบัญชี)</h3>
         <button onclick="document.getElementById('forgotModal').classList.add('hidden')" class="font-bold">✕</button>
       </div>
       <div class="p-5 space-y-4 text-xs">
-        <p class="text-muted">กรอกอีเมลที่ใช้สมัครสมาชิก ระบบจะส่ง <b>Username และ Password</b> พร้อมแจ้งเตือนไปยังอีเมลของคุณ</p>
+        <p class="text-muted">กรอกอีเมลที่ผูกกับบัญชีในระบบ CA-Lab เพื่อสร้างรหัสผ่านชั่วคราวใหม่สำหรับเข้าใช้งาน</p>
         <div class="flex gap-2">
-          <input id="forgotEmailInput" type="email" placeholder="example@hu.ac.th" class="flex-1 px-3 py-2 rounded-xl bg-canvas border border-bordergray" />
-          <button onclick="simulateForgotPasswordEmail()" class="px-4 py-2 rounded-xl bg-primary text-white font-bold">ส่งข้อมูล</button>
+          <input id="forgotEmailInput" type="email" placeholder="name@hu.ac.th" class="flex-1 px-3 py-2 rounded-xl bg-canvas border border-bordergray" />
+          <button onclick="simulateForgotPasswordEmail()" class="px-4 py-2 rounded-xl bg-primary text-white font-bold">รีเซ็ต</button>
         </div>
         <div id="forgotEmailPreview" class="hidden border-2 border-primary/20 rounded-2xl overflow-hidden bg-canvas">
           <div class="bg-gradient-to-r from-primary to-accent p-4 text-white flex items-center gap-2.5">
             <div class="w-9 h-9 rounded-xl bg-white text-primary font-display font-bold flex items-center justify-center text-sm shadow">CA</div>
             <div>
               <div class="font-bold text-sm leading-none">CA-Lab</div>
-              <div class="text-[10px] text-white/85">แจ้งเตือนข้อมูลบัญชีผู้ใช้งาน</div>
+              <div class="text-[10px] text-white/85">ยืนยันการรีเซ็ตรหัสผ่าน</div>
             </div>
           </div>
           <div class="p-4 space-y-2 text-ink bg-white">
-            <p>เรียนผู้ใช้งานอีเมล <b id="previewTargetEmail"></b></p>
-            <p>ระบบ CA-Lab ได้ดำเนินการส่งข้อมูลสำหรับเข้าสู่ระบบของคุณเรียบร้อยแล้ว:</p>
+            <p>บัญชีอีเมล <b id="previewTargetEmail"></b></p>
             <div class="p-3 rounded-xl bg-primaryLight/60 font-mono text-[11px] space-y-1">
-              <div><b>Username:</b> cal_student01</div>
-              <div><b>Password:</b> CA2026#Secure</div>
+              <div><b>Username:</b> <span id="previewResetUsername">-</span></div>
+              <div><b>รหัสผ่านชั่วคราวใหม่:</b> <span id="previewResetTempPass">-</span></div>
             </div>
-            <p class="text-[10px] text-muted pt-1">*กรุณาเก็บข้อมูลนี้ไว้เป็นความลับ</p>
+            <p class="text-[10px] text-muted pt-1">*กรุณาเข้าสู่ระบบและเปลี่ยนรหัสผ่านใหม่ทันที</p>
           </div>
         </div>
       </div>
@@ -786,7 +775,7 @@
         </div>
         <button onclick="toggleAiChat()" class="font-bold">✕</button>
       </div>
-      <div id="aiChatMessages" class="flex-1 p-4 overflow-y-auto space-y-3 bg-canvas/60 text-xs sm:text-sm"><div class="bg-white border border-bordergray rounded-2xl p-3 text-ink">สวัสดีครับ! ถามเรื่องนิเทศศาสตร์ได้เลย</div></div>
+      <div id="aiChatMessages" class="flex-1 p-4 overflow-y-auto space-y-3 bg-canvas/60 text-xs sm:text-sm"><div class="bg-white border border-bordergray rounded-2xl p-3 text-ink">สวัสดีครับ! ค้นหาบทเรียน คำศัพท์ หรือสอบถามการใช้งาน CA-Lab ได้เลย</div></div>
       <form onsubmit="handleAiChatSubmit(event)" class="p-3 bg-white border-t border-bordergray flex items-center gap-2">
         <input id="aiChatInput" type="text" placeholder="พิมพ์คำถาม..." class="flex-1 px-3.5 py-2 rounded-full bg-canvas border border-bordergray text-xs" />
         <button type="submit" class="w-9 h-9 rounded-full bg-gradient-to-r from-primary to-accent text-white font-bold">➤</button>
@@ -823,6 +812,19 @@
   <script>
     const GH_BASE = 'https://raw.githubusercontent.com/Phromsiris/CA-Lab/main';
     const LOCAL_BASE = '.';
+    const STORAGE_KEYS = {
+      users: 'calab_users_v1',
+      session: 'calab_session_v1',
+      metrics: 'calab_metrics_v1',
+      lessons: 'calab_lessons_v1',
+      schedules: 'calab_schedules_v1',
+      events: 'calab_events_v1',
+      feedbacks: 'calab_feedbacks_v1',
+      attendance: 'calab_attendance_v1',
+      sharedFiles: 'calab_live_files_v1',
+      chatLogs: 'calab_live_chat_v1'
+    };
+
     const GH_ASSETS = {
       scroll: `${GH_BASE}/scroll.png`,
       sleep: Array.from({ length: 10 }, (_, i) => `${GH_BASE}/sleep/${i + 1}.png`),
@@ -850,7 +852,70 @@
       { id: 'pr', name: 'ประชาสัมพันธ์ & แบรนด์', engName: 'PR & Branding', emoji: '📢', badge: 'กลยุทธ์สื่อสาร', desc: 'อัตลักษณ์แบรนด์ แคมเปญสื่อสาร และข่าวประชาสัมพันธ์' },
     ];
 
-    /* ทุกภาพให้ใหญ่ต่อเนื่องกันและอยู่กึ่งกลางแถบม่วงเข้ม */
+    function loadJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (_) {
+        return fallback;
+      }
+    }
+
+    function saveJson(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (_) {}
+    }
+
+    async function hashPassword(password) {
+      const enc = new TextEncoder().encode(String(password));
+      const buf = await crypto.subtle.digest('SHA-256', enc);
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    // --- REAL METRICS (NO HARDCODED MOCK NUMBERS) ---
+    let metrics = loadJson(STORAGE_KEYS.metrics, { visits: 0, downloads: 0 });
+    function recordVisitOncePerSession() {
+      if (!sessionStorage.getItem('calab_session_counted')) {
+        metrics.visits = (Number(metrics.visits) || 0) + 1;
+        saveJson(STORAGE_KEYS.metrics, metrics);
+        sessionStorage.setItem('calab_session_counted', '1');
+      }
+      renderMetrics();
+    }
+    function incrementDownloadCounter(amount = 1) {
+      metrics.downloads = (Number(metrics.downloads) || 0) + amount;
+      saveJson(STORAGE_KEYS.metrics, metrics);
+      renderMetrics();
+    }
+    function renderMetrics() {
+      const v = document.getElementById('visitorCounter');
+      const d = document.getElementById('downloadCounter');
+      if (v) v.textContent = Number(metrics.visits || 0).toLocaleString('th-TH');
+      if (d) d.textContent = Number(metrics.downloads || 0).toLocaleString('th-TH');
+    }
+
+    // --- REAL LESSONS REPOSITORY ---
+    let disciplineLessons = loadJson(STORAGE_KEYS.lessons, {
+      storytelling: [],
+      script: [],
+      graphic: [],
+      animation: [],
+      film: [],
+      audio: [],
+      pr: []
+    });
+    const cardLatestIdx = {};
+
+    function getTotalLessonsCount() {
+      return DISCIPLINES.reduce((sum, d) => sum + ((disciplineLessons[d.id] || []).length), 0);
+    }
+
+    function updateHeroLessonCount() {
+      const el = document.getElementById('heroLessonCount');
+      if (el) el.textContent = `${getTotalLessonsCount()} บทเรียน`;
+    }
+
     const PIGEON_FRAME_CALIBRATION = {
       sleep: { scale: 1.16, x: 0, y: 2 },
       gaze:  { scale: 1.32, x: 0, y: -6 },
@@ -1149,7 +1214,93 @@
       });
     }
 
-    function showDisciplineView(disc) {
+    function renderDisciplineContent(disc, highlightedLessonId = null) {
+      const lessons = disciplineLessons[disc.id] || [];
+      const isAdmin = currentUser && currentUser.role === 'อาจารย์';
+      const area = document.getElementById('disciplineContentArea');
+
+      const lessonListHtml = lessons.length
+        ? lessons.map((item) => `
+            <div class="p-4 rounded-2xl border ${highlightedLessonId === item.id ? 'border-primary bg-primaryLight/40' : 'border-bordergray bg-canvas/60'} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="space-y-1">
+                <div class="text-[11px] font-bold text-accent">${item.kind || 'บทเรียน'} • เพิ่มโดย ${item.author || 'ผู้สอน'}</div>
+                <div class="font-bold text-ink text-base">${item.title}</div>
+                ${item.url ? `<a href="${item.url}" target="_blank" rel="noopener" onclick="incrementDownloadCounter(1)" class="inline-block text-xs text-primary font-semibold hover:underline">เปิดสื่อ / ดาวน์โหลดไฟล์ ↗</a>` : ''}
+              </div>
+              ${isAdmin ? `<button type="button" onclick="deleteDisciplineLesson('${disc.id}', '${item.id}')" class="px-3 py-1.5 rounded-full bg-red-50 text-red-600 border border-red-200 text-xs font-bold hover:bg-red-500 hover:text-white transition">ลบ</button>` : ''}
+            </div>
+          `).join('')
+        : `<div class="p-6 rounded-2xl border border-dashed border-bordergray text-center text-muted text-xs sm:text-sm">ยังไม่มีบทเรียนหรือไฟล์ในศาสตร์ ${disc.name} ${isAdmin ? '— เพิ่มรายการแรกได้จากฟอร์มด้านล่าง' : '— กรุณาเข้าสู่ระบบในฐานะอาจารย์/แอดมินเพื่อเพิ่มเนื้อหา'}</div>`;
+
+      const adminFormHtml = isAdmin
+        ? `
+          <form onsubmit="addDisciplineLesson(event, '${disc.id}')" class="p-4 rounded-2xl bg-primaryLight/40 border border-primary/20 space-y-3">
+            <div class="font-bold text-xs text-primaryDark">➕ เพิ่มบทเรียน / วิดีโอ / ไฟล์ดาวน์โหลดจริง</div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+              <input id="lessonTitleInput" type="text" required placeholder="ชื่อบทเรียนหรือไฟล์" class="px-3 py-2 rounded-xl bg-white border border-bordergray" />
+              <select id="lessonKindInput" class="px-3 py-2 rounded-xl bg-white border border-bordergray">
+                <option value="บทเรียน">บทเรียน</option>
+                <option value="วิดีโอสอน">วิดีโอสอน</option>
+                <option value="ไฟล์ดาวน์โหลด">ไฟล์ดาวน์โหลด</option>
+              </select>
+              <input id="lessonUrlInput" type="url" placeholder="ลิงก์สื่อ/ไฟล์ (https://...)" class="px-3 py-2 rounded-xl bg-white border border-bordergray" />
+            </div>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primaryDark transition">บันทึกบทเรียน</button>
+          </form>
+        `
+        : '';
+
+      area.innerHTML = `
+        <div class="flex items-center justify-between gap-4 flex-wrap pb-3 border-b border-bordergray">
+          <div class="flex items-center gap-4">
+            <img src="${GH_ASSETS.emblems[disc.id]}" alt="${disc.engName}" onerror="this.style.display='none'" class="w-16 h-16 rounded-full object-cover border-2 border-primary bg-white" />
+            <div>
+              <div class="font-bold text-ink text-base">คลังความรู้ ${disc.name}</div>
+              <div class="text-xs text-muted">${disc.desc}</div>
+            </div>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-primaryLight text-primaryDark text-xs font-bold">${lessons.length} รายการ</span>
+        </div>
+        <div class="space-y-3">${lessonListHtml}</div>
+        ${adminFormHtml}
+      `;
+    }
+
+    function addDisciplineLesson(e, discId) {
+      e.preventDefault();
+      if (!currentUser || currentUser.role !== 'อาจารย์') { openAuthModal('login'); return; }
+      const title = document.getElementById('lessonTitleInput').value.trim();
+      const kind = document.getElementById('lessonKindInput').value;
+      const url = document.getElementById('lessonUrlInput').value.trim();
+      if (!title) return;
+      if (!disciplineLessons[discId]) disciplineLessons[discId] = [];
+      disciplineLessons[discId].unshift({
+        id: 'les_' + Date.now(),
+        title,
+        kind,
+        url,
+        author: currentUser.fullName || currentUser.name
+      });
+      saveJson(STORAGE_KEYS.lessons, disciplineLessons);
+      cardLatestIdx[discId] = 0;
+      updateHeroLessonCount();
+      renderHomeDisciplinesGrid();
+      const disc = DISCIPLINES.find(d => d.id === discId);
+      if (disc) renderDisciplineContent(disc);
+    }
+
+    function deleteDisciplineLesson(discId, lessonId) {
+      if (!currentUser || currentUser.role !== 'อาจารย์') return;
+      disciplineLessons[discId] = (disciplineLessons[discId] || []).filter(item => item.id !== lessonId);
+      saveJson(STORAGE_KEYS.lessons, disciplineLessons);
+      cardLatestIdx[discId] = 0;
+      updateHeroLessonCount();
+      renderHomeDisciplinesGrid();
+      const disc = DISCIPLINES.find(d => d.id === discId);
+      if (disc) renderDisciplineContent(disc);
+    }
+
+    function showDisciplineView(disc, highlightedLessonId = null) {
       if (activeFlapTimer) { clearInterval(activeFlapTimer); activeFlapTimer = null; }
       isFlapping = false;
       currentDiscipline = disc;
@@ -1164,15 +1315,7 @@
       document.getElementById('discHeaderEmoji').textContent = disc.emoji;
       document.getElementById('discHeaderTitle').textContent = `${disc.name} (${disc.engName})`;
       document.getElementById('discHeaderDesc').textContent = disc.desc;
-      document.getElementById('disciplineContentArea').innerHTML = `
-        <div class="flex items-center gap-4">
-          <img src="${GH_ASSETS.emblems[disc.id]}" alt="${disc.engName}" onerror="this.style.display='none'" class="w-16 h-16 rounded-full object-cover border-2 border-primary bg-white" />
-          <div>
-            <div class="font-bold text-ink text-base">เข้าสู่คลังความรู้ ${disc.name}</div>
-            <div class="text-xs text-muted">${disc.desc}</div>
-          </div>
-        </div>
-      `;
+      renderDisciplineContent(disc, highlightedLessonId);
       renderDisciplineTabBar();
       window.scrollTo(0, 0);
     }
@@ -1184,6 +1327,8 @@
       document.getElementById('glossaryView').classList.add('hidden');
       document.getElementById('homeView').classList.remove('hidden');
       document.getElementById('floatingPigeonWidget').classList.remove('hidden');
+      updateHeroLessonCount();
+      renderHomeDisciplinesGrid();
       renderDisciplineTabBar();
       scheduleSleepAfterIdle();
     }
@@ -1277,48 +1422,9 @@
       bar.innerHTML = homePill + discPills;
     }
 
-    const DISCIPLINE_ITEMS = {
-      storytelling: [
-        { title: 'โครงสร้าง 3 องก์ (Three-Act Structure)', meta: 'ใหม่ • บทเรียน', kind: 'knowledge' },
-        { title: 'เทคนิค Hook 3 วินาทีแรก', meta: 'อัปโหลดใหม่ • บทเรียน', kind: 'knowledge' },
-        { title: 'Storyboard & Story Arc Canvas', meta: 'ไฟล์ดาวน์โหลด', kind: 'downloads' }
-      ],
-      script: [
-        { title: 'รูปแบบมาตรฐานบทภาพยนตร์', meta: 'ใหม่ • บทเรียน', kind: 'knowledge' },
-        { title: 'เขียนบทให้เห็นภาพ (Show, Don’t Tell)', meta: 'วิดีโอสอน', kind: 'videos' },
-        { title: 'Two-Column AV Script Template', meta: 'ไฟล์ดาวน์โหลด', kind: 'downloads' }
-      ],
-      graphic: [
-        { title: 'Hierarchy & Contrast เบื้องต้น', meta: 'ใหม่ • บทเรียน', kind: 'knowledge' },
-        { title: 'สอนทำ Poster โทนม่วง-ชมพู', meta: 'อัปโหลดใหม่ • วิดีโอ', kind: 'videos' },
-        { title: 'CA-Lab Purple-Pink Shape Pack', meta: 'ไฟล์ดาวน์โหลด', kind: 'downloads' }
-      ],
-      animation: [
-        { title: 'หลัก 12 ประการของแอนิเมชัน', meta: 'ใหม่ • บทเรียน', kind: 'knowledge' },
-        { title: 'Motion Text & Lower Third', meta: 'อัปโหลดใหม่ • วิดีโอ', kind: 'videos' },
-        { title: 'Smooth Bounce Lower Third Template', meta: 'ไฟล์ดาวน์โหลด', kind: 'downloads' }
-      ],
-      film: [
-        { title: 'ขนาดภาพและการสื่ออารมณ์', meta: 'ใหม่ • บทเรียน', kind: 'knowledge' },
-        { title: 'เทคนิคการตัดต่อ J-Cut และ L-Cut', meta: 'วิดีโอสอน', kind: 'videos' },
-        { title: 'CA-Lab Cyber Purple Cinema LUT', meta: 'อัปโหลดใหม่ • LUT', kind: 'downloads' }
-      ],
-      audio: [
-        { title: 'มาตรฐานระดับเสียงสำหรับวิดีโอ', meta: 'ใหม่ • บทเรียน', kind: 'knowledge' },
-        { title: 'จัดรายการพอดแคสต์และลด Noise', meta: 'วิดีโอสอน', kind: 'videos' },
-        { title: 'Fast Air Whoosh Transition', meta: 'อัปโหลดใหม่ • SFX', kind: 'downloads' }
-      ],
-      pr: [
-        { title: 'เขียนข่าว PR แบบปิรามิดหัวกลับ', meta: 'ใหม่ • บทเรียน', kind: 'knowledge' },
-        { title: 'สร้าง Personal Branding บนโซเชียล', meta: 'อัปโหลดใหม่ • วิดีโอ', kind: 'videos' },
-        { title: 'Press Release & Campaign Brief Form', meta: 'ไฟล์ดาวน์โหลด', kind: 'downloads' }
-      ]
-    };
-    const cardLatestIdx = {};
-
     function cycleCardLatest(discId, delta, event) {
       if (event) event.stopPropagation();
-      const items = DISCIPLINE_ITEMS[discId] || [];
+      const items = disciplineLessons[discId] || [];
       if (!items.length) return;
       const cur = cardLatestIdx[discId] || 0;
       cardLatestIdx[discId] = (cur + delta + items.length) % items.length;
@@ -1329,28 +1435,18 @@
       if (event) event.stopPropagation();
       const disc = DISCIPLINES.find(d => d.id === discId);
       if (!disc) return;
-      const items = DISCIPLINE_ITEMS[discId] || [];
+      const items = disciplineLessons[discId] || [];
       const cur = cardLatestIdx[discId] || 0;
       const item = items[cur];
-      showDisciplineView(disc);
-      if (item) {
-        const area = document.getElementById('disciplineContentArea');
-        area.innerHTML = `
-          <div class="space-y-3">
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accentLight text-accent text-xs font-bold">${item.meta}</div>
-            <h2 class="text-xl font-bold text-ink">${item.title}</h2>
-            <p class="text-sm text-muted">เปิดจากรายการล่าสุดในศาสตร์ ${disc.name} (${disc.engName})</p>
-          </div>
-        `;
-      }
+      showDisciplineView(disc, item ? item.id : null);
     }
 
     function renderHomeDisciplinesGrid() {
       document.getElementById('homeDisciplinesGrid').innerHTML = DISCIPLINES.map(d => {
-        const items = DISCIPLINE_ITEMS[d.id] || [];
+        const items = disciplineLessons[d.id] || [];
         const totalCount = items.length;
-        const idx = cardLatestIdx[d.id] || 0;
-        const currentItem = items[idx] || { title: d.desc, meta: 'อัปเดตล่าสุด' };
+        const idx = Math.min(cardLatestIdx[d.id] || 0, Math.max(0, totalCount - 1));
+        const currentItem = items[idx] || null;
         return `
           <div class="group bg-white rounded-[1.75rem] p-5 border border-bordergray hover:border-primary shadow-soft transition flex flex-col justify-between gap-4">
             <div class="space-y-2">
@@ -1368,8 +1464,8 @@
               <div class="flex items-center justify-between gap-2">
                 <button type="button" onclick="cycleCardLatest('${d.id}', -1, event)" class="w-7 h-7 rounded-full bg-canvas hover:bg-primaryLight text-ink font-bold text-xs flex items-center justify-center shrink-0" aria-label="เรื่องก่อนหน้า">‹</button>
                 <button type="button" onclick="openLatestItem('${d.id}', event)" class="flex-1 text-left px-2.5 py-1.5 rounded-xl bg-canvas hover:bg-primaryLight/70 transition min-w-0">
-                  <div class="text-[10px] font-bold text-accent truncate">${currentItem.meta} • ${idx + 1}/${totalCount}</div>
-                  <div class="text-xs font-semibold text-ink truncate">${currentItem.title}</div>
+                  <div class="text-[10px] font-bold text-accent truncate">${currentItem ? `${currentItem.kind || 'บทเรียน'} • ${idx + 1}/${totalCount}` : 'ยังไม่มีรายการ'}</div>
+                  <div class="text-xs font-semibold text-ink truncate">${currentItem ? currentItem.title : 'คลิกเพื่อเปิดหน้าศาสตร์'}</div>
                 </button>
                 <button type="button" onclick="cycleCardLatest('${d.id}', 1, event)" class="w-7 h-7 rounded-full bg-canvas hover:bg-primaryLight text-ink font-bold text-xs flex items-center justify-center shrink-0" aria-label="เรื่องถัดไป">›</button>
               </div>
@@ -1392,32 +1488,64 @@
     function handleAiChatSubmit(e) {
       e.preventDefault(); const i = document.getElementById('aiChatInput'); const t = i.value.trim(); if (!t) return; i.value = '';
       const box = document.getElementById('aiChatMessages');
+      const termMatch = GLOSSARY_TERMS.find(g => g.en.toLowerCase().includes(t.toLowerCase()) || g.th.toLowerCase().includes(t.toLowerCase()));
+      const reply = termMatch
+        ? `คำศัพท์ที่เกี่ยวข้อง: <b>${termMatch.en}</b> (${termMatch.th}) — ${termMatch.desc}`
+        : `มีบทเรียนทั้งหมด ${getTotalLessonsCount()} รายการ และตารางสอน ${teachingSchedules.length} รายการในระบบจริงครับ`;
       box.innerHTML += `<div class="text-right"><span class="inline-block bg-primary text-white px-3.5 py-2 rounded-2xl">${t}</span></div>`;
-      box.innerHTML += `<div class="text-left"><span class="inline-block bg-white border border-bordergray px-3.5 py-2 rounded-2xl">พิราบ AI รับทราบเรื่อง "${t}" แล้วครับ</span></div>`;
+      box.innerHTML += `<div class="text-left"><span class="inline-block bg-white border border-bordergray px-3.5 py-2 rounded-2xl">${reply}</span></div>`;
+      box.scrollTop = box.scrollHeight;
     }
     function openContactModal() { document.getElementById('contactModal').classList.remove('hidden'); }
     function closeContactModal() { document.getElementById('contactModal').classList.add('hidden'); }
 
-    // --- AUTH & LIVE CLASSROOM ---
+    // --- AUTH, SCHEDULES & LIVE CLASSROOM ---
     let authMode = 'login';
-    let currentUser = null;
+    let usersRegistry = loadJson(STORAGE_KEYS.users, []);
+    let currentUser = loadJson(STORAGE_KEYS.session, null);
     let liveCamStream = null;
     let liveScreenStream = null;
     let isMicEnabled = false;
     let isLiveSessionActive = true;
-    let liveEvents = [
-      { topic: 'CA-Lab Creative Talk: เล่าเรื่องยังไงให้คนจำ', date: '2026-12-28', time: '14:00', host: 'อ.พรหมศิริ สว่างแข' },
-      { topic: 'Showcase ผลงานแอนิเมชันและกราฟิกนักศึกษา', date: '2027-01-05', time: '13:30', host: 'ฝ่ายปฏิบัติการนิเทศศาสตร์' }
-    ];
+    let teachingSchedules = loadJson(STORAGE_KEYS.schedules, []);
+    let liveEvents = loadJson(STORAGE_KEYS.events, []);
+    let liveAttendance = loadJson(STORAGE_KEYS.attendance, []);
+    let liveSharedFiles = loadJson(STORAGE_KEYS.sharedFiles, []);
+    let liveChatLogs = loadJson(STORAGE_KEYS.chatLogs, []);
 
-    function openAuthModal() { document.getElementById('authModal').classList.remove('hidden'); }
+    function showAuthError(msg) {
+      const el = document.getElementById('authErrorMsg');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.toggle('hidden', !msg);
+    }
+
+    function openAuthModal(mode = 'login') {
+      switchAuthMode(mode);
+      showAuthError('');
+      document.getElementById('authModal').classList.remove('hidden');
+    }
     function closeAuthModal() { document.getElementById('authModal').classList.add('hidden'); }
-    function openForgotModal() { closeAuthModal(); document.getElementById('forgotModal').classList.remove('hidden'); }
+    function openForgotModal() {
+      closeAuthModal();
+      document.getElementById('forgotEmailPreview').classList.add('hidden');
+      document.getElementById('forgotModal').classList.remove('hidden');
+    }
 
-    function simulateForgotPasswordEmail() {
-      const email = document.getElementById('forgotEmailInput').value.trim();
+    async function simulateForgotPasswordEmail() {
+      const email = document.getElementById('forgotEmailInput').value.trim().toLowerCase();
       if (!email) { alert('กรุณากรอกอีเมล'); return; }
+      const user = usersRegistry.find(u => (u.email || '').toLowerCase() === email);
+      if (!user) {
+        alert('ไม่พบบัญชีที่ใช้อีเมลนี้ในระบบ กรุณาสมัครสมาชิกก่อน');
+        return;
+      }
+      const tempPass = 'CA-' + Math.random().toString(36).slice(2, 8).toUpperCase();
+      user.passwordHash = await hashPassword(tempPass);
+      saveJson(STORAGE_KEYS.users, usersRegistry);
       document.getElementById('previewTargetEmail').textContent = email;
+      document.getElementById('previewResetUsername').textContent = user.username;
+      document.getElementById('previewResetTempPass').textContent = tempPass;
       document.getElementById('forgotEmailPreview').classList.remove('hidden');
     }
 
@@ -1429,46 +1557,109 @@
       document.getElementById('registerExtraFields').classList.toggle('hidden', !isReg);
       document.getElementById('authModalTitle').textContent = isReg ? 'สมัครสมาชิก CA-Lab' : 'เข้าสู่ระบบ CA-Lab';
       document.getElementById('authSubmitBtn').textContent = isReg ? 'สมัครสมาชิก' : 'เข้าสู่ระบบ';
+      showAuthError('');
     }
 
     function handleSocialLogin(provider, emoji) {
       const role = document.querySelector('input[name="authRole"]:checked')?.value || 'นักศึกษา';
-      const platformNames = { 'Gmail / Google': 'Gmail Account', 'Apple': 'Apple ID', 'Outlook / Microsoft': 'Outlook Account' };
-      const platformLabel = platformNames[provider] || provider;
-      completeLogin({ name: platformLabel, fullName: platformLabel, username: provider.toLowerCase().replace(/[^a-z0-9]+/g, '_'), role, emoji, purpose: 'เข้าสู่ระบบผ่าน ' + provider });
+      const username = 'sso_' + provider.toLowerCase().replace(/[^a-z0-9]+/g, '_');
+      const existing = usersRegistry.find(u => u.username === username);
+      const userObj = existing || {
+        username,
+        fullName: provider,
+        name: provider,
+        email: '',
+        role,
+        emoji,
+        provider,
+        purpose: 'เข้าสู่ระบบผ่าน ' + provider
+      };
+      if (!existing) {
+        usersRegistry.push(userObj);
+        saveJson(STORAGE_KEYS.users, usersRegistry);
+      }
+      completeLogin(userObj);
     }
 
-    function handleEmailAuthSubmit(e) {
+    async function handleEmailAuthSubmit(e) {
       e.preventDefault();
+      showAuthError('');
       const username = document.getElementById('authUsername').value.trim();
+      const password = document.getElementById('authPassword').value;
       const role = document.querySelector('input[name="authRole"]:checked')?.value || 'นักศึกษา';
-      let fullName = username;
-      let purpose = 'ศึกษาเรียนรู้ด้วยตนเอง';
+      const pwHash = await hashPassword(password);
+
       if (authMode === 'register') {
+        if (usersRegistry.some(u => u.username.toLowerCase() === username.toLowerCase())) {
+          showAuthError('Username นี้มีผู้ใช้งานแล้ว กรุณาเลือกชื่ออื่น');
+          return;
+        }
         const prefix = document.getElementById('authPrefix').value;
         const first = document.getElementById('authFirstName').value.trim() || username;
         const last = document.getElementById('authLastName').value.trim();
-        fullName = `${prefix}${first}${last ? ' ' + last : ''}`.trim();
+        const email = document.getElementById('authEmail').value.trim().toLowerCase();
         const checkedPurposes = Array.from(document.querySelectorAll('input[name="authPurpose"]:checked')).map(el => el.value);
-        purpose = checkedPurposes.length ? checkedPurposes.join(', ') : 'ศึกษาเรียนรู้ด้วยตนเอง';
+        const fullName = `${prefix}${first}${last ? ' ' + last : ''}`.trim();
+        const userObj = {
+          username,
+          email,
+          passwordHash: pwHash,
+          fullName,
+          name: fullName,
+          role,
+          emoji: role === 'อาจารย์' ? '👨‍🏫' : '🎓',
+          purpose: checkedPurposes.length ? checkedPurposes.join(', ') : 'ศึกษาเรียนรู้ด้วยตนเอง'
+        };
+        usersRegistry.push(userObj);
+        saveJson(STORAGE_KEYS.users, usersRegistry);
+        completeLogin(userObj);
+        return;
       }
-      completeLogin({ name: fullName, fullName, username, role, emoji: role === 'อาจารย์' ? '👨‍🏫' : '🎓', purpose });
+
+      const found = usersRegistry.find(u => u.username.toLowerCase() === username.toLowerCase());
+      if (!found) {
+        showAuthError('ไม่พบบัญชีนี้ในระบบ กรุณาสมัครสมาชิกก่อนเริ่มใช้งาน');
+        return;
+      }
+      if (found.passwordHash && found.passwordHash !== pwHash) {
+        showAuthError('รหัสผ่านไม่ถูกต้อง');
+        return;
+      }
+      found.role = role;
+      found.emoji = role === 'อาจารย์' ? '👨‍🏫' : '🎓';
+      saveJson(STORAGE_KEYS.users, usersRegistry);
+      completeLogin(found);
     }
 
     function completeLogin(user) {
-      currentUser = user;
+      currentUser = {
+        username: user.username,
+        email: user.email || '',
+        fullName: user.fullName || user.name || user.username,
+        name: user.fullName || user.name || user.username,
+        role: user.role || 'นักศึกษา',
+        emoji: user.emoji || '🎓',
+        purpose: user.purpose || ''
+      };
+      saveJson(STORAGE_KEYS.session, currentUser);
       document.getElementById('authNavBtn').classList.add('hidden');
       const pill = document.getElementById('userProfilePill');
       pill.classList.remove('hidden');
       pill.classList.add('flex');
-      document.getElementById('userAvatarEmoji').textContent = user.emoji || '🎓';
-      document.getElementById('userDisplayName').textContent = user.fullName || user.name || user.username;
+      document.getElementById('userAvatarEmoji').textContent = currentUser.emoji;
+      document.getElementById('userDisplayName').textContent = currentUser.fullName;
       closeAuthModal();
       renderFeedbackList();
+      if (currentDiscipline) renderDisciplineContent(currentDiscipline);
+      if (!document.getElementById('liveClassroomView').classList.contains('hidden')) {
+        recordAttendanceForCurrentUser();
+        renderTeachingSchedules();
+      }
     }
 
     function logoutUser() {
       currentUser = null;
+      localStorage.removeItem(STORAGE_KEYS.session);
       document.getElementById('authNavBtn').classList.remove('hidden');
       const pill = document.getElementById('userProfilePill');
       pill.classList.add('hidden');
@@ -1477,14 +1668,99 @@
       renderFeedbackList();
     }
 
-    function openProfileView() { alert(`โปรไฟล์: ${currentUser?.fullName || ''} (${currentUser?.role || ''})`); }
+    function openProfileView() {
+      if (!currentUser) { openAuthModal('login'); return; }
+      alert(`โปรไฟล์: ${currentUser.fullName}\nUsername: ${currentUser.username}\nบทบาท: ${currentUser.role}\nจุดประสงค์: ${currentUser.purpose || '-'}`);
+    }
+
+    function recordAttendanceForCurrentUser() {
+      if (!currentUser) return;
+      const entry = {
+        user: currentUser.fullName,
+        role: currentUser.role,
+        time: new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })
+      };
+      liveAttendance.unshift(entry);
+      liveAttendance = liveAttendance.slice(0, 50);
+      saveJson(STORAGE_KEYS.attendance, liveAttendance);
+      renderAttendanceList();
+    }
+
+    function renderAttendanceList() {
+      const el = document.getElementById('liveAttendanceList');
+      if (!el) return;
+      if (!liveAttendance.length) {
+        el.innerHTML = 'ยังไม่มีผู้เช็กชื่อในรอบนี้';
+        return;
+      }
+      el.innerHTML = liveAttendance.map(a => `<div class="p-2 rounded-xl bg-canvas border border-bordergray flex items-center justify-between gap-2"><span class="font-semibold text-ink truncate">${a.user}</span><span class="text-[10px] text-primary shrink-0">${a.time} น.</span></div>`).join('');
+    }
+
+    function renderTeachingSchedules() {
+      const tbody = document.getElementById('teachingScheduleBody');
+      const badge = document.getElementById('scheduleCountBadge');
+      if (badge) badge.textContent = `${teachingSchedules.length} รายการ`;
+      if (!tbody) return;
+      const isAdmin = currentUser && currentUser.role === 'อาจารย์';
+      if (!teachingSchedules.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-muted">ยังไม่มีตารางการสอนในระบบ — เพิ่มรายการด้านบนได้เลย</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = teachingSchedules.map(s => `
+        <tr>
+          <td class="p-3 font-medium">${s.slot}</td>
+          <td class="p-3">${s.topic}</td>
+          <td class="p-3 text-primaryDark font-semibold">${s.instructor}</td>
+          <td class="p-3">
+            <button type="button" onclick="toggleScheduleStatus('${s.id}')" class="px-2.5 py-0.5 rounded-full font-bold ${s.live ? 'bg-emerald-100 text-emerald-700' : 'bg-primaryLight text-primaryDark'}">${s.live ? 'กำลังสอน' : 'กำหนดการ'}</button>
+          </td>
+          <td class="p-3 text-right">
+            ${isAdmin ? `<button type="button" onclick="deleteTeachingSchedule('${s.id}')" class="text-red-600 hover:underline font-bold">ลบ</button>` : '<span class="text-muted">-</span>'}
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function addTeachingSchedule(e) {
+      e.preventDefault();
+      if (!currentUser || currentUser.role !== 'อาจารย์') { openAuthModal('login'); return; }
+      const slot = document.getElementById('schedSlotInput').value.trim();
+      const topic = document.getElementById('schedTopicInput').value.trim();
+      const instructor = document.getElementById('schedInstructorInput').value.trim();
+      if (!slot || !topic || !instructor) return;
+      teachingSchedules.unshift({ id: 'sch_' + Date.now(), slot, topic, instructor, live: false });
+      saveJson(STORAGE_KEYS.schedules, teachingSchedules);
+      e.target.reset();
+      renderTeachingSchedules();
+    }
+
+    function toggleScheduleStatus(id) {
+      if (!currentUser || currentUser.role !== 'อาจารย์') return;
+      const item = teachingSchedules.find(s => s.id === id);
+      if (item) {
+        item.live = !item.live;
+        saveJson(STORAGE_KEYS.schedules, teachingSchedules);
+        renderTeachingSchedules();
+      }
+    }
+
+    function deleteTeachingSchedule(id) {
+      if (!currentUser || currentUser.role !== 'อาจารย์') return;
+      teachingSchedules = teachingSchedules.filter(s => s.id !== id);
+      saveJson(STORAGE_KEYS.schedules, teachingSchedules);
+      renderTeachingSchedules();
+    }
 
     function openLiveClassroom() {
-      if (!currentUser) { openAuthModal(); return; }
+      if (!currentUser) { openAuthModal('login'); return; }
       currentDiscipline = null;
       ['homeView', 'disciplineView', 'searchResultsSection', 'glossaryView'].forEach(id => document.getElementById(id).classList.add('hidden'));
       document.getElementById('liveClassroomView').classList.remove('hidden');
+      recordAttendanceForCurrentUser();
+      renderTeachingSchedules();
       renderLiveEventsList();
+      renderLiveChatLogs();
+      renderLiveSharedFiles();
       renderDisciplineTabBar();
       window.scrollTo(0, 0);
     }
@@ -1550,21 +1826,31 @@
 
     function copyLiveRoomLink() {
       const code = document.getElementById('liveRoomCode').textContent;
-      navigator.clipboard?.writeText(`https://ca-lab.hu.ac.th/live/${code}`);
+      navigator.clipboard?.writeText(`${location.origin}${location.pathname}?live=${encodeURIComponent(code)}`);
       alert('คัดลอกลิงก์ห้องเรียน ' + code + ' แล้ว');
+    }
+
+    function renderLiveChatLogs() {
+      const box = document.getElementById('liveChatMessages');
+      if (!box) return;
+      if (!liveChatLogs.length) {
+        box.innerHTML = `<div class="bg-white border border-bordergray rounded-2xl p-3 text-muted">ยังไม่มีข้อความในห้องสดรอบนี้</div>`;
+        return;
+      }
+      box.innerHTML = liveChatLogs.map(m => `<div class="bg-primaryLight/60 border border-primary/20 rounded-2xl p-3"><span class="font-bold text-primaryDark">${m.sender}:</span><p class="text-ink mt-0.5">${m.text}</p></div>`).join('');
+      box.scrollTop = box.scrollHeight;
     }
 
     function sendLiveChatMessage(e) {
       e.preventDefault();
-      if (!isLiveSessionActive) return;
+      if (!isLiveSessionActive || !currentUser) return;
       const input = document.getElementById('liveChatInput');
       const text = input.value.trim();
       if (!text) return;
       input.value = '';
-      const sender = currentUser ? (currentUser.fullName || currentUser.name) : 'ผู้เรียน';
-      const box = document.getElementById('liveChatMessages');
-      box.innerHTML += `<div class="bg-primaryLight/60 border border-primary/20 rounded-2xl p-3"><span class="font-bold text-primaryDark">${sender}:</span><p class="text-ink mt-0.5">${text}</p></div>`;
-      box.scrollTop = box.scrollHeight;
+      liveChatLogs.push({ sender: currentUser.fullName || currentUser.name, text });
+      saveJson(STORAGE_KEYS.chatLogs, liveChatLogs);
+      renderLiveChatLogs();
     }
 
     function switchLiveMode(mode) {
@@ -1592,28 +1878,51 @@
       }
     }
 
+    function renderLiveSharedFiles() {
+      const list = document.getElementById('liveSharedFilesList');
+      if (!list) return;
+      if (!liveSharedFiles.length) {
+        list.innerHTML = 'ยังไม่มีไฟล์ที่อัปโหลดในขณะนี้';
+        return;
+      }
+      list.innerHTML = liveSharedFiles.map(f => `<div class="p-2.5 rounded-xl bg-canvas border border-bordergray flex items-center justify-between gap-2"><span class="truncate font-medium text-ink">📄 ${f.name}</span><span class="text-[10px] text-primary font-bold shrink-0">${f.by}</span></div>`).join('');
+    }
+
     function handleLiveFileUpload(e) {
       const file = e.target.files?.[0];
       if (!file) return;
-      const list = document.getElementById('liveSharedFilesList');
-      if (list.textContent.includes('ยังไม่มีไฟล์')) list.innerHTML = '';
-      list.innerHTML += `<div class="p-2.5 rounded-xl bg-canvas border border-bordergray flex items-center justify-between gap-2"><span class="truncate font-medium text-ink">📄 ${file.name}</span><span class="text-[10px] text-primary font-bold shrink-0">พร้อมแจก</span></div>`;
+      liveSharedFiles.unshift({ name: file.name, by: currentUser ? currentUser.fullName : 'ผู้สอน' });
+      saveJson(STORAGE_KEYS.sharedFiles, liveSharedFiles);
+      renderLiveSharedFiles();
     }
 
     function renderLiveEventsList() {
       const el = document.getElementById('liveEventsList');
       if (!el) return;
-      el.innerHTML = liveEvents.map((ev) => `<div class="p-3 rounded-2xl bg-canvas border border-bordergray"><div class="font-bold text-ink">${ev.topic}</div><div class="text-[11px] text-muted mt-0.5">📅 ${ev.date} • ⏰ ${ev.time} น. • โดย ${ev.host}</div></div>`).join('');
+      if (!liveEvents.length) {
+        el.innerHTML = `<div class="p-4 rounded-2xl bg-canvas border border-bordergray text-muted">ยังไม่มีตารางไลฟ์สดที่บันทึกไว้</div>`;
+        return;
+      }
+      el.innerHTML = liveEvents.map((ev) => `<div class="p-3 rounded-2xl bg-canvas border border-bordergray flex items-start justify-between gap-2"><div><div class="font-bold text-ink">${ev.topic}</div><div class="text-[11px] text-muted mt-0.5">📅 ${ev.date} • ⏰ ${ev.time} น. • โดย ${ev.host}</div></div>${currentUser && currentUser.role === 'อาจารย์' ? `<button type="button" onclick="deleteLiveEvent('${ev.id}')" class="text-[11px] text-red-600 hover:underline font-bold">ลบ</button>` : ''}</div>`).join('');
     }
 
     function registerLiveEvent(e) {
       e.preventDefault();
+      if (!currentUser) { openAuthModal('login'); return; }
       const topic = document.getElementById('eventTopicInput').value.trim();
       const date = document.getElementById('eventDateInput').value;
       const time = document.getElementById('eventTimeInput').value;
-      liveEvents.unshift({ topic, date, time, host: currentUser ? currentUser.name : 'สมาชิก CA-Lab' });
+      liveEvents.unshift({ id: 'ev_' + Date.now(), topic, date, time, host: currentUser.fullName || currentUser.name });
+      saveJson(STORAGE_KEYS.events, liveEvents);
       renderLiveEventsList();
       e.target.reset();
+    }
+
+    function deleteLiveEvent(id) {
+      if (!currentUser || currentUser.role !== 'อาจารย์') return;
+      liveEvents = liveEvents.filter(ev => ev.id !== id);
+      saveJson(STORAGE_KEYS.events, liveEvents);
+      renderLiveEventsList();
     }
 
     function handleGlobalSearch(q) {
@@ -1626,7 +1935,10 @@
       document.getElementById('glossaryView').classList.add('hidden');
       document.getElementById('searchResultsSection').classList.remove('hidden');
       document.getElementById('searchQueryLabel').textContent = q;
-      const matches = DISCIPLINES.filter(d => d.name.toLowerCase().includes(s) || d.engName.toLowerCase().includes(s) || d.desc.toLowerCase().includes(s));
+      const matches = DISCIPLINES.filter(d => {
+        const lessons = disciplineLessons[d.id] || [];
+        return d.name.toLowerCase().includes(s) || d.engName.toLowerCase().includes(s) || d.desc.toLowerCase().includes(s) || lessons.some(l => l.title.toLowerCase().includes(s));
+      });
       document.getElementById('searchCountLabel').textContent = matches.length;
       document.getElementById('searchResultsGrid').innerHTML = matches.map(d => `
         <div onclick="triggerDisciplineSelection('${d.id}', { fromTab: false })" class="cursor-pointer bg-white rounded-3xl p-5 border border-bordergray hover:border-primary">
@@ -1656,7 +1968,6 @@
       'พร้อมติวเข้มหรือยัง? คลิกแชทได้เลย 🕊️'
     ];
 
-    // --- REALISTIC SVG FEATHER BURST & CONTINUOUS CLICK STREAM ---
     let pigeonFeatherStreamTimer = null;
     let lastFeatherPointer = null;
 
@@ -1837,14 +2148,7 @@
     // --- PUBLIC COMMENTS & FEEDBACK ---
     const FEEDBACK_PER_PAGE = 5;
     let currentFeedbackPage = 1;
-    let siteFeedbacks = [
-      { id: 1, author: 'นักศึกษานิเทศศาสตร์', role: 'นักศึกษา', text: 'เว็บ CA-Lab ใช้งานง่ายมากครับ ชอบที่มีพจนานุกรมคำศัพท์ A-Z และ ก-ฮ ให้ค้นหาด้วย', reply: 'ขอบคุณมากครับ หากอยากให้เพิ่มคำศัพท์หรือสื่อในศาสตร์ไหนเพิ่มเติม แจ้งมาได้เลยนะครับ — แอดมิน' },
-      { id: 2, author: 'ธนากร สุขใจ', role: 'นักศึกษา', text: 'การ์ดวนดูบทเรียนล่าสุดในหน้าหลักช่วยให้เช็กหัวข้อใหม่ของแต่ละศาสตร์ได้เร็วขึ้นมาก', reply: '' },
-      { id: 3, author: 'พิมพ์ชนก แก้วใส', role: 'นักศึกษา', text: 'โทนสีม่วง-ชมพูสบายตาและเข้ากับสายนิเทศศาสตร์มากครับ อยากให้มีตัวอย่างสคริปต์เพิ่มอีก', reply: 'รับทราบครับ กำลังทยอยเพิ่มเทมเพลตสคริปต์และสตอรีบอร์ดในหมวดการเขียนบทครับ' },
-      { id: 4, author: 'กิตติพงศ์ มีสุข', role: 'นักศึกษา', text: 'ระบบห้องเรียนสดแยกโหมดสอนสดกับกิจกรรมสดชัดเจนดีครับ', reply: '' },
-      { id: 5, author: 'อ.แพรว นิเทศศาสตร์', role: 'อาจารย์', text: 'ใช้เปิดประกอบการสอนในคาบได้สะดวก นักศึกษาค้นหาคำศัพท์เฉพาะทางได้เอง', reply: '' },
-      { id: 6, author: 'ณัฐวุฒิ แสงทอง', role: 'นักศึกษา', text: 'หน้าค้นหาคำศัพท์กรองตัวอักษรไทยได้แม่นยำดีครับ', reply: '' }
-    ];
+    let siteFeedbacks = loadJson(STORAGE_KEYS.feedbacks, []);
 
     function updateAuthPurposeCount() {
       const count = document.querySelectorAll('input[name="authPurpose"]:checked').length;
@@ -1883,6 +2187,11 @@
     function renderFeedbackList() {
       const box = document.getElementById('feedbackList');
       if (!box) return;
+      if (!siteFeedbacks.length) {
+        box.innerHTML = `<div class="bg-canvas rounded-3xl border border-bordergray p-6 text-center text-xs sm:text-sm text-muted">ยังไม่มีความคิดเห็นในระบบ — เข้าสู่ระบบเพื่อฝากข้อความแรกได้เลย</div>`;
+        renderFeedbackPagination(1);
+        return;
+      }
       const isAdmin = currentUser && currentUser.role === 'อาจารย์';
       const totalPages = Math.max(1, Math.ceil(siteFeedbacks.length / FEEDBACK_PER_PAGE));
       if (currentFeedbackPage > totalPages) currentFeedbackPage = totalPages;
@@ -1906,11 +2215,12 @@
 
     function submitSiteFeedback(e) {
       e.preventDefault();
-      if (!currentUser) { openAuthModal(); alert('สมาชิกที่ล็อกอินเท่านั้นที่สามารถส่งความคิดเห็นได้ครับ'); return; }
+      if (!currentUser) { openAuthModal('login'); alert('สมาชิกที่ล็อกอินเท่านั้นที่สามารถส่งความคิดเห็นได้ครับ'); return; }
       const input = document.getElementById('feedbackInput');
       const text = input.value.trim();
       if (!text) return;
       siteFeedbacks.unshift({ id: Date.now(), author: currentUser.fullName || currentUser.name || currentUser.username, role: currentUser.role, text, reply: '' });
+      saveJson(STORAGE_KEYS.feedbacks, siteFeedbacks);
       input.value = '';
       autoExpandTextarea(input);
       currentFeedbackPage = 1;
@@ -1919,19 +2229,36 @@
 
     function replySiteFeedback(e, id) {
       e.preventDefault();
+      if (!currentUser || currentUser.role !== 'อาจารย์') return;
       const input = document.getElementById(`replyInput-${id}`);
       const text = input ? input.value.trim() : '';
       if (!text) return;
       const fb = siteFeedbacks.find((f) => f.id === id);
-      if (fb) { fb.reply = text; renderFeedbackList(); }
+      if (fb) {
+        fb.reply = text;
+        saveJson(STORAGE_KEYS.feedbacks, siteFeedbacks);
+        renderFeedbackList();
+      }
     }
 
     window.addEventListener('DOMContentLoaded', () => {
       preloadAssets();
+      recordVisitOncePerSession();
+      updateHeroLessonCount();
       setImgWithFallback(document.getElementById('heroScrollImg'), GH_ASSETS.scroll);
       const mainImg = document.getElementById('pigeonBotImg');
       if (mainImg) setImgWithFallback(mainImg, GH_ASSETS.gaze[0], 'gaze');
       document.querySelectorAll('.js-bird-icon').forEach((img) => { setImgWithFallback(img, GH_ASSETS.gaze[0]); });
+
+      if (currentUser) {
+        document.getElementById('authNavBtn').classList.add('hidden');
+        const pill = document.getElementById('userProfilePill');
+        pill.classList.remove('hidden');
+        pill.classList.add('flex');
+        document.getElementById('userAvatarEmoji').textContent = currentUser.emoji || '🎓';
+        document.getElementById('userDisplayName').textContent = currentUser.fullName || currentUser.name || currentUser.username;
+      }
+
       renderDisciplineTabBar();
       initGlossaryAlphabetBars();
       filterGlossary();
