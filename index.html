@@ -46,6 +46,15 @@
 
     .hero-unified { background: linear-gradient(125deg, #4C1D95 0%, #6D28D9 42%, #9333EA 74%, #DB2777 100%); }
 
+    .oauth-email-locked,
+    input[readonly].oauth-email-locked {
+      background-color: #F3F4F6 !important;
+      color: #374151 !important;
+      border-color: #9CA3AF !important;
+      cursor: not-allowed !important;
+      user-select: none;
+    }
+
     @keyframes scrollSwing {
       0%, 100% { transform: rotate(-7.5deg); }
       50% { transform: rotate(7.5deg); }
@@ -691,6 +700,7 @@
               <div>
                 <label class="block font-semibold text-ink mb-1">คำนำหน้า</label>
                 <select id="authPrefix" class="w-full px-2.5 py-2 rounded-xl bg-canvas border border-bordergray">
+                  <option value="">เลือก</option>
                   <option value="นาย">นาย</option>
                   <option value="นางสาว">นางสาว</option>
                   <option value="นาง">นาง</option>
@@ -766,6 +776,7 @@
           <div>
             <label class="block font-semibold text-ink mb-1">คำนำหน้า *</label>
             <select id="oauthPrefix" required class="w-full px-2.5 py-2 rounded-xl bg-canvas border border-bordergray">
+              <option value="">เลือก</option>
               <option value="นาย">นาย</option>
               <option value="นางสาว">นางสาว</option>
               <option value="นาง">นาง</option>
@@ -783,8 +794,12 @@
         </div>
 
         <div>
-          <label class="block font-semibold text-ink mb-1">อีเมล *</label>
-          <input id="oauthEmail" type="email" required placeholder="name@hu.ac.th" class="w-full px-3.5 py-2 rounded-xl bg-canvas border border-bordergray" />
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <label class="block font-semibold text-ink">อีเมล *</label>
+            <span id="oauthEmailLockBadge" class="hidden px-2 py-0.5 rounded-full bg-primaryLight text-primaryDark text-[10px] font-bold">ล็อกตามบัญชีที่เข้าสู่ระบบ</span>
+          </div>
+          <input id="oauthEmail" type="email" required autocomplete="email" placeholder="name@hu.ac.th" class="w-full px-3.5 py-2 rounded-xl bg-canvas border border-bordergray" />
+          <p id="oauthEmailLockHint" class="hidden text-[10px] text-muted mt-1">อีเมลนี้ผูกกับบัญชี Google / Microsoft ที่เข้าสู่ระบบ ไม่สามารถแก้ไขได้</p>
         </div>
 
         <div class="space-y-1.5">
@@ -984,6 +999,10 @@
       }
     }
 
+    window.getFirebaseCurrentUserEmail = function getFirebaseCurrentUserEmail() {
+      return (firebaseAuth?.currentUser?.email || '').trim().toLowerCase();
+    };
+
     window.signInWithProviderOAuth = async function signInWithProviderOAuth(providerKey, selectedRole) {
       const meta = {
         google: { label: 'Google', emoji: '📧', scopes: ['email', 'profile'] },
@@ -1016,7 +1035,7 @@
         uid: fbUser.uid,
         provider: providerKey,
         username: (fbUser.email || fbUser.uid).split('@')[0],
-        email: fbUser.email || '',
+        email: (fbUser.email || '').trim().toLowerCase(),
         fullName: fbUser.displayName || fbUser.email || meta.label,
         name: fbUser.displayName || fbUser.email || meta.label,
         photoURL: fbUser.photoURL || '',
@@ -1039,6 +1058,7 @@
     const GH_BASE = 'https://raw.githubusercontent.com/Phromsiris/CA-Lab/main';
     const LOCAL_BASE = '.';
     const SHEETS_CFG_KEY = 'calab_sheets_config_v1';
+    const LOCKED_OAUTH_PROVIDERS = new Set(['google', 'outlook']);
     const STORAGE_KEYS = {
       users: 'calab_users_v1',
       session: 'calab_session_v1',
@@ -1548,6 +1568,45 @@
     function closeAuthModal() { document.getElementById('authModal').classList.add('hidden'); }
     function openForgotModal() { closeAuthModal(); document.getElementById('forgotEmailPreview').classList.add('hidden'); document.getElementById('forgotModal').classList.remove('hidden'); }
 
+    function setOAuthEmailLockState(email, providerKey) {
+      const emailInput = document.getElementById('oauthEmail');
+      const badge = document.getElementById('oauthEmailLockBadge');
+      const hint = document.getElementById('oauthEmailLockHint');
+      const shouldLock = LOCKED_OAUTH_PROVIDERS.has(providerKey) && Boolean(email);
+
+      emailInput.value = email || '';
+
+      if (shouldLock) {
+        emailInput.readOnly = true;
+        emailInput.setAttribute('aria-readonly', 'true');
+        emailInput.dataset.lockedEmail = email;
+        emailInput.classList.add('oauth-email-locked');
+        if (badge) badge.classList.remove('hidden');
+        if (hint) hint.classList.remove('hidden');
+      } else {
+        emailInput.readOnly = false;
+        emailInput.removeAttribute('aria-readonly');
+        delete emailInput.dataset.lockedEmail;
+        emailInput.classList.remove('oauth-email-locked');
+        if (badge) badge.classList.add('hidden');
+        if (hint) hint.classList.add('hidden');
+      }
+    }
+
+    function initOAuthEmailGuards() {
+      const emailInput = document.getElementById('oauthEmail');
+      if (!emailInput || emailInput.dataset.guardBound) return;
+      emailInput.dataset.guardBound = '1';
+
+      ['keydown', 'paste', 'drop', 'input'].forEach((evtName) => {
+        emailInput.addEventListener(evtName, (e) => {
+          if (!pendingOAuthUser || !LOCKED_OAUTH_PROVIDERS.has(pendingOAuthUser.provider)) return;
+          e.preventDefault();
+          emailInput.value = pendingOAuthUser.email || emailInput.dataset.lockedEmail || '';
+        });
+      });
+    }
+
     function updateOAuthPurposeCount() {
       const count = document.querySelectorAll('input[name="oauthPurpose"]:checked').length;
       const el = document.getElementById('oauthPurposeCount');
@@ -1555,17 +1614,18 @@
     }
 
     function openOAuthCompleteModal(userObj) {
-      pendingOAuthUser = userObj;
+      pendingOAuthUser = { ...userObj, email: (userObj.email || '').trim().toLowerCase() };
       const providerLabels = { google: 'Google', apple: 'Apple', outlook: 'Outlook (Microsoft)' };
-      document.getElementById('oauthProviderLabel').textContent = providerLabels[userObj.provider] || userObj.provider;
+      document.getElementById('oauthProviderLabel').textContent = providerLabels[pendingOAuthUser.provider] || pendingOAuthUser.provider;
 
-      const parts = (userObj.fullName || '').trim().split(/\s+/).filter(Boolean);
-      document.getElementById('oauthPrefix').value = userObj.prefix || 'นาย';
-      document.getElementById('oauthFirstName').value = userObj.firstName || (parts[0] && parts[0] !== 'Account' ? parts[0] : '');
-      document.getElementById('oauthLastName').value = userObj.lastName || (parts.length > 1 ? parts.slice(1).join(' ') : '');
-      document.getElementById('oauthEmail').value = userObj.email || '';
+      const parts = (pendingOAuthUser.fullName || '').trim().split(/\s+/).filter(Boolean);
+      document.getElementById('oauthPrefix').value = pendingOAuthUser.prefix || '';
+      document.getElementById('oauthFirstName').value = pendingOAuthUser.firstName || (parts[0] && parts[0] !== 'Account' ? parts[0] : '');
+      document.getElementById('oauthLastName').value = pendingOAuthUser.lastName || (parts.length > 1 ? parts.slice(1).join(' ') : '');
 
-      const roleRadio = document.querySelector(`input[name="oauthRole"][value="${userObj.role || 'นักศึกษา'}"]`);
+      setOAuthEmailLockState(pendingOAuthUser.email, pendingOAuthUser.provider);
+
+      const roleRadio = document.querySelector(`input[name="oauthRole"][value="${pendingOAuthUser.role || 'นักศึกษา'}"]`);
       if (roleRadio) roleRadio.checked = true;
 
       document.getElementById('oauthCompleteErr').classList.add('hidden');
@@ -1576,6 +1636,7 @@
 
     function cancelOAuthComplete() {
       pendingOAuthUser = null;
+      setOAuthEmailLockState('', '');
       document.getElementById('oauthCompleteModal').classList.add('hidden');
       openAuthModal('login');
     }
@@ -1587,13 +1648,17 @@
       const prefix = document.getElementById('oauthPrefix').value;
       const first = document.getElementById('oauthFirstName').value.trim();
       const last = document.getElementById('oauthLastName').value.trim();
-      const email = document.getElementById('oauthEmail').value.trim().toLowerCase();
+      const isLockedProvider = LOCKED_OAUTH_PROVIDERS.has(pendingOAuthUser.provider);
+      const fbEmail = typeof window.getFirebaseCurrentUserEmail === 'function' ? window.getFirebaseCurrentUserEmail() : '';
+      const email = isLockedProvider
+        ? (fbEmail || pendingOAuthUser.email || '').trim().toLowerCase()
+        : document.getElementById('oauthEmail').value.trim().toLowerCase();
       const role = document.querySelector('input[name="oauthRole"]:checked')?.value || 'นักศึกษา';
       const checkedPurposes = Array.from(document.querySelectorAll('input[name="oauthPurpose"]:checked')).map(el => el.value);
 
       const errEl = document.getElementById('oauthCompleteErr');
-      if (!first || !last || !email || checkedPurposes.length === 0) {
-        errEl.textContent = 'กรุณากรอกชื่อ นามสกุล อีเมล และเลือกจุดประสงค์อย่างน้อย 1 ข้อ';
+      if (!prefix || !first || !last || !email || checkedPurposes.length === 0) {
+        errEl.textContent = 'กรุณาเลือกคำนำหน้า กรอกชื่อ นามสกุล อีเมล และเลือกจุดประสงค์อย่างน้อย 1 ข้อ';
         errEl.classList.remove('hidden');
         return;
       }
@@ -1607,6 +1672,7 @@
         fullName,
         name: fullName,
         email,
+        emailLocked: isLockedProvider,
         role,
         emoji: role === 'อาจารย์' ? '👨‍🏫' : '🎓',
         purpose: checkedPurposes.join(', '),
@@ -1619,6 +1685,7 @@
 
       saveJson(STORAGE_KEYS.users, usersRegistry);
       pendingOAuthUser = null;
+      setOAuthEmailLockState('', '');
       document.getElementById('oauthCompleteModal').classList.add('hidden');
       completeLogin(completedUser);
     }
@@ -1659,7 +1726,10 @@
           ((oauthUser.uid && u.uid === oauthUser.uid) || (oauthUser.email && u.email === oauthUser.email) || u.username === oauthUser.username)
         );
         if (existing && existing.profileCompleted) {
-          completeLogin(existing);
+          const lockedEmail = LOCKED_OAUTH_PROVIDERS.has(oauthUser.provider)
+            ? (oauthUser.email || existing.email || '')
+            : (existing.email || oauthUser.email || '');
+          completeLogin({ ...existing, ...oauthUser, email: lockedEmail, emailLocked: LOCKED_OAUTH_PROVIDERS.has(oauthUser.provider) });
         } else {
           openOAuthCompleteModal({ ...(existing || {}), ...oauthUser });
         }
@@ -1681,7 +1751,7 @@
         const email = document.getElementById('authEmail').value.trim().toLowerCase();
         const checkedPurposes = Array.from(document.querySelectorAll('input[name="authPurpose"]:checked')).map(el => el.value);
         const fullName = `${prefix}${first}${last ? ' ' + last : ''}`.trim();
-        const userObj = { username, email, passwordHash: pwHash, prefix, firstName: first, lastName: last, fullName, name: fullName, role, emoji: role === 'อาจารย์' ? '👨‍🏫' : '🎓', purpose: checkedPurposes.length ? checkedPurposes.join(', ') : 'ศึกษาเรียนรู้ด้วยตนเอง', profileCompleted: true };
+        const userObj = { username, email, emailLocked: false, passwordHash: pwHash, prefix, firstName: first, lastName: last, fullName, name: fullName, role, emoji: role === 'อาจารย์' ? '👨‍🏫' : '🎓', purpose: checkedPurposes.length ? checkedPurposes.join(', ') : 'ศึกษาเรียนรู้ด้วยตนเอง', profileCompleted: true };
         usersRegistry.push(userObj); saveJson(STORAGE_KEYS.users, usersRegistry); completeLogin(userObj); return;
       }
       const found = usersRegistry.find(u => u.username.toLowerCase() === username.toLowerCase());
@@ -1701,7 +1771,26 @@
     }
 
     function completeLogin(user) {
-      currentUser = { uid: user.uid || '', provider: user.provider || 'local', username: user.username, email: user.email || '', fullName: user.fullName || user.name || user.username, name: user.fullName || user.name || user.username, photoURL: user.photoURL || '', role: user.role || 'นักศึกษา', emoji: user.emoji || '🎓', purpose: user.purpose || '', profileCompleted: Boolean(user.profileCompleted) };
+      const isLockedProvider = LOCKED_OAUTH_PROVIDERS.has(user.provider);
+      const fbEmail = typeof window.getFirebaseCurrentUserEmail === 'function' ? window.getFirebaseCurrentUserEmail() : '';
+      const resolvedEmail = isLockedProvider
+        ? (fbEmail || user.email || '').trim().toLowerCase()
+        : (user.email || '').trim().toLowerCase();
+
+      currentUser = {
+        uid: user.uid || '',
+        provider: user.provider || 'local',
+        username: user.username,
+        email: resolvedEmail,
+        emailLocked: isLockedProvider,
+        fullName: user.fullName || user.name || user.username,
+        name: user.fullName || user.name || user.username,
+        photoURL: user.photoURL || '',
+        role: user.role || 'นักศึกษา',
+        emoji: user.emoji || '🎓',
+        purpose: user.purpose || '',
+        profileCompleted: Boolean(user.profileCompleted)
+      };
       saveJson(STORAGE_KEYS.session, currentUser);
       syncTabRecordToSheets('users', currentUser.username, currentUser);
       applyUserNavUI(currentUser); closeAuthModal(); renderFeedbackList();
@@ -1964,6 +2053,7 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      initOAuthEmailGuards();
       preloadAssets(); recordVisitOncePerSession(); updateHeroLessonCount();
       setImgWithFallback(document.getElementById('heroScrollImg'), GH_ASSETS.scroll);
       const mainImg = document.getElementById('pigeonBotImg'); if (mainImg) setImgWithFallback(mainImg, GH_ASSETS.gaze[0], 'gaze');
