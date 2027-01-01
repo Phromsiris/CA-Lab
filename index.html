@@ -603,7 +603,7 @@
       <form onsubmit="saveBackendSettings(event)" class="p-6 space-y-4 text-xs">
         <div>
           <label class="block font-bold text-ink mb-1">Google Apps Script Web App URL</label>
-          <input id="cfgSheetsUrl" type="url" required placeholder="https://script.google.com/macros/s/AKfycbyLNRf1qymwEaMmrRaKTMl3sBsCddsaPm6PvobcIntLwRX38QUxbHVPLGoMeffBzx2UGQ/exec" class="w-full px-3.5 py-2 rounded-xl bg-canvas border border-bordergray" />
+          <input id="cfgSheetsUrl" type="url" required placeholder="https://script.google.com/macros/s/AKfycbyuCmYVXaBzlB2dJKbQCoCcuWw4XRnPM7XGN4HTv9DtgjLwQ7Wtyn5bdIM_P-QOeCz03A/exec" class="w-full px-3.5 py-2 rounded-xl bg-canvas border border-bordergray" />
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -750,6 +750,73 @@
           </button>
         </form>
       </div>
+    </div>
+  </div>
+
+  <!-- FORCE COMPLETE PROFILE MODAL (หลังล็อกอินด้วย Google / Apple / Outlook) -->
+  <div id="oauthCompleteModal" class="hidden fixed inset-0 z-[60] bg-ink/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full max-h-[92vh] overflow-y-auto border border-bordergray shadow-2xl">
+      <div class="bg-gradient-to-r from-primary to-accent px-6 py-4 text-white sticky top-0 z-10">
+        <h3 class="font-bold text-lg">กรอกข้อมูลลงทะเบียนให้ครบถ้วน</h3>
+        <p class="text-xs text-white/85">ยืนยันตัวตนผ่าน <span id="oauthProviderLabel" class="font-bold"></span> สำเร็จแล้ว — กรุณากรอกข้อมูลเพิ่มเติมก่อนเริ่มใช้งาน</p>
+      </div>
+
+      <form onsubmit="submitOAuthCompleteProfile(event)" class="p-6 space-y-3 text-xs">
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block font-semibold text-ink mb-1">คำนำหน้า *</label>
+            <select id="oauthPrefix" required class="w-full px-2.5 py-2 rounded-xl bg-canvas border border-bordergray">
+              <option value="นาย">นาย</option>
+              <option value="นางสาว">นางสาว</option>
+              <option value="นาง">นาง</option>
+              <option value="อาจารย์">อาจารย์</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-ink mb-1">ชื่อจริง *</label>
+            <input id="oauthFirstName" type="text" required placeholder="ชื่อจริง" class="w-full px-3 py-2 rounded-xl bg-canvas border border-bordergray" />
+          </div>
+          <div>
+            <label class="block font-semibold text-ink mb-1">นามสกุล *</label>
+            <input id="oauthLastName" type="text" required placeholder="นามสกุล" class="w-full px-3 py-2 rounded-xl bg-canvas border border-bordergray" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-semibold text-ink mb-1">อีเมล *</label>
+          <input id="oauthEmail" type="email" required placeholder="name@hu.ac.th" class="w-full px-3.5 py-2 rounded-xl bg-canvas border border-bordergray" />
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label class="block font-semibold text-ink">จุดประสงค์ในการใช้งาน * (เลือกอย่างน้อย 1 ข้อ)</label>
+            <span id="oauthPurposeCount" class="text-[10px] font-semibold text-primary">เลือกแล้ว 1 ข้อ</span>
+          </div>
+          <div id="oauthPurposeGroup" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 p-3 rounded-2xl bg-canvas border border-bordergray">
+            <label class="flex items-center gap-2 cursor-pointer text-[11px] text-ink"><input type="checkbox" name="oauthPurpose" value="ศึกษาเรียนรู้ด้วยตนเอง" checked onchange="updateOAuthPurposeCount()" class="accent-primary rounded" /><span>ศึกษาเรียนรู้ด้วยตนเอง</span></label>
+            <label class="flex items-center gap-2 cursor-pointer text-[11px] text-ink"><input type="checkbox" name="oauthPurpose" value="เข้าเรียนรายวิชา/ส่งงาน" onchange="updateOAuthPurposeCount()" class="accent-primary rounded" /><span>เข้าเรียนรายวิชา / ส่งงาน</span></label>
+            <label class="flex items-center gap-2 cursor-pointer text-[11px] text-ink"><input type="checkbox" name="oauthPurpose" value="ใช้เป็นสื่อการสอน" onchange="updateOAuthPurposeCount()" class="accent-primary rounded" /><span>ใช้เป็นสื่อการสอน</span></label>
+            <label class="flex items-center gap-2 cursor-pointer text-[11px] text-ink"><input type="checkbox" name="oauthPurpose" value="ดาวน์โหลดไฟล์ไปสร้างสรรค์งาน" onchange="updateOAuthPurposeCount()" class="accent-primary rounded" /><span>ดาวน์โหลดไฟล์ไปสร้างสรรค์งาน</span></label>
+            <label class="flex items-center gap-2 cursor-pointer text-[11px] text-ink"><input type="checkbox" name="oauthPurpose" value="ค้นคว้าคำศัพท์นิเทศศาสตร์" onchange="updateOAuthPurposeCount()" class="accent-primary rounded" /><span>ค้นคว้าคำศัพท์นิเทศศาสตร์</span></label>
+            <label class="flex items-center gap-2 cursor-pointer text-[11px] text-ink"><input type="checkbox" name="oauthPurpose" value="เตรียมสอบ / ทำพอร์ตโฟลิโอ" onchange="updateOAuthPurposeCount()" class="accent-primary rounded" /><span>เตรียมสอบ / ทำพอร์ตโฟลิโอ</span></label>
+            <label class="flex items-center gap-2 cursor-pointer text-[11px] text-ink"><input type="checkbox" name="oauthPurpose" value="เข้าร่วมห้องเรียนสด / กิจกรรม" onchange="updateOAuthPurposeCount()" class="accent-primary rounded" /><span>เข้าร่วมห้องเรียนสด / กิจกรรม</span></label>
+            <label class="flex items-center gap-2 cursor-pointer text-[11px] text-ink"><input type="checkbox" name="oauthPurpose" value="ทำวิจัย / วิทยานิพนธ์" onchange="updateOAuthPurposeCount()" class="accent-primary rounded" /><span>ทำวิจัย / วิทยานิพนธ์</span></label>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-4 pt-1">
+          <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="oauthRole" value="นักศึกษา" checked class="accent-primary" /><span>นักศึกษา / ผู้เรียน</span></label>
+          <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="oauthRole" value="อาจารย์" class="accent-accent" /><span>อาจารย์ / แอดมิน</span></label>
+        </div>
+
+        <p id="oauthCompleteErr" class="hidden text-[11px] text-red-600 font-semibold"></p>
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="cancelOAuthComplete()" class="px-4 py-2.5 rounded-xl bg-canvas border border-bordergray text-ink font-semibold">ยกเลิก</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-primary to-accent text-white font-bold text-sm hover:opacity-95 transition shadow-sm">
+            ยืนยันข้อมูลและเข้าสู่ระบบ
+          </button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -1452,8 +1519,9 @@
     function openContactModal() { document.getElementById('contactModal').classList.remove('hidden'); }
     function closeContactModal() { document.getElementById('contactModal').classList.add('hidden'); }
 
-    // --- AUTH & LIVE CLASSROOM ---
+    // --- AUTH, OAUTH FORCE-REGISTRATION & LIVE CLASSROOM ---
     let authMode = 'login';
+    let pendingOAuthUser = null;
     let usersRegistry = loadJson(STORAGE_KEYS.users, []);
     let currentUser = loadJson(STORAGE_KEYS.session, null);
     let liveCamStream = null, liveScreenStream = null, isMicEnabled = false, isLiveSessionActive = true;
@@ -1467,6 +1535,81 @@
     function openAuthModal(mode = 'login') { switchAuthMode(mode); showAuthError(''); document.getElementById('authModal').classList.remove('hidden'); }
     function closeAuthModal() { document.getElementById('authModal').classList.add('hidden'); }
     function openForgotModal() { closeAuthModal(); document.getElementById('forgotEmailPreview').classList.add('hidden'); document.getElementById('forgotModal').classList.remove('hidden'); }
+
+    function updateOAuthPurposeCount() {
+      const count = document.querySelectorAll('input[name="oauthPurpose"]:checked').length;
+      const el = document.getElementById('oauthPurposeCount');
+      if (el) el.textContent = `เลือกแล้ว ${count} ข้อ`;
+    }
+
+    function openOAuthCompleteModal(userObj) {
+      pendingOAuthUser = userObj;
+      const providerLabels = { google: 'Google', apple: 'Apple', outlook: 'Outlook (Microsoft)' };
+      document.getElementById('oauthProviderLabel').textContent = providerLabels[userObj.provider] || userObj.provider;
+
+      const parts = (userObj.fullName || '').trim().split(/\s+/).filter(Boolean);
+      document.getElementById('oauthPrefix').value = userObj.prefix || 'นาย';
+      document.getElementById('oauthFirstName').value = userObj.firstName || (parts[0] && parts[0] !== 'Account' ? parts[0] : '');
+      document.getElementById('oauthLastName').value = userObj.lastName || (parts.length > 1 ? parts.slice(1).join(' ') : '');
+      document.getElementById('oauthEmail').value = userObj.email || '';
+
+      const roleRadio = document.querySelector(`input[name="oauthRole"][value="${userObj.role || 'นักศึกษา'}"]`);
+      if (roleRadio) roleRadio.checked = true;
+
+      document.getElementById('oauthCompleteErr').classList.add('hidden');
+      updateOAuthPurposeCount();
+      closeAuthModal();
+      document.getElementById('oauthCompleteModal').classList.remove('hidden');
+    }
+
+    function cancelOAuthComplete() {
+      pendingOAuthUser = null;
+      document.getElementById('oauthCompleteModal').classList.add('hidden');
+      openAuthModal('login');
+    }
+
+    function submitOAuthCompleteProfile(e) {
+      e.preventDefault();
+      if (!pendingOAuthUser) return;
+
+      const prefix = document.getElementById('oauthPrefix').value;
+      const first = document.getElementById('oauthFirstName').value.trim();
+      const last = document.getElementById('oauthLastName').value.trim();
+      const email = document.getElementById('oauthEmail').value.trim().toLowerCase();
+      const role = document.querySelector('input[name="oauthRole"]:checked')?.value || 'นักศึกษา';
+      const checkedPurposes = Array.from(document.querySelectorAll('input[name="oauthPurpose"]:checked')).map(el => el.value);
+
+      const errEl = document.getElementById('oauthCompleteErr');
+      if (!first || !last || !email || checkedPurposes.length === 0) {
+        errEl.textContent = 'กรุณากรอกชื่อ นามสกุล อีเมล และเลือกจุดประสงค์อย่างน้อย 1 ข้อ';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const fullName = `${prefix}${first} ${last}`.trim();
+      const completedUser = {
+        ...pendingOAuthUser,
+        prefix,
+        firstName: first,
+        lastName: last,
+        fullName,
+        name: fullName,
+        email,
+        role,
+        emoji: role === 'อาจารย์' ? '👨‍🏫' : '🎓',
+        purpose: checkedPurposes.join(', '),
+        profileCompleted: true
+      };
+
+      const idx = usersRegistry.findIndex(u => u.username === completedUser.username && u.provider === completedUser.provider);
+      if (idx >= 0) usersRegistry[idx] = { ...usersRegistry[idx], ...completedUser };
+      else usersRegistry.push(completedUser);
+
+      saveJson(STORAGE_KEYS.users, usersRegistry);
+      pendingOAuthUser = null;
+      document.getElementById('oauthCompleteModal').classList.add('hidden');
+      completeLogin(completedUser);
+    }
 
     async function simulateForgotPasswordEmail() {
       const email = document.getElementById('forgotEmailInput').value.trim().toLowerCase();
@@ -1498,11 +1641,16 @@
       const role = document.querySelector('input[name="authRole"]:checked')?.value || 'นักศึกษา';
       try {
         if (typeof window.signInWithProviderOAuth !== 'function') throw new Error('โมดูล OAuth ยังไม่พร้อมใช้งาน');
-        const userObj = await window.signInWithProviderOAuth(providerKey, role);
-        const idx = usersRegistry.findIndex(u => u.username === userObj.username && u.provider === userObj.provider);
-        if (idx >= 0) usersRegistry[idx] = { ...usersRegistry[idx], ...userObj }; else usersRegistry.push(userObj);
-        saveJson(STORAGE_KEYS.users, usersRegistry);
-        completeLogin(userObj);
+        const oauthUser = await window.signInWithProviderOAuth(providerKey, role);
+        const existing = usersRegistry.find(u =>
+          u.provider === oauthUser.provider &&
+          ((oauthUser.uid && u.uid === oauthUser.uid) || (oauthUser.email && u.email === oauthUser.email) || u.username === oauthUser.username)
+        );
+        if (existing && existing.profileCompleted) {
+          completeLogin(existing);
+        } else {
+          openOAuthCompleteModal({ ...(existing || {}), ...oauthUser });
+        }
       } catch (err) { showAuthError(err?.message || 'ไม่สามารถเข้าสู่ระบบผ่านผู้ให้บริการได้'); }
     }
 
@@ -1521,7 +1669,7 @@
         const email = document.getElementById('authEmail').value.trim().toLowerCase();
         const checkedPurposes = Array.from(document.querySelectorAll('input[name="authPurpose"]:checked')).map(el => el.value);
         const fullName = `${prefix}${first}${last ? ' ' + last : ''}`.trim();
-        const userObj = { username, email, passwordHash: pwHash, fullName, name: fullName, role, emoji: role === 'อาจารย์' ? '👨‍🏫' : '🎓', purpose: checkedPurposes.length ? checkedPurposes.join(', ') : 'ศึกษาเรียนรู้ด้วยตนเอง' };
+        const userObj = { username, email, passwordHash: pwHash, prefix, firstName: first, lastName: last, fullName, name: fullName, role, emoji: role === 'อาจารย์' ? '👨‍🏫' : '🎓', purpose: checkedPurposes.length ? checkedPurposes.join(', ') : 'ศึกษาเรียนรู้ด้วยตนเอง', profileCompleted: true };
         usersRegistry.push(userObj); saveJson(STORAGE_KEYS.users, usersRegistry); completeLogin(userObj); return;
       }
       const found = usersRegistry.find(u => u.username.toLowerCase() === username.toLowerCase());
@@ -1541,7 +1689,7 @@
     }
 
     function completeLogin(user) {
-      currentUser = { uid: user.uid || '', provider: user.provider || 'local', username: user.username, email: user.email || '', fullName: user.fullName || user.name || user.username, name: user.fullName || user.name || user.username, photoURL: user.photoURL || '', role: user.role || 'นักศึกษา', emoji: user.emoji || '🎓', purpose: user.purpose || '' };
+      currentUser = { uid: user.uid || '', provider: user.provider || 'local', username: user.username, email: user.email || '', fullName: user.fullName || user.name || user.username, name: user.fullName || user.name || user.username, photoURL: user.photoURL || '', role: user.role || 'นักศึกษา', emoji: user.emoji || '🎓', purpose: user.purpose || '', profileCompleted: Boolean(user.profileCompleted) };
       saveJson(STORAGE_KEYS.session, currentUser);
       syncTabRecordToSheets('users', currentUser.username, currentUser);
       applyUserNavUI(currentUser); closeAuthModal(); renderFeedbackList();
@@ -1557,7 +1705,7 @@
       navigateHome(); renderFeedbackList();
     }
 
-    function openProfileView() { if (!currentUser) { openAuthModal('login'); return; } alert(`โปรไฟล์: ${currentUser.fullName}\nผู้ให้บริการ: ${currentUser.provider || 'local'}\nบทบาท: ${currentUser.role}\nอีเมล: ${currentUser.email || '-'}`); }
+    function openProfileView() { if (!currentUser) { openAuthModal('login'); return; } alert(`โปรไฟล์: ${currentUser.fullName}\nผู้ให้บริการ: ${currentUser.provider || 'local'}\nบทบาท: ${currentUser.role}\nอีเมล: ${currentUser.email || '-'}\nจุดประสงค์: ${currentUser.purpose || '-'}`); }
 
     function recordAttendanceForCurrentUser() {
       if (!currentUser) return;
