@@ -64,9 +64,9 @@
       width: 280px;
       height: 458px;
       overflow: visible;
-      padding: 28px 24px;
-      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.5) 12%, #000 28%, #000 72%, rgba(0,0,0,0.5) 88%, transparent 100%);
-      mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.5) 12%, #000 28%, #000 72%, rgba(0,0,0,0.5) 88%, transparent 100%);
+      padding: 84px 96px;
+      -webkit-mask-image: none;
+      mask-image: none;
     }
     .emblem-item {
       position: absolute; left: 50%; top: 50%; width: 170px; height: 170px;
@@ -76,21 +76,36 @@
       transition: filter 0.22s ease, opacity 0.22s ease;
     }
     .emblem-item-ring {
+      position: relative;
       width: 100%; height: 100%; border-radius: 9999px; padding: 3.5px;
       background: linear-gradient(145deg, rgba(253,224,71,0.92), rgba(217,119,6,0.72));
-      overflow: hidden;
-      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease;
+      overflow: visible;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .emblem-item-ring::before {
+      content: "";
+      position: absolute;
+      inset: -44px;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(250,204,21,0.48) 0%, rgba(244,114,182,0.20) 46%, rgba(250,204,21,0) 72%);
+      opacity: 0;
+      pointer-events: none;
+      z-index: -1;
+      transition: opacity 0.24s ease;
     }
     .emblem-item.is-active .emblem-item-ring {
       padding: 4.5px;
       background: linear-gradient(145deg, #FEF08A, #F59E0B, #F472B6);
-      box-shadow: 0 22px 48px rgba(15, 6, 40, 0.58), 0 0 30px rgba(250, 204, 21, 0.92);
     }
-    .emblem-item-ring img { width: 100%; height: 100%; border-radius: 9999px; object-fit: cover; background: #fff; display: block; }
+    .emblem-item.is-active .emblem-item-ring::before,
+    .emblem-item:hover .emblem-item-ring::before {
+      opacity: 1;
+    }
+    .emblem-item-ring img { position: relative; z-index: 1; width: 100%; height: 100%; border-radius: 9999px; object-fit: cover; background: #fff; display: block; }
     .emblem-item:hover { z-index: 95 !important; opacity: 1 !important; filter: brightness(1.06) contrast(1.04) !important; }
     .emblem-item:hover .emblem-item-ring {
       transform: scale(1.1);
-      box-shadow: 0 24px 52px rgba(15, 6, 40, 0.62), 0 0 34px rgba(250, 204, 21, 0.95);
+      
     }
 
     @keyframes pigeonBreathe { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-3px); } }
@@ -119,9 +134,11 @@
       position: relative; z-index: 260; width: 100%; height: 100%; max-width: 396px; max-height: 400px;
       object-fit: contain; object-position: center center; transform-origin: center center;
       display: block; overflow: visible; will-change: transform, opacity;
+      opacity: 0;
       transform: translate3d(var(--pigeon-x, 0px), var(--pigeon-y, 0px), 0) scale(var(--pigeon-scale, 1.48));
       transition: transform 0.22s ease, opacity 0.28s ease, filter 0.28s ease;
     }
+    #pigeonBotImg:not([src]), #pigeonBotImg[src=""] { opacity: 0 !important; }
     #pigeonBotImg[data-pigeon-mode="gaze"]  { --pigeon-x: 0px; --pigeon-y: 0px; --pigeon-scale: 1.48; --pigeon-hover-scale: 1.54; }
     #pigeonBotImg[data-pigeon-mode="sleep"] { --pigeon-x: 0px; --pigeon-y: 2px; --pigeon-scale: 1.48; --pigeon-hover-scale: 1.48; }
     #pigeonBotImg[data-pigeon-mode="flap"]  { --pigeon-x: 0px; --pigeon-y: -4px; --pigeon-scale: 1.52; --pigeon-hover-scale: 1.56; }
@@ -136,6 +153,15 @@
       animation: pigeonGlideFromTopRight 1.55s cubic-bezier(0.12, 0.72, 0.25, 1) forwards !important;
       filter: drop-shadow(0 18px 28px rgba(15, 6, 40, 0.45));
     }
+    .pigeon-sprite-wrap:not(.is-entering):not(.is-pre-enter) #pigeonBotImg[data-pigeon-mode="gaze"],
+    .pigeon-sprite-wrap:not(.is-entering):not(.is-pre-enter) #pigeonBotImg[data-pigeon-mode="sleep"],
+    .pigeon-sprite-wrap:not(.is-entering):not(.is-pre-enter) #pigeonBotImg[data-pigeon-mode="flap"] {
+      opacity: 1;
+    }
+    .pigeon-sprite-wrap.is-pre-enter #pigeonBotImg {
+      opacity: 0 !important;
+      animation: none !important;
+    }
     .pigeon-panel {
       position: relative; z-index: 25;
       background: linear-gradient(180deg, rgba(46, 16, 101, 0.58) 0%, rgba(76, 29, 149, 0.42) 100%);
@@ -148,8 +174,10 @@
       .pigeon-panel { border-radius: 28px; height: 560px; min-height: 560px; max-height: 560px; max-width: 100%; margin-left: 0; }
     }
     #heroSpeechBubble {
-      position: relative; z-index: 45; width: 290px; max-width: 290px; min-width: 290px; height: 44px;
-      overflow: hidden; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      position: relative; z-index: 45; width: auto; min-width: 160px; max-width: 310px;
+      min-height: 44px; height: auto; padding: 8px 16px !important;
+      overflow: visible; display: flex; align-items: center; justify-content: center;
+      white-space: normal; text-overflow: clip; line-height: 1.35;
       transform: translateX(10px); transition: opacity 0.28s ease, transform 0.28s ease;
     }
     #heroSpeechBubble.is-fading { opacity: 0; transform: translate3d(10px, -4px, 0); }
@@ -157,6 +185,65 @@
     .upload-dropzone { border: 1.5px dashed #C4B5FD; border-radius: 1rem; padding: 0.75rem; text-align: center; cursor: pointer; }
     .upload-dropzone.is-selected { border-style: solid; border-color: #7C3AED; background-color: #EDE9FE; }
     @media print { body * { visibility: hidden !important; } #certPrintArea, #certPrintArea * { visibility: visible !important; } #certPrintArea { position: fixed; inset: 0; background: #fff; padding: 24px; } .no-print { display: none !important; } }
+  
+    /* Keep hero 3-column structure intact on narrow/mobile screens and scale proportionally */
+    @media (max-width: 1023px) {
+      #heroScrollAnchor {
+        left: 34% !important;
+        width: 120px !important;
+        top: 0 !important;
+      }
+      #heroScrollAnchor .scroll-pendulum {
+        filter: drop-shadow(0 10px 16px rgba(17, 7, 46, 0.45));
+      }
+      .hero-unified .grid {
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        align-items: start !important;
+        gap: 0.75rem !important;
+      }
+      .hero-unified .lg\:col-span-5,
+      .hero-unified .lg\:col-span-3,
+      .hero-unified .lg\:col-span-4 {
+        grid-column: span 1 / span 1 !important;
+        height: auto !important;
+        min-height: 0 !important;
+      }
+      .pigeon-panel {
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        border-radius: 28px !important;
+        margin-left: 0 !important;
+      }
+      .pigeon-stage-box {
+        height: 250px !important;
+        flex: 0 0 250px !important;
+      }
+      #pigeonBotImg {
+        max-height: 230px !important;
+      }
+      #heroSpeechBubble {
+        width: 100% !important;
+        max-width: 260px !important;
+        min-width: 0 !important;
+        padding: 6px 10px !important;
+        font-size: 10.5px !important;
+        line-height: 1.3 !important;
+        white-space: normal !important;
+        overflow: visible !important;
+        transform: none !important;
+      }
+      .emblem-stage {
+        width: 220px !important;
+        padding: 64px 84px !important;
+        height: 330px !important;
+        transform: scale(0.76);
+        transform-origin: center center;
+        overflow: visible !important;
+      }
+    }
+
   </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-accentLight selection:text-primaryDark">
@@ -220,9 +307,9 @@
 
   <main id="homeView" class="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-9">
     <section class="hero-unified rounded-[2rem] p-6 sm:p-8 lg:p-9 relative overflow-visible shadow-soft text-white">
-      <div class="hidden lg:flex justify-center pointer-events-none absolute top-0 z-20" style="left: 31.8%; width: 256px;" aria-hidden="true">
+      <div id="heroScrollAnchor" class="flex justify-center pointer-events-none absolute top-0 z-20" style="left: 31.8%; width: 256px;" aria-hidden="true">
         <div id="heroScrollPendulum" class="scroll-pendulum flex flex-col items-center">
-          <img id="heroScrollImg" src="" alt="ม้วนสารแขวน" class="w-[232px] xl:w-[254px] h-auto select-none" />
+          <img id="heroScrollImg" src="" alt="ม้วนสารแขวน" class="w-[104px] sm:w-[148px] lg:w-[232px] xl:w-[254px] h-auto select-none opacity-0 transition-opacity duration-300" />
         </div>
       </div>
 
@@ -264,7 +351,7 @@
 
         <div class="lg:col-span-4 pigeon-panel p-5 flex flex-col items-center justify-between gap-2 group">
           <button type="button" onclick="openAiChat()" class="relative z-40 text-xs font-bold px-4 py-1 rounded-full bg-white/15 border border-white/20 text-white shrink-0 translate-x-[10px]">พิราบแชทบอท</button>
-          <div id="heroSpeechBubble" onclick="openAiChat()" class="cursor-pointer w-[290px] max-w-[290px] px-4 py-1.5 rounded-2xl bg-white text-primaryDark text-xs font-semibold text-center shadow-md truncate">สวัสดี! พิราบแชทบอทพร้อมช่วยแล้ว ✨</div>
+          <div id="heroSpeechBubble" onclick="openAiChat()" class="cursor-pointer max-w-[310px] px-4 py-2 rounded-2xl bg-white text-primaryDark text-xs font-semibold text-center shadow-md">สวัสดี! พิราบแชทบอทพร้อมช่วยแล้ว ✨</div>
           <div class="pigeon-stage-box select-none cursor-pointer" onmousedown="startPigeonClickFeatherStream(event)" onmouseup="stopPigeonClickFeatherStream()" onmouseleave="stopPigeonClickFeatherStream()" onclick="handlePigeonStageClick(event)">
             <div id="pigeonSpriteWrap" class="pigeon-sprite-wrap">
               <img id="pigeonBotImg" src="" alt="" data-pigeon-mode="gaze" class="select-none pointer-events-none" />
@@ -494,9 +581,9 @@
       </div>
       <div class="p-7 space-y-5 text-sm sm:text-base">
         <div id="oauthProviderStatus" class="px-4 py-3 rounded-2xl bg-primaryLight/70 border border-primary/20 text-sm font-medium text-primaryDark">กำลังตรวจสอบ OAuth...</div>
-        <div class="grid grid-cols-2 gap-2 bg-canvas p-1.5 rounded-2xl text-sm sm:text-base font-bold">
-          <button type="button" onclick="switchAuthMode('login')" id="tabAuthLogin" class="py-2.5 rounded-xl bg-white text-primaryDark shadow-xs transition">เข้าสู่ระบบ</button>
-          <button type="button" onclick="switchAuthMode('register')" id="tabAuthRegister" class="py-2.5 rounded-xl text-muted hover:text-ink transition">สมัครสมาชิก</button>
+        <div class="grid grid-cols-2 gap-2 bg-gray-100 p-1.5 rounded-2xl text-sm sm:text-base font-bold">
+          <button type="button" onclick="switchAuthMode('login')" id="tabAuthLogin" class="py-2.5 rounded-xl bg-primary text-white shadow-sm transition">เข้าสู่ระบบ</button>
+          <button type="button" onclick="switchAuthMode('register')" id="tabAuthRegister" class="py-2.5 rounded-xl bg-gray-200 text-gray-600 hover:bg-gray-300 transition">สมัครสมาชิก</button>
         </div>
         <div class="space-y-3">
           <button type="button" onclick="handleOAuthLogin('google')" class="w-full py-3.5 px-5 rounded-2xl border-2 border-bordergray bg-white hover:bg-canvas text-ink text-sm sm:text-base font-bold transition flex items-center justify-center gap-3.5 shadow-xs">
@@ -567,7 +654,7 @@
                 <label class="flex items-center gap-2.5 cursor-pointer"><input type="checkbox" name="authPurpose" value="ดาวน์โหลดไฟล์ไปสร้างสรรค์งาน" onchange="updateAuthPurposeCount()" class="w-4 h-4 accent-primary" /><span>ดาวน์โหลดไฟล์ไปสร้างสรรค์งาน</span></label>
                 <label class="flex items-center gap-2.5 cursor-pointer"><input type="checkbox" name="authPurpose" value="ค้นคว้าคำศัพท์นิเทศศาสตร์" onchange="updateAuthPurposeCount()" class="w-4 h-4 accent-primary" /><span>ค้นคว้าคำศัพท์นิเทศศาสตร์</span></label>
                 <label class="flex items-center gap-2.5 cursor-pointer"><input type="checkbox" name="authPurpose" value="เตรียมสอบ / ทำพอร์ตโฟลิโอ" onchange="updateAuthPurposeCount()" class="w-4 h-4 accent-primary" /><span>เตรียมสอบ / ทำพอร์ตโฟลิโอ</span></label>
-                <label class="flex items-center gap-2.5 cursor-pointer"><input type="checkbox" name="authPurpose" value="เข้าร่วมห้องเรียนสด / กิจกรรม" onchange="updateAuthPurposeCount()" class="w-4 h-4 accent-primary" /><span>เข้าร่วมห้องเรียนสด / กิจกรรม</span></label>
+                <label class="flex items-center gap-2.5 cursor-pointer"><input type="checkbox" name="authPurpose" value="เข้าร่วมห้องเรียนสด / กิจกรรม" onchange="updateOAuthPurposeCount()" class="w-4 h-4 accent-primary" /><span>เข้าร่วมห้องเรียนสด / กิจกรรม</span></label>
                 <label class="flex items-center gap-2.5 cursor-pointer"><input type="checkbox" name="authPurpose" value="ทำวิจัย / วิทยานิพนธ์" onchange="updateAuthPurposeCount()" class="w-4 h-4 accent-primary" /><span>ทำวิจัย / วิทยานิพนธ์</span></label>
               </div>
             </div>
@@ -600,19 +687,28 @@
     <div class="bg-white rounded-[2rem] max-w-2xl w-full max-h-[92vh] overflow-y-auto border border-bordergray shadow-2xl">
       <div class="bg-gradient-to-r from-primary to-accent px-7 py-5 text-white sticky top-0 z-10">
         <h3 class="font-bold text-2xl leading-tight">กรอกข้อมูลลงทะเบียนให้ครบถ้วน</h3>
-        <p class="text-sm sm:text-base text-white/90 mt-0.5">ยืนยันตัวตนผ่าน <span id="oauthProviderLabel" class="font-bold"></span> สำเร็จแล้ว</p>
+        <p class="text-sm sm:text-base text-white/90 mt-0.5">ยืนยันตัวตนผ่าน <span id="oauthProviderLabel" class="font-bold"></span> สำเร็จแล้ว — กรุณากรอกข้อมูลเพิ่มเติมก่อนเริ่มใช้งาน</p>
       </div>
       <form onsubmit="submitOAuthCompleteProfile(event)" class="p-7 space-y-4 text-sm sm:text-base">
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-          <select id="oauthPrefix" required class="px-3 py-2.5 rounded-xl bg-canvas border border-bordergray text-sm sm:text-base">
-            <option value="">คำนำหน้า *</option>
-            <option value="นาย">นาย</option>
-            <option value="นางสาว">นางสาว</option>
-            <option value="นาง">นาง</option>
-            <option value="อาจารย์">อาจารย์</option>
-          </select>
-          <input id="oauthFirstName" type="text" required placeholder="ชื่อจริง *" class="px-3.5 py-2.5 rounded-xl bg-canvas border border-bordergray text-sm sm:text-base" />
-          <input id="oauthLastName" type="text" required placeholder="นามสกุล *" class="px-3.5 py-2.5 rounded-xl bg-canvas border border-bordergray text-sm sm:text-base" />
+          <div>
+            <label class="block font-semibold text-ink mb-1">คำนำหน้า *</label>
+            <select id="oauthPrefix" required class="w-full px-3 py-2.5 rounded-xl bg-canvas border border-bordergray text-sm sm:text-base">
+              <option value="">คำนำหน้า *</option>
+              <option value="นาย">นาย</option>
+              <option value="นางสาว">นางสาว</option>
+              <option value="นาง">นาง</option>
+              <option value="อาจารย์">อาจารย์</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-ink mb-1">ชื่อจริง *</label>
+            <input id="oauthFirstName" type="text" required placeholder="ชื่อจริง *" class="w-full px-3.5 py-2.5 rounded-xl bg-canvas border border-bordergray text-sm sm:text-base" />
+          </div>
+          <div>
+            <label class="block font-semibold text-ink mb-1">นามสกุล *</label>
+            <input id="oauthLastName" type="text" required placeholder="นามสกุล *" class="w-full px-3.5 py-2.5 rounded-xl bg-canvas border border-bordergray text-sm sm:text-base" />
+          </div>
         </div>
         <div>
           <div class="flex justify-between items-center mb-1.5">
@@ -622,10 +718,25 @@
           <input id="oauthEmail" type="email" required class="w-full px-4 py-2.5 rounded-xl bg-canvas border border-bordergray text-sm sm:text-base" />
           <p id="oauthEmailLockHint" class="hidden text-xs text-muted mt-1">อีเมลนี้ผูกกับบัญชีที่เข้าสู่ระบบ ไม่สามารถแก้ไขได้</p>
         </div>
-        <input id="oauthPosition" type="text" placeholder="ตำแหน่ง" class="w-full px-4 py-2.5 rounded-xl bg-canvas border border-bordergray text-sm sm:text-base" />
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 p-3.5 rounded-2xl bg-canvas border border-bordergray text-sm">
-          <label class="flex items-center gap-2.5 cursor-pointer"><input type="checkbox" name="oauthPurpose" value="ศึกษาเรียนรู้ด้วยตนเอง" checked class="w-4 h-4 accent-primary" /><span>ศึกษาเรียนรู้ด้วยตนเอง</span></label>
-          <label class="flex items-center gap-2.5 cursor-pointer"><input type="checkbox" name="oauthPurpose" value="เข้าเรียนรายวิชา/ส่งงาน" class="w-4 h-4 accent-primary" /><span>เข้าเรียนรายวิชา / ส่งงาน</span></label>
+        <div>
+          <label class="block font-semibold text-ink mb-1">ตำแหน่ง / สังกัด *</label>
+          <input id="oauthPosition" type="text" required placeholder="เช่น อาจารย์ประจำคณะนิเทศศาสตร์ หรือ นักศึกษาชั้นปีที่ 3" class="w-full px-4 py-2.5 rounded-xl bg-canvas border border-bordergray text-sm sm:text-base" />
+        </div>
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label class="block font-semibold text-ink">จุดประสงค์ในการใช้งาน * (เลือกอย่างน้อย 1 ข้อ)</label>
+            <span id="oauthPurposeCount" class="text-xs font-semibold text-primary">เลือกแล้ว 1 ข้อ</span>
+          </div>
+          <div id="oauthPurposeGroup" class="grid grid-cols-1 sm:grid-cols-2 gap-2 p-3.5 rounded-2xl bg-canvas border border-bordergray text-sm">
+            <label class="flex items-center gap-2.5 cursor-pointer"><input type="checkbox" name="oauthPurpose" value="ศึกษาเรียนรู้ด้วยตนเอง" checked onchange="updateOAuthPurposeCount()" class="w-4 h-4 accent-primary" /><span>ศึกษาเรียนรู้ด้วยตนเอง</span></label>
+            <label class="flex items-center gap-2.5 cursor-pointer"><input type="checkbox" name="oauthPurpose" value="เข้าเรียนรายวิชา/ส่งงาน" onchange="updateOAuthPurposeCount()" class="w-4 h-4 accent-primary" /><span>เข้าเรียนรายวิชา / ส่งงาน</span></label>
+            <label class="flex items-center gap-2.5 cursor-pointer"><input type="checkbox" name="oauthPurpose" value="ใช้เป็นสื่อการสอน" onchange="updateOAuthPurposeCount()" class="w-4 h-4 accent-primary" /><span>ใช้เป็นสื่อการสอน</span></label>
+            <label class="flex items-center gap-2.5 cursor-pointer"><input type="checkbox" name="oauthPurpose" value="ดาวน์โหลดไฟล์ไปสร้างสรรค์งาน" onchange="updateOAuthPurposeCount()" class="w-4 h-4 accent-primary" /><span>ดาวน์โหลดไฟล์ไปสร้างสรรค์งาน</span></label>
+            <label class="flex items-center gap-2.5 cursor-pointer"><input type="checkbox" name="oauthPurpose" value="ค้นคว้าคำศัพท์นิเทศศาสตร์" onchange="updateOAuthPurposeCount()" class="w-4 h-4 accent-primary" /><span>ค้นคว้าคำศัพท์นิเทศศาสตร์</span></label>
+            <label class="flex items-center gap-2.5 cursor-pointer"><input type="checkbox" name="oauthPurpose" value="เตรียมสอบ / ทำพอร์ตโฟลิโอ" onchange="updateOAuthPurposeCount()" class="w-4 h-4 accent-primary" /><span>เตรียมสอบ / ทำพอร์ตโฟลิโอ</span></label>
+            <label class="flex items-center gap-2.5 cursor-pointer"><input type="checkbox" name="oauthPurpose" value="เข้าร่วมห้องเรียนสด / กิจกรรม" onchange="updateOAuthPurposeCount()" class="w-4 h-4 accent-primary" /><span>เข้าร่วมห้องเรียนสด / กิจกรรม</span></label>
+            <label class="flex items-center gap-2.5 cursor-pointer"><input type="checkbox" name="oauthPurpose" value="ทำวิจัย / วิทยานิพนธ์" onchange="updateOAuthPurposeCount()" class="w-4 h-4 accent-primary" /><span>ทำวิจัย / วิทยานิพนธ์</span></label>
+          </div>
         </div>
         <div class="flex flex-wrap gap-6 text-sm sm:text-base">
           <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="oauthRole" value="นักศึกษา" checked class="w-4 h-4 accent-primary" /><span>นักศึกษา / ผู้เรียน</span></label>
@@ -728,17 +839,14 @@
     }
     function applySafeFrameSrc(img, url, fallbackIdx = 0) {
       if (!img || !url) return;
-      if (pigeonFrameCache.get(url) === 'broken') {
-        img.src = createPigeonFallbackSvg(fallbackIdx);
-        return;
-      }
       img.onerror = () => {
         pigeonFrameCache.set(url, 'broken');
+        img.style.opacity = '0';
         img.onerror = null;
-        img.src = createPigeonFallbackSvg(fallbackIdx);
       };
       img.onload = () => {
         pigeonFrameCache.set(url, 'ok');
+        if (isEnteringFlap) img.style.opacity = '1';
       };
       img.src = url;
     }
@@ -760,12 +868,13 @@
       isEnteringFlap = true;
       isFlapping = true;
       if (flapTimer) { clearInterval(flapTimer); flapTimer = null; }
-      wrap.classList.remove('is-sleeping', 'is-sleep-transition', 'is-flapping-zoom', 'is-entering');
+      wrap.classList.remove('is-sleeping', 'is-sleep-transition', 'is-flapping-zoom', 'is-entering', 'is-pre-enter');
       img.style.transition = 'none';
       img.style.opacity = '0';
       img.style.transform = 'translate3d(340px, -250px, 0) rotate(9deg) scale(1.14)';
       void wrap.offsetWidth;
       wrap.classList.add('is-entering');
+      requestAnimationFrame(() => { img.style.opacity = '1'; });
 
       const flapOrder = [0, 1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1];
       let step = 0;
@@ -967,6 +1076,7 @@
       catch (err) { return { ok: false, error: err.message }; }
     }
 
+    function updateOAuthPurposeCount() { const count = document.querySelectorAll('input[name="oauthPurpose"]:checked').length; const el = document.getElementById('authPurposeCount'); const oel = document.getElementById('oauthPurposeCount'); if (el) el.textContent = `เลือกแล้ว ${count} ข้อ`; if (oel) oel.textContent = `เลือกแล้ว ${count} ข้อ`; }
     function updateAuthPurposeCount() { const count = document.querySelectorAll('input[name="authPurpose"]:checked').length; const el = document.getElementById('authPurposeCount'); if (el) el.textContent = `เลือกแล้ว ${count} ข้อ`; }
     function showAuthError(m) { authErrorMsg.textContent = m; authErrorMsg.classList.toggle('hidden', !m); }
     function openAuthModal(mode = 'login') { switchAuthMode(mode); showAuthError(''); authModal.classList.remove('hidden'); }
@@ -978,10 +1088,41 @@
       user.passwordHash = await hashPassword(tempPass); saveJson(STORAGE_KEYS.users, usersRegistry); await syncTabRecordToSheets('users', `${user.provider || 'local'}:${user.username}`, user);
       previewResetUsername.textContent = user.username; previewResetTempPass.textContent = tempPass; forgotEmailPreview.classList.remove('hidden');
     }
-    function switchAuthMode(mode) { authMode = mode; const isReg = mode === 'register'; registerExtraFields.classList.toggle('hidden', !isReg); authModalTitle.textContent = isReg ? 'สมัครสมาชิก CA-Lab' : 'เข้าสู่ระบบ CA-Lab'; authSubmitBtn.textContent = isReg ? 'สมัครสมาชิก' : 'เข้าสู่ระบบ'; }
+    function switchAuthMode(mode) {
+      authMode = mode;
+      const isReg = mode === 'register';
+      registerExtraFields.classList.toggle('hidden', !isReg);
+      authModalTitle.textContent = isReg ? 'สมัครสมาชิก CA-Lab' : 'เข้าสู่ระบบ CA-Lab';
+      authSubmitBtn.textContent = isReg ? 'สมัครสมาชิก' : 'เข้าสู่ระบบ';
+      const activeCls = ['bg-primary', 'text-white', 'shadow-sm'];
+      const inactiveCls = ['bg-gray-200', 'text-gray-600', 'hover:bg-gray-300'];
+      const loginBtn = document.getElementById('tabAuthLogin');
+      const regBtn = document.getElementById('tabAuthRegister');
+      if (loginBtn && regBtn) {
+        loginBtn.classList.remove(...activeCls, ...inactiveCls, 'bg-white', 'text-primaryDark', 'shadow-xs', 'text-muted', 'hover:text-ink');
+        regBtn.classList.remove(...activeCls, ...inactiveCls, 'bg-white', 'text-primaryDark', 'shadow-xs', 'text-muted', 'hover:text-ink');
+        loginBtn.classList.add(...(isReg ? inactiveCls : activeCls));
+        regBtn.classList.add(...(isReg ? activeCls : inactiveCls));
+      }
+      if (isReg) updateAuthPurposeCount();
+    }
     function setOAuthEmailLockState(email, providerKey) { const lock = LOCKED_OAUTH_PROVIDERS.has(providerKey) && Boolean(email); oauthEmail.value = email || ''; oauthEmail.readOnly = lock; oauthEmail.classList.toggle('oauth-email-locked', lock); oauthEmailLockBadge.classList.toggle('hidden', !lock); oauthEmailLockHint.classList.toggle('hidden', !lock); }
     function initOAuthEmailGuards() { ['keydown', 'paste', 'drop', 'input'].forEach(ev => oauthEmail.addEventListener(ev, e => { if (!pendingOAuthUser || !LOCKED_OAUTH_PROVIDERS.has(pendingOAuthUser.provider)) return; e.preventDefault(); oauthEmail.value = pendingOAuthUser.email || ''; })); }
-    function openOAuthCompleteModal(u) { pendingOAuthUser = { ...u, email: (u.email || '').toLowerCase() }; oauthProviderLabel.textContent = u.provider === 'google' ? 'Google (Gmail)' : 'Outlook (Microsoft)'; setOAuthEmailLockState(pendingOAuthUser.email, pendingOAuthUser.provider); closeAuthModal(); oauthCompleteModal.classList.remove('hidden'); }
+    function openOAuthCompleteModal(u) {
+      pendingOAuthUser = { ...u, email: (u.email || '').toLowerCase() };
+      oauthProviderLabel.textContent = u.provider === 'google' ? 'Google (Gmail)' : 'Outlook (Microsoft)';
+      if (u.prefix) oauthPrefix.value = u.prefix;
+      if (u.firstName) oauthFirstName.value = u.firstName;
+      if (u.lastName) oauthLastName.value = u.lastName;
+      if (u.position) oauthPosition.value = u.position;
+      const roleVal = u.role || 'นักศึกษา';
+      const radio = document.querySelector(`input[name="oauthRole"][value="${roleVal}"]`);
+      if (radio) radio.checked = true;
+      setOAuthEmailLockState(pendingOAuthUser.email, pendingOAuthUser.provider);
+      updateOAuthPurposeCount();
+      closeAuthModal();
+      oauthCompleteModal.classList.remove('hidden');
+    }
     function cancelOAuthComplete() { pendingOAuthUser = null; oauthCompleteModal.classList.add('hidden'); openAuthModal('login'); }
     async function submitOAuthCompleteProfile(e) {
       e.preventDefault(); if (!pendingOAuthUser) return;
@@ -1171,22 +1312,70 @@
     async function submitSiteFeedback(e) { e.preventDefault(); if (!currentUser) return openAuthModal('login'); const fb = { id: Date.now(), author: currentUser.fullName, role: currentUser.role, text: feedbackInput.value.trim(), reply: '' }; siteFeedbacks.unshift(fb); saveJson(STORAGE_KEYS.feedbacks, siteFeedbacks); await syncTabRecordToSheets('feedbacks', String(fb.id), fb); feedbackInput.value = ''; renderFeedbackList(); }
     async function replySiteFeedback(e, id) { e.preventDefault(); const fb = siteFeedbacks.find(x => x.id === id); if (!fb) return; fb.reply = document.getElementById(`rep_${id}`).value.trim(); saveJson(STORAGE_KEYS.feedbacks, siteFeedbacks); await syncTabRecordToSheets('feedbacks', String(fb.id), fb); renderFeedbackList(); }
 
+    
+    function applyViewportAutoScale() {
+      const vw = window.innerWidth || document.documentElement.clientWidth || 1280;
+      const root = document.documentElement;
+      const scale = vw < 1280 ? Math.max(0.62, Math.min(1, vw / 1280)) : 1;
+      if ('zoom' in root.style) {
+        root.style.zoom = scale < 1 ? String(scale.toFixed(3)) : '';
+      } else {
+        root.style.fontSize = scale < 1 ? `${(scale * 16).toFixed(2)}px` : '';
+      }
+      const scrollAnchor = document.getElementById('heroScrollAnchor');
+      if (scrollAnchor) {
+        if (vw < 1024) {
+          scrollAnchor.style.left = '34%';
+          scrollAnchor.style.width = `${Math.max(76, Math.min(130, vw * 0.14)).toFixed(0)}px`;
+        } else {
+          scrollAnchor.style.left = '31.8%';
+          scrollAnchor.style.width = '256px';
+        }
+      }
+      const heroGrid = document.querySelector('.hero-unified .grid');
+      if (heroGrid) {
+        if (vw < 1024) {
+          heroGrid.style.gridTemplateColumns = 'repeat(3, minmax(0, 1fr))';
+          heroGrid.style.alignItems = 'start';
+          heroGrid.style.gap = '0.75rem';
+        } else {
+          heroGrid.style.gridTemplateColumns = '';
+          heroGrid.style.alignItems = '';
+          heroGrid.style.gap = '';
+        }
+      }
+    }
+    window.addEventListener('resize', () => { clearTimeout(window.__caScaleTimer); window.__caScaleTimer = setTimeout(applyViewportAutoScale, 60); });
+
     window.addEventListener('DOMContentLoaded', async () => {
       preloadPigeonAssets(); initOAuthEmailGuards(); initCropEvents(); initMouseGaze();
       if (!sessionStorage.getItem('calab_session_counted')) { metrics.visits++; saveJson(STORAGE_KEYS.metrics, metrics); sessionStorage.setItem('calab_session_counted', '1'); syncTabRecordToSheets('metrics', 'current', metrics); }
       visitorCounter.textContent = metrics.visits; downloadCounter.textContent = metrics.downloads;
-      heroScrollImg.src = `${GH_BASE}/scroll.png`;
+      const scrollUrl = `${GH_BASE}/scroll.png`;
+      heroScrollImg.onload = () => { heroScrollImg.style.opacity = '1'; };
+      heroScrollImg.onerror = () => { heroScrollImg.style.opacity = '0'; heroScrollImg.removeAttribute('src'); };
+      heroScrollImg.src = scrollUrl;
       document.querySelectorAll('.js-bird-icon').forEach(img => img.src = GAZE_FRAMES[0]);
       if (currentUser) applyUserNavUI(currentUser);
       updateHeroLessonCount(); renderDisciplineTabBar(); renderHomeDisciplinesGrid(); initEmblemCarousel();
       startSpeechBubbleRotation(); renderFeedbackList();
       if (!document.getElementById('homeView')?.classList.contains('hidden')) {
+        const pigeonImg = document.getElementById('pigeonBotImg');
+        const pigeonWrap = document.getElementById('pigeonSpriteWrap');
+        pigeonWrap?.classList.add('is-pre-enter');
+        if (pigeonImg) {
+          pigeonImg.style.opacity = '0';
+          pigeonImg.removeAttribute('src');
+        }
+        await new Promise(r => setTimeout(r, 1000));
+        pigeonWrap?.classList.remove('is-pre-enter');
         await playPigeonEntranceFlap();
       } else {
         setPigeonMode('gaze', GAZE_FRAMES[0]);
         scheduleSleepAfterIdle();
       }
       if (new URLSearchParams(location.search).get('admin') === '1') openBackendAdminPortal();
+      applyViewportAutoScale();
       await pullAllFromSheets();
     });
   </script>
