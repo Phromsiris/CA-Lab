@@ -47,17 +47,27 @@
       cursor: not-allowed !important; user-select: none;
     }
     @keyframes scrollSwing { 0%, 100% { transform: rotate(-7.5deg); } 50% { transform: rotate(7.5deg); } }
+    @keyframes scrollShakeHardThenDrop {
+      0%   { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); opacity: 1; }
+      25%  { transform: translate3d(-10px, 0, 0) rotate(-24deg) scale(1.15); opacity: 1; }
+      50%  { transform: translate3d(10px, 0, 0) rotate(22deg) scale(1.25); opacity: 1; }
+      100% { transform: translate3d(24px, 240px, 0) rotate(6deg) scale(1.9); opacity: 0; }
+    }
     .scroll-pendulum { transform-origin: 50% 0%; animation: scrollSwing 5.6s ease-in-out infinite; }
+    .scroll-pendulum.is-drop-into-discipline { animation: scrollShakeHardThenDrop 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
     .emblem-stage { position: relative; width: 248px; height: 438px; overflow: hidden; padding: 10px 0; }
     .emblem-item { position: absolute; left: 50%; top: 50%; width: 170px; height: 170px; margin-left: -85px; margin-top: -85px; border-radius: 9999px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
     .emblem-item-ring { width: 100%; height: 100%; border-radius: 9999px; padding: 3.5px; background: linear-gradient(145deg, rgba(253,224,71,0.92), rgba(217,119,6,0.72)); overflow: hidden; }
     .emblem-item-ring img { width: 100%; height: 100%; border-radius: 9999px; object-fit: cover; background: #fff; display: block; }
     @keyframes pigeonBreathe { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-3px); } }
-    .pigeon-stage-box { --pigeon-scale: 1.32; --pigeon-x: 0px; --pigeon-y: -6px; position: relative; z-index: 60; width: 100%; height: 436px; display: flex; align-items: center; justify-content: center; }
+    .pigeon-stage-box { --pigeon-scale: 1.32; --pigeon-x: 0px; --pigeon-y: -6px; position: relative; z-index: 60; width: 100%; height: 436px; display: flex; align-items: center; justify-content: center; overflow: visible; }
     .pigeon-sprite-wrap { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; animation: pigeonBreathe 3.2s ease-in-out infinite; }
-    #pigeonBotImg { width: 100%; height: 100%; max-width: 400px; max-height: 424px; object-fit: contain; display: block; }
-    .pigeon-panel { background: linear-gradient(180deg, rgba(46, 16, 101, 0.58) 0%, rgba(76, 29, 149, 0.42) 100%); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 130px 28px 28px 130px; height: 580px; width: 100%; max-width: 420px; margin-left: auto; }
-    .feather-particle { position: fixed; pointer-events: none; z-index: 9999; }
+    #pigeonBotImg { width: 100%; height: 100%; max-width: 400px; max-height: 424px; object-fit: contain; transform-origin: center center; display: block; transition: transform 0.08s linear; }
+    #pigeonBotImg[data-pigeon-mode="sleep"] { transform: translate3d(0px, 2px, 0) scale(1.16); }
+    #pigeonBotImg[data-pigeon-mode="gaze"]  { transform: translate3d(0px, -6px, 0) scale(1.32); }
+    #pigeonBotImg[data-pigeon-mode="flap"]  { transform: translate3d(0px, -10px, 0) scale(1.38); }
+    .pigeon-panel { background: linear-gradient(180deg, rgba(46, 16, 101, 0.58) 0%, rgba(76, 29, 149, 0.42) 100%); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 130px 28px 28px 130px; height: 580px; width: 100%; max-width: 420px; margin-left: auto; overflow: visible; }
+    .feather-particle { position: fixed; pointer-events: none; z-index: 9999; will-change: transform, opacity; }
     .upload-dropzone { border: 1.5px dashed #C4B5FD; border-radius: 1rem; padding: 0.75rem; text-align: center; cursor: pointer; }
     .upload-dropzone.is-selected { border-style: solid; border-color: #7C3AED; background-color: #EDE9FE; }
     @media print { body * { visibility: hidden !important; } #certPrintArea, #certPrintArea * { visibility: visible !important; } #certPrintArea { position: fixed; inset: 0; background: #fff; padding: 24px; } .no-print { display: none !important; } }
@@ -68,7 +78,7 @@
   <!-- TOP NAVBAR (ไม่มีปุ่มตั้งค่าหลังบ้าน) -->
   <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-bordergray">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
-      <button onclick="navigateHome()" class="flex items-center gap-3 text-left">
+      <button onclick="navigateHome()" class="flex items-center gap-3 text-left shrink-0">
         <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-primary to-accent flex items-center justify-center overflow-hidden">
           <img src="https://raw.githubusercontent.com/Phromsiris/CA-Lab/main/logo.png" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" alt="CA-Lab Logo" class="w-full h-full object-cover" />
           <span class="hidden w-full h-full items-center justify-center text-white font-display font-bold text-sm">CA</span>
@@ -79,12 +89,12 @@
         </div>
       </button>
 
-      <div class="relative flex-1 max-w-md order-3 md:order-2 w-full md:w-auto">
+      <div class="relative flex-1 min-w-[200px] max-w-md order-3 md:order-2">
         <input id="globalSearchInput" type="text" placeholder="ค้นหาศาสตร์ บทเรียน วิดีโอ หรือไฟล์ดาวน์โหลด..." oninput="handleGlobalSearch(this.value)" class="w-full pl-4 pr-9 py-2 rounded-full bg-canvas border border-bordergray text-sm focus:outline-none focus:border-primary" />
         <button id="clearSearchBtn" onclick="clearGlobalSearch()" class="hidden absolute right-3 top-2.5 text-muted text-xs font-bold">✕</button>
       </div>
 
-      <nav class="flex items-center gap-2 order-2 md:order-3 flex-wrap">
+      <nav class="flex items-center gap-2 order-2 md:order-3 flex-wrap shrink-0">
         <div class="hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primaryLight/70 border border-primary/20 text-xs font-semibold text-primaryDark">
           <span>👁️ เข้าชม:</span><span id="visitorCounter" class="font-display text-sm font-bold text-primary">0</span>
         </div>
@@ -94,13 +104,13 @@
           <span>📥 โหลดแล้ว:</span><span id="downloadCounter" class="font-display text-sm font-bold text-accent">0</span>
         </div>
         <button onclick="openAuthModal('login')" id="authNavBtn" class="px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold bg-white text-primaryDark border border-primary/30">👤 เข้าสู่ระบบ</button>
-        <div id="userProfilePill" onclick="openProfileView()" class="hidden cursor-pointer items-center gap-2 px-2.5 py-1 rounded-full bg-gradient-to-r from-primaryLight to-accentLight border border-primary/20 text-xs font-semibold text-primaryDark">
+        <div id="userProfilePill" onclick="openProfileView()" class="hidden shrink-0 cursor-pointer items-center gap-2 px-3 py-1 rounded-full bg-gradient-to-r from-primaryLight to-accentLight border border-primary/20 text-xs font-semibold text-primaryDark">
           <div class="w-7 h-7 rounded-full overflow-hidden bg-white border border-primary/30 flex items-center justify-center shrink-0">
             <img id="navAvatarImg" src="" alt="avatar" class="hidden w-full h-full object-cover" />
             <span id="userAvatarEmoji">🎓</span>
           </div>
-          <span id="userDisplayName" class="max-w-[110px] truncate">ผู้ใช้งาน</span>
-          <button onclick="event.stopPropagation(); logoutUser()" class="ml-1 text-[10px] text-accent hover:underline font-bold">ออก</button>
+          <span id="userDisplayName" class="max-w-[140px] truncate">ผู้ใช้งาน</span>
+          <button onclick="event.stopPropagation(); logoutUser()" class="ml-1 text-[10px] text-accent hover:underline font-bold shrink-0">ออก</button>
         </div>
       </nav>
     </div>
@@ -231,11 +241,6 @@
             <video id="screenVideo" autoplay playsinline class="hidden w-full h-full object-contain bg-black"></video>
             <video id="cameraVideo" autoplay muted playsinline class="hidden w-full h-full object-cover"></video>
             <div id="liveEmptyState" class="text-center text-white/80 p-6 space-y-2"><div class="text-4xl">🎥</div><h3 class="font-bold text-white">ยังไม่ได้เปิดกล้องหรือแชร์หน้าจอ</h3></div>
-            <div class="absolute top-4 left-4 flex gap-2">
-              <span id="liveCamBadge" class="hidden px-2.5 py-1 rounded-full bg-black/60 text-white text-[11px]">📹 กล้องเปิดอยู่</span>
-              <span id="liveMicBadge" class="hidden px-2.5 py-1 rounded-full bg-black/60 text-white text-[11px]">🎙️ ไมค์เปิดอยู่</span>
-              <span id="liveScreenBadge" class="hidden px-2.5 py-1 rounded-full bg-accent text-white text-[11px]">🖥️ กำลังแชร์หน้าจอ</span>
-            </div>
           </div>
           <div class="bg-white rounded-2xl p-4 border border-bordergray flex flex-wrap justify-center gap-3">
             <button onclick="toggleLiveCamera()" class="px-4 py-2 rounded-full bg-primaryLight text-primaryDark font-semibold text-xs">📹 เปิดกล้อง</button>
@@ -301,7 +306,7 @@
       <div class="flex flex-col sm:flex-row items-start sm:items-center gap-5">
         <div class="relative shrink-0">
           <div class="w-24 h-24 rounded-full bg-primaryLight/70 border-4 border-white shadow-md overflow-hidden flex items-center justify-center"><img id="profileAvatarImg" src="" alt="รูปโปรไฟล์" class="w-full h-full object-cover" /></div>
-          <label class="cursor-pointer absolute -bottom-1 -right-1 w-9 h-9 rounded-full bg-primary text-white flex items-center justify-center shadow-md">📷<input type="file" accept="image/*" onchange="handleProfileAvatarUpload(event)" class="hidden" /></label>
+          <label class="cursor-pointer absolute -bottom-1 -right-1 w-9 h-9 rounded-full bg-primary text-white flex items-center justify-center shadow-md" title="อัปโหลดและ Crop รูปโปรไฟล์">📷<input id="profileAvatarInput" type="file" accept="image/*" onchange="handleProfileAvatarUpload(event)" class="hidden" /></label>
         </div>
         <div class="space-y-1.5">
           <div class="flex flex-wrap items-center gap-2">
@@ -369,174 +374,58 @@
     </div>
   </section>
 
-  <!-- CERT MODAL -->
-  <div id="certModal" class="hidden fixed inset-0 z-[70] bg-ink/70 flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-3xl w-full border border-bordergray overflow-hidden">
-      <div class="no-print px-6 py-4 bg-gradient-to-r from-primary to-accent text-white flex justify-between items-center">
-        <h3 class="font-bold text-base">ใบรับรอง (Certificate)</h3>
-        <div class="flex gap-2"><button type="button" onclick="window.print()" class="px-4 py-1.5 rounded-full bg-white text-primaryDark font-bold text-xs">🖨️ พิมพ์ / PDF</button><button type="button" onclick="closeCertificateModal()" class="w-8 h-8 rounded-full bg-white/20 font-bold">✕</button></div>
-      </div>
-      <div id="certPrintArea" class="p-8 bg-[#FAF8FF] text-center space-y-5">
-        <div class="rounded-3xl border-4 border-double border-primary/40 bg-white p-8 space-y-5">
-          <div class="flex items-center justify-center gap-3">
-            <div id="certEmblemLearner" class="w-14 h-14 rounded-full bg-primaryLight border-2 border-primary flex items-center justify-center text-2xl">🏅</div>
-            <div id="certEmblemSpeaker" class="hidden w-14 h-14 rounded-2xl bg-amber-100 border-2 border-amber-500 flex items-center justify-center text-2xl">🎤</div>
-            <div id="certHeading" class="text-2xl font-bold text-primaryDark">ใบรับรอง</div>
-          </div>
-          <div id="certRecipientName" class="text-2xl font-bold border-b border-bordergray pb-3 max-w-md mx-auto">-</div>
-          <p id="certBodyText" class="text-xs sm:text-sm text-ink max-w-xl mx-auto">-</p>
-          <div class="grid grid-cols-2 gap-8 pt-6 max-w-lg mx-auto text-xs">
-            <div><div class="h-12 border-b border-ink/40"></div><div class="font-bold pt-1">อาจารย์พรหมศิริ สว่างแข</div><div class="text-muted">อาจารย์เจ้าของเว็บ CA-Lab</div></div>
-            <div><div class="h-12 border-b border-ink/40"></div><div class="font-bold pt-1">ผู้ทรงคุณวุฒิรับรองหลักสูตร</div><div class="text-muted">ผู้ทรงคุณวุฒิ</div></div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- SPEAKER MODAL -->
-  <div id="speakerModal" class="hidden fixed inset-0 z-[70] bg-ink/70 flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full border border-bordergray overflow-hidden">
-      <div class="bg-amber-500 px-6 py-4 text-white flex justify-between"><h3 class="font-bold text-base">🎤 ลงทะเบียนวิทยากรออนไลน์</h3><button onclick="closeSpeakerModal()" class="font-bold">✕</button></div>
-      <form onsubmit="submitSpeakerRegistration(event)" class="p-6 space-y-3 text-xs">
-        <input id="speakerTopicInput" type="text" required placeholder="หัวข้อบรรยาย" class="w-full px-3.5 py-2.5 rounded-2xl bg-canvas border border-bordergray" />
-        <input id="speakerDateInput" type="date" required class="w-full px-3.5 py-2.5 rounded-2xl bg-canvas border border-bordergray" />
-        <button type="submit" class="w-full py-2.5 rounded-2xl bg-amber-500 text-white font-bold">ยืนยันและเปิดใบรับรอง</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- SETTINGS MODAL (แอดมิน ?admin=1) -->
-  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-ink/60 flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-xl w-full border border-bordergray overflow-hidden">
-      <div class="bg-gradient-to-r from-[#2E1065] via-primary to-accent px-6 py-4 text-white flex justify-between"><h3 class="font-bold text-lg">ตั้งค่าระบบหลังบ้าน Google Sheets</h3><button onclick="closeSettingsModal()" class="font-bold">✕</button></div>
-      <form onsubmit="saveBackendSettings(event)" class="p-6 space-y-4 text-xs">
-        <input id="cfgSheetsUrl" type="url" required class="w-full px-3.5 py-2 rounded-xl bg-canvas border border-bordergray" />
-        <div class="grid grid-cols-2 gap-3">
-          <input id="cfgFbApiKey" type="text" placeholder="Firebase API Key" class="px-3 py-2 rounded-xl bg-canvas border border-bordergray" />
-          <input id="cfgFbAuthDomain" type="text" placeholder="Firebase Auth Domain" class="px-3 py-2 rounded-xl bg-canvas border border-bordergray" />
-          <input id="cfgFbProjectId" type="text" placeholder="Firebase Project ID" class="px-3 py-2 rounded-xl bg-canvas border border-bordergray" />
-          <input id="cfgFbAppId" type="text" placeholder="Firebase App ID" class="px-3 py-2 rounded-xl bg-canvas border border-bordergray" />
-        </div>
-        <label class="flex items-center gap-2"><input id="cfgAutoSync" type="checkbox" class="accent-primary" /><span>ซิงก์อัตโนมัติ</span></label>
-        <div id="sheetsSyncStatus" class="p-3 rounded-2xl bg-canvas border border-bordergray text-muted">พร้อมใช้งาน</div>
-        <div class="flex flex-wrap gap-2 justify-end">
-          <button type="button" onclick="testAndInitSheets()" class="px-4 py-2 rounded-xl bg-primaryLight text-primaryDark font-bold">สร้างชีต / ทดสอบ</button>
-          <button type="button" onclick="pullAllFromSheets()" class="px-4 py-2 rounded-xl bg-canvas border border-bordergray font-bold">ดึงข้อมูล</button>
-          <button type="button" onclick="pushAllToSheets()" class="px-4 py-2 rounded-xl bg-accentLight text-accent font-bold">อัปโหลดทั้งหมด</button>
-          <button type="submit" class="px-5 py-2 rounded-xl bg-primary text-white font-bold">บันทึก</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- AUTH MODAL -->
-  <div id="authModal" class="hidden fixed inset-0 z-50 bg-ink/60 flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-lg w-full max-h-[92vh] overflow-y-auto border border-bordergray">
+  <!-- AVATAR CROP MODAL -->
+  <div id="avatarCropModal" class="hidden fixed inset-0 z-[80] bg-ink/75 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full border border-bordergray overflow-hidden shadow-2xl">
       <div class="bg-gradient-to-r from-primary to-accent px-6 py-4 text-white flex justify-between items-center">
-        <div><h3 id="authModalTitle" class="font-bold text-lg">เข้าสู่ระบบ CA-Lab</h3><p class="text-xs text-white/85">Google (Gmail), Outlook (Microsoft) หรือบัญชีทั่วไป</p></div>
-        <button onclick="closeAuthModal()" class="w-8 h-8 rounded-full bg-white/20 font-bold">✕</button>
+        <h3 class="font-bold text-base">✂️ เลือกส่วนของรูปโปรไฟล์</h3>
+        <button onclick="closeAvatarCropModal()" class="font-bold">✕</button>
       </div>
-      <div class="p-6 space-y-4">
-        <div id="oauthProviderStatus" class="px-3.5 py-2 rounded-2xl bg-primaryLight/60 text-[11px] text-primaryDark">กำลังตรวจสอบ OAuth...</div>
-        <div class="grid grid-cols-2 gap-1.5 bg-canvas p-1 rounded-2xl text-xs font-semibold">
-          <button type="button" onclick="switchAuthMode('login')" id="tabAuthLogin" class="py-2 rounded-xl bg-white text-primaryDark">เข้าสู่ระบบ</button>
-          <button type="button" onclick="switchAuthMode('register')" id="tabAuthRegister" class="py-2 rounded-xl text-muted">สมัครสมาชิก</button>
+      <div class="p-5 space-y-4 text-xs">
+        <div class="flex justify-center">
+          <canvas id="cropCanvas" width="240" height="240" class="w-60 h-60 rounded-full border-4 border-primary/30 bg-canvas cursor-grab active:cursor-grabbing touch-none"></canvas>
         </div>
-        <div class="space-y-2">
-          <button type="button" onclick="handleOAuthLogin('google')" class="w-full py-2.5 px-4 rounded-xl border border-bordergray bg-white text-xs font-semibold">1. เข้าสู่ระบบด้วย Google (Gmail)</button>
-          <button type="button" onclick="handleOAuthLogin('outlook')" class="w-full py-2.5 px-4 rounded-xl border border-bordergray bg-white text-xs font-semibold">2. เข้าสู่ระบบด้วย Outlook (Microsoft)</button>
+        <div class="space-y-1">
+          <div class="flex justify-between text-muted"><span>ซูมรูปภาพ</span><span id="cropZoomLabel">100%</span></div>
+          <input id="cropZoomRange" type="range" min="1" max="3" step="0.05" value="1" oninput="updateCropZoom(this.value)" class="w-full accent-primary" />
         </div>
-        <form onsubmit="handleEmailAuthSubmit(event)" class="space-y-3 text-xs">
-          <div id="registerExtraFields" class="hidden space-y-3">
-            <div class="grid grid-cols-3 gap-2">
-              <select id="authPrefix" class="px-2.5 py-2 rounded-xl bg-canvas border border-bordergray"><option value="">คำนำหน้า</option><option value="นาย">นาย</option><option value="นางสาว">นางสาว</option><option value="นาง">นาง</option><option value="อาจารย์">อาจารย์</option></select>
-              <input id="authFirstName" type="text" placeholder="ชื่อจริง" class="px-3 py-2 rounded-xl bg-canvas border border-bordergray" />
-              <input id="authLastName" type="text" placeholder="นามสกุล" class="px-3 py-2 rounded-xl bg-canvas border border-bordergray" />
-            </div>
-            <input id="authEmail" type="email" placeholder="อีเมล" class="w-full px-3.5 py-2 rounded-xl bg-canvas border border-bordergray" />
-            <input id="authPosition" type="text" placeholder="ตำแหน่ง (เช่น นิสิต ป.โท / อาจารย์ประจำสาขา)" class="w-full px-3.5 py-2 rounded-xl bg-canvas border border-bordergray" />
-            <div class="grid grid-cols-2 gap-1.5 p-3 rounded-2xl bg-canvas border border-bordergray">
-              <label class="flex items-center gap-2"><input type="checkbox" name="authPurpose" value="ศึกษาเรียนรู้ด้วยตนเอง" checked /><span>ศึกษาเรียนรู้ด้วยตนเอง</span></label>
-              <label class="flex items-center gap-2"><input type="checkbox" name="authPurpose" value="เข้าเรียนรายวิชา/ส่งงาน" /><span>เข้าเรียนรายวิชา / ส่งงาน</span></label>
-            </div>
-          </div>
-          <input id="authUsername" type="text" required placeholder="Username" class="w-full px-3.5 py-2 rounded-xl bg-canvas border border-bordergray" />
-          <input id="authPassword" type="password" required placeholder="Password" class="w-full px-3.5 py-2 rounded-xl bg-canvas border border-bordergray" />
-          <div class="flex gap-4">
-            <label class="flex items-center gap-1.5"><input type="radio" name="authRole" value="นักศึกษา" checked /><span>นักศึกษา / ผู้เรียน</span></label>
-            <label class="flex items-center gap-1.5"><input type="radio" name="authRole" value="อาจารย์" /><span>อาจารย์ / แอดมิน</span></label>
-          </div>
-          <p id="authErrorMsg" class="hidden text-[11px] text-red-600 font-semibold"></p>
-          <button type="submit" id="authSubmitBtn" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-primary to-accent text-white font-bold text-sm">เข้าสู่ระบบ</button>
-        </form>
+        <div class="flex gap-2 pt-1">
+          <button type="button" onclick="closeAvatarCropModal()" class="flex-1 py-2.5 rounded-xl bg-canvas border border-bordergray font-bold">ยกเลิก</button>
+          <button type="button" onclick="applyAvatarCrop()" class="flex-1 py-2.5 rounded-xl bg-primary text-white font-bold">ใช้รูปนี้</button>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- OAUTH COMPLETE MODAL -->
-  <div id="oauthCompleteModal" class="hidden fixed inset-0 z-[60] bg-ink/70 flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-lg w-full border border-bordergray overflow-hidden">
-      <div class="bg-gradient-to-r from-primary to-accent px-6 py-4 text-white"><h3 class="font-bold text-lg">กรอกข้อมูลลงทะเบียนให้ครบถ้วน</h3><p class="text-xs text-white/85">ยืนยันตัวตนผ่าน <span id="oauthProviderLabel" class="font-bold"></span> สำเร็จแล้ว</p></div>
-      <form onsubmit="submitOAuthCompleteProfile(event)" class="p-6 space-y-3 text-xs">
-        <div class="grid grid-cols-3 gap-2">
-          <select id="oauthPrefix" required class="px-2.5 py-2 rounded-xl bg-canvas border border-bordergray"><option value="">คำนำหน้า *</option><option value="นาย">นาย</option><option value="นางสาว">นางสาว</option><option value="นาง">นาง</option><option value="อาจารย์">อาจารย์</option></select>
-          <input id="oauthFirstName" type="text" required placeholder="ชื่อจริง *" class="px-3 py-2 rounded-xl bg-canvas border border-bordergray" />
-          <input id="oauthLastName" type="text" required placeholder="นามสกุล *" class="px-3 py-2 rounded-xl bg-canvas border border-bordergray" />
-        </div>
-        <div>
-          <div class="flex justify-between mb-1"><label class="font-semibold">อีเมล *</label><span id="oauthEmailLockBadge" class="hidden px-2 py-0.5 rounded-full bg-primaryLight text-primaryDark text-[10px] font-bold">ล็อกตามบัญชีที่เข้าสู่ระบบ</span></div>
-          <input id="oauthEmail" type="email" required class="w-full px-3.5 py-2 rounded-xl bg-canvas border border-bordergray" />
-          <p id="oauthEmailLockHint" class="hidden text-[10px] text-muted mt-1">อีเมลนี้ผูกกับบัญชีที่เข้าสู่ระบบ ไม่สามารถแก้ไขได้</p>
-        </div>
-        <input id="oauthPosition" type="text" placeholder="ตำแหน่ง (เช่น นิสิต ป.โท / อาจารย์ประจำสาขา)" class="w-full px-3.5 py-2 rounded-xl bg-canvas border border-bordergray" />
-        <div class="flex gap-4">
-          <label class="flex items-center gap-1.5"><input type="radio" name="oauthRole" value="นักศึกษา" checked /><span>นักศึกษา / ผู้เรียน</span></label>
-          <label class="flex items-center gap-1.5"><input type="radio" name="oauthRole" value="อาจารย์" /><span>อาจารย์ / แอดมิน</span></label>
-        </div>
-        <p id="oauthCompleteErr" class="hidden text-[11px] text-red-600 font-semibold"></p>
-        <div class="flex gap-2">
-          <button type="button" onclick="cancelOAuthComplete()" class="px-4 py-2.5 rounded-xl bg-canvas border border-bordergray font-semibold">ยกเลิก</button>
-          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-primary to-accent text-white font-bold">ยืนยันข้อมูลและเข้าสู่ระบบ</button>
-        </div>
-      </form>
-    </div>
-  </div>
+  <!-- CERT / SPEAKER / SETTINGS / AUTH / CONTACT / CHAT / FEEDBACK / FOOTER -->
+  <div id="certModal" class="hidden fixed inset-0 z-[70] bg-ink/70 flex items-center justify-center p-4"><div class="bg-white rounded-3xl max-w-3xl w-full border border-bordergray overflow-hidden"><div class="no-print px-6 py-4 bg-gradient-to-r from-primary to-accent text-white flex justify-between items-center"><h3 class="font-bold text-base">ใบรับรอง (Certificate)</h3><div class="flex gap-2"><button type="button" onclick="window.print()" class="px-4 py-1.5 rounded-full bg-white text-primaryDark font-bold text-xs">🖨️ พิมพ์ / PDF</button><button type="button" onclick="closeCertificateModal()" class="w-8 h-8 rounded-full bg-white/20 font-bold">✕</button></div></div><div id="certPrintArea" class="p-8 bg-[#FAF8FF] text-center space-y-5"><div class="rounded-3xl border-4 border-double border-primary/40 bg-white p-8 space-y-5"><div class="flex items-center justify-center gap-3"><div id="certEmblemLearner" class="w-14 h-14 rounded-full bg-primaryLight border-2 border-primary flex items-center justify-center text-2xl">🏅</div><div id="certEmblemSpeaker" class="hidden w-14 h-14 rounded-2xl bg-amber-100 border-2 border-amber-500 flex items-center justify-center text-2xl">🎤</div><div id="certHeading" class="text-2xl font-bold text-primaryDark">ใบรับรอง</div></div><div id="certRecipientName" class="text-2xl font-bold border-b border-bordergray pb-3 max-w-md mx-auto">-</div><p id="certBodyText" class="text-xs sm:text-sm text-ink max-w-xl mx-auto">-</p><div class="grid grid-cols-2 gap-8 pt-6 max-w-lg mx-auto text-xs"><div><div class="h-12 border-b border-ink/40"></div><div class="font-bold pt-1">อาจารย์พรหมศิริ สว่างแข</div><div class="text-muted">อาจารย์เจ้าของเว็บ CA-Lab</div></div><div><div class="h-12 border-b border-ink/40"></div><div class="font-bold pt-1">ผู้ทรงคุณวุฒิรับรองหลักสูตร</div><div class="text-muted">ผู้ทรงคุณวุฒิ</div></div></div></div></div></div></div>
 
-  <!-- CONTACT & AI CHAT -->
+  <div id="speakerModal" class="hidden fixed inset-0 z-[70] bg-ink/70 flex items-center justify-center p-4"><div class="bg-white rounded-3xl max-w-md w-full border border-bordergray overflow-hidden"><div class="bg-amber-500 px-6 py-4 text-white flex justify-between"><h3 class="font-bold text-base">🎤 ลงทะเบียนวิทยากรออนไลน์</h3><button onclick="closeSpeakerModal()" class="font-bold">✕</button></div><form onsubmit="submitSpeakerRegistration(event)" class="p-6 space-y-3 text-xs"><input id="speakerTopicInput" type="text" required placeholder="หัวข้อบรรยาย" class="w-full px-3.5 py-2.5 rounded-2xl bg-canvas border border-bordergray" /><input id="speakerDateInput" type="date" required class="w-full px-3.5 py-2.5 rounded-2xl bg-canvas border border-bordergray" /><button type="submit" class="w-full py-2.5 rounded-2xl bg-amber-500 text-white font-bold">ยืนยันและเปิดใบรับรอง</button></form></div></div>
+
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-ink/60 flex items-center justify-center p-4"><div class="bg-white rounded-3xl max-w-xl w-full border border-bordergray overflow-hidden"><div class="bg-gradient-to-r from-[#2E1065] via-primary to-accent px-6 py-4 text-white flex justify-between"><h3 class="font-bold text-lg">ตั้งค่าระบบหลังบ้าน Google Sheets</h3><button onclick="closeSettingsModal()" class="font-bold">✕</button></div><form onsubmit="saveBackendSettings(event)" class="p-6 space-y-4 text-xs"><input id="cfgSheetsUrl" type="url" required class="w-full px-3.5 py-2 rounded-xl bg-canvas border border-bordergray" /><div class="grid grid-cols-2 gap-3"><input id="cfgFbApiKey" type="text" placeholder="Firebase API Key" class="px-3 py-2 rounded-xl bg-canvas border border-bordergray" /><input id="cfgFbAuthDomain" type="text" placeholder="Firebase Auth Domain" class="px-3 py-2 rounded-xl bg-canvas border border-bordergray" /><input id="cfgFbProjectId" type="text" placeholder="Firebase Project ID" class="px-3 py-2 rounded-xl bg-canvas border border-bordergray" /><input id="cfgFbAppId" type="text" placeholder="Firebase App ID" class="px-3 py-2 rounded-xl bg-canvas border border-bordergray" /></div><label class="flex items-center gap-2"><input id="cfgAutoSync" type="checkbox" class="accent-primary" /><span>ซิงก์อัตโนมัติ</span></label><div id="sheetsSyncStatus" class="p-3 rounded-2xl bg-canvas border border-bordergray text-muted">พร้อมใช้งาน</div><div class="flex flex-wrap gap-2 justify-end"><button type="button" onclick="testAndInitSheets()" class="px-4 py-2 rounded-xl bg-primaryLight text-primaryDark font-bold">สร้างชีต / ทดสอบ</button><button type="button" onclick="pullAllFromSheets()" class="px-4 py-2 rounded-xl bg-canvas border border-bordergray font-bold">ดึงข้อมูล</button><button type="button" onclick="pushAllToSheets()" class="px-4 py-2 rounded-xl bg-accentLight text-accent font-bold">อัปโหลดทั้งหมด</button><button type="submit" class="px-5 py-2 rounded-xl bg-primary text-white font-bold">บันทึก</button></div></form></div></div>
+
+  <div id="authModal" class="hidden fixed inset-0 z-50 bg-ink/60 flex items-center justify-center p-4"><div class="bg-white rounded-3xl max-w-lg w-full max-h-[92vh] overflow-y-auto border border-bordergray"><div class="bg-gradient-to-r from-primary to-accent px-6 py-4 text-white flex justify-between items-center"><div><h3 id="authModalTitle" class="font-bold text-lg">เข้าสู่ระบบ CA-Lab</h3><p class="text-xs text-white/85">Google (Gmail), Outlook (Microsoft) หรือบัญชีทั่วไป</p></div><button onclick="closeAuthModal()" class="w-8 h-8 rounded-full bg-white/20 font-bold">✕</button></div><div class="p-6 space-y-4"><div id="oauthProviderStatus" class="px-3.5 py-2 rounded-2xl bg-primaryLight/60 text-[11px] text-primaryDark">กำลังตรวจสอบ OAuth...</div><div class="grid grid-cols-2 gap-1.5 bg-canvas p-1 rounded-2xl text-xs font-semibold"><button type="button" onclick="switchAuthMode('login')" id="tabAuthLogin" class="py-2 rounded-xl bg-white text-primaryDark">เข้าสู่ระบบ</button><button type="button" onclick="switchAuthMode('register')" id="tabAuthRegister" class="py-2 rounded-xl text-muted">สมัครสมาชิก</button></div><div class="space-y-2"><button type="button" onclick="handleOAuthLogin('google')" class="w-full py-2.5 px-4 rounded-xl border border-bordergray bg-white text-xs font-semibold">1. เข้าสู่ระบบด้วย Google (Gmail)</button><button type="button" onclick="handleOAuthLogin('outlook')" class="w-full py-2.5 px-4 rounded-xl border border-bordergray bg-white text-xs font-semibold">2. เข้าสู่ระบบด้วย Outlook (Microsoft)</button></div><form onsubmit="handleEmailAuthSubmit(event)" class="space-y-3 text-xs"><div id="registerExtraFields" class="hidden space-y-3"><div class="grid grid-cols-3 gap-2"><select id="authPrefix" class="px-2.5 py-2 rounded-xl bg-canvas border border-bordergray"><option value="">คำนำหน้า</option><option value="นาย">นาย</option><option value="นางสาว">นางสาว</option><option value="นาง">นาง</option><option value="อาจารย์">อาจารย์</option></select><input id="authFirstName" type="text" placeholder="ชื่อจริง" class="px-3 py-2 rounded-xl bg-canvas border border-bordergray" /><input id="authLastName" type="text" placeholder="นามสกุล" class="px-3 py-2 rounded-xl bg-canvas border border-bordergray" /></div><input id="authEmail" type="email" placeholder="อีเมล" class="w-full px-3.5 py-2 rounded-xl bg-canvas border border-bordergray" /><input id="authPosition" type="text" placeholder="ตำแหน่ง" class="w-full px-3.5 py-2 rounded-xl bg-canvas border border-bordergray" /><div class="grid grid-cols-2 gap-1.5 p-3 rounded-2xl bg-canvas border border-bordergray"><label class="flex items-center gap-2"><input type="checkbox" name="authPurpose" value="ศึกษาเรียนรู้ด้วยตนเอง" checked /><span>ศึกษาเรียนรู้ด้วยตนเอง</span></label><label class="flex items-center gap-2"><input type="checkbox" name="authPurpose" value="เข้าเรียนรายวิชา/ส่งงาน" /><span>เข้าเรียนรายวิชา / ส่งงาน</span></label></div></div><input id="authUsername" type="text" required placeholder="Username" class="w-full px-3.5 py-2 rounded-xl bg-canvas border border-bordergray" /><input id="authPassword" type="password" required placeholder="Password" class="w-full px-3.5 py-2 rounded-xl bg-canvas border border-bordergray" /><div class="flex gap-4"><label class="flex items-center gap-1.5"><input type="radio" name="authRole" value="นักศึกษา" checked /><span>นักศึกษา / ผู้เรียน</span></label><label class="flex items-center gap-1.5"><input type="radio" name="authRole" value="อาจารย์" /><span>อาจารย์ / แอดมิน</span></label></div><p id="authErrorMsg" class="hidden text-[11px] text-red-600 font-semibold"></p><button type="submit" id="authSubmitBtn" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-primary to-accent text-white font-bold text-sm">เข้าสู่ระบบ</button></form></div></div></div>
+
+  <div id="oauthCompleteModal" class="hidden fixed inset-0 z-[60] bg-ink/70 flex items-center justify-center p-4"><div class="bg-white rounded-3xl max-w-lg w-full border border-bordergray overflow-hidden"><div class="bg-gradient-to-r from-primary to-accent px-6 py-4 text-white"><h3 class="font-bold text-lg">กรอกข้อมูลลงทะเบียนให้ครบถ้วน</h3><p class="text-xs text-white/85">ยืนยันตัวตนผ่าน <span id="oauthProviderLabel" class="font-bold"></span> สำเร็จแล้ว</p></div><form onsubmit="submitOAuthCompleteProfile(event)" class="p-6 space-y-3 text-xs"><div class="grid grid-cols-3 gap-2"><select id="oauthPrefix" required class="px-2.5 py-2 rounded-xl bg-canvas border border-bordergray"><option value="">คำนำหน้า *</option><option value="นาย">นาย</option><option value="นางสาว">นางสาว</option><option value="นาง">นาง</option><option value="อาจารย์">อาจารย์</option></select><input id="oauthFirstName" type="text" required placeholder="ชื่อจริง *" class="px-3 py-2 rounded-xl bg-canvas border border-bordergray" /><input id="oauthLastName" type="text" required placeholder="นามสกุล *" class="px-3 py-2 rounded-xl bg-canvas border border-bordergray" /></div><div><div class="flex justify-between mb-1"><label class="font-semibold">อีเมล *</label><span id="oauthEmailLockBadge" class="hidden px-2 py-0.5 rounded-full bg-primaryLight text-primaryDark text-[10px] font-bold">ล็อกตามบัญชีที่เข้าสู่ระบบ</span></div><input id="oauthEmail" type="email" required class="w-full px-3.5 py-2 rounded-xl bg-canvas border border-bordergray" /><p id="oauthEmailLockHint" class="hidden text-[10px] text-muted mt-1">อีเมลนี้ผูกกับบัญชีที่เข้าสู่ระบบ ไม่สามารถแก้ไขได้</p></div><input id="oauthPosition" type="text" placeholder="ตำแหน่ง" class="w-full px-3.5 py-2 rounded-xl bg-canvas border border-bordergray" /><div class="flex gap-4"><label class="flex items-center gap-1.5"><input type="radio" name="oauthRole" value="นักศึกษา" checked /><span>นักศึกษา / ผู้เรียน</span></label><label class="flex items-center gap-1.5"><input type="radio" name="oauthRole" value="อาจารย์" /><span>อาจารย์ / แอดมิน</span></label></div><p id="oauthCompleteErr" class="hidden text-[11px] text-red-600 font-semibold"></p><div class="flex gap-2"><button type="button" onclick="cancelOAuthComplete()" class="px-4 py-2.5 rounded-xl bg-canvas border border-bordergray font-semibold">ยกเลิก</button><button type="submit" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-primary to-accent text-white font-bold">ยืนยันข้อมูลและเข้าสู่ระบบ</button></div></form></div></div>
+
   <div id="contactModal" class="hidden fixed inset-0 z-50 bg-ink/60 flex items-center justify-center p-4"><div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-2 text-sm"><h3 class="font-bold text-lg">อาจารย์พรหมศิริ สว่างแข</h3><p class="text-muted">อีเมล: phromsiri_s@hu.ac.th • Line: calypsokiz</p><button onclick="closeContactModal()" class="mt-3 px-4 py-2 rounded-full bg-primary text-white text-xs font-bold">ปิด</button></div></div>
+
   <div id="floatingPigeonWidget" class="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-3">
     <div id="aiChatWindow" class="hidden w-[340px] h-[420px] bg-white rounded-3xl border border-bordergray shadow-chat flex flex-col overflow-hidden"><div class="bg-gradient-to-r from-primary to-accent p-4 text-white flex justify-between"><span class="font-bold text-sm">พิราบแชทบอท</span><button onclick="toggleAiChat()">✕</button></div><div id="aiChatMessages" class="flex-1 p-4 overflow-y-auto space-y-2 text-xs"><div class="bg-canvas p-3 rounded-2xl">สวัสดีครับ!</div></div><form onsubmit="handleAiChatSubmit(event)" class="p-3 border-t flex gap-2"><input id="aiChatInput" class="flex-1 px-3 py-2 rounded-full bg-canvas border text-xs" /><button class="px-3 rounded-full bg-primary text-white text-xs">➤</button></form></div>
     <button onclick="toggleAiChat()" class="w-16 h-16 rounded-full bg-gradient-to-br from-primary to-accent text-white shadow-hover border-4 border-white overflow-hidden p-1.5"><img class="js-bird-icon w-full h-full object-contain" alt="" /></button>
   </div>
 
-  <!-- FEEDBACK & FOOTER (ทุกหน้า) -->
-  <section id="feedbackSection" class="mt-12 bg-white border-t border-bordergray">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-6">
-      <h2 class="text-2xl font-bold text-center">💬 ความคิดเห็นและข้อเสนอแนะเกี่ยวกับเว็บไซต์</h2>
-      <form onsubmit="submitSiteFeedback(event)" class="bg-canvas rounded-3xl p-5 border border-bordergray space-y-3">
-        <textarea id="feedbackInput" rows="2" required placeholder="แสดงความคิดเห็น..." class="w-full px-4 py-3 rounded-2xl bg-white border border-bordergray text-sm"></textarea>
-        <div class="flex justify-end"><button type="submit" class="px-6 py-2.5 rounded-full bg-gradient-to-r from-primary to-accent text-white text-xs font-bold">ส่งความคิดเห็น</button></div>
-      </form>
-      <div id="feedbackList" class="space-y-4"></div>
-    </div>
-  </section>
+  <section id="feedbackSection" class="mt-12 bg-white border-t border-bordergray"><div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-6"><h2 class="text-2xl font-bold text-center">💬 ความคิดเห็นและข้อเสนอแนะเกี่ยวกับเว็บไซต์</h2><form onsubmit="submitSiteFeedback(event)" class="bg-canvas rounded-3xl p-5 border border-bordergray space-y-3"><textarea id="feedbackInput" rows="2" required placeholder="แสดงความคิดเห็น..." class="w-full px-4 py-3 rounded-2xl bg-white border border-bordergray text-sm"></textarea><div class="flex justify-end"><button type="submit" class="px-6 py-2.5 rounded-full bg-gradient-to-r from-primary to-accent text-white text-xs font-bold">ส่งความคิดเห็น</button></div></form><div id="feedbackList" class="space-y-4"></div></div></section>
   <footer class="bg-white border-t border-bordergray"><div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row justify-between gap-2 text-xs text-muted"><div><b class="text-primary">CA-Lab</b> • คลังความรู้และสื่อสร้างสรรค์ด้านนิเทศศาสตร์ มหาวิทยาลัยหาดใหญ่</div><div>รองรับทั้งบทเรียน วิดีโอสอน ห้องเรียนสด พจนานุกรม โซนดาวน์โหลดไฟล์ และผู้ช่วย AI</div></div></footer>
 
   <!-- FIREBASE AUTH MODULE -->
   <script type="module">
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
     import { getAuth, GoogleAuthProvider, OAuthProvider, signInWithPopup, signOut } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
-
     const cfg = (() => { try { return JSON.parse(localStorage.getItem('calab_sheets_config_v1') || '{}'); } catch (_) { return {}; } })();
-    const fbCfg = cfg.firebase || {
-      apiKey: 'AIzaSyD3pp53cLGOut2etNYy8ykmt96Z8HVntP0',
-      authDomain: 'ca-lab-bba4e.firebaseapp.com',
-      projectId: 'ca-lab-bba4e',
-      appId: '1:40558372973:web:8caf349eb240c6674d3764'
-    };
-    const auth = initializeApp(fbCfg) ? getAuth(initializeApp(fbCfg)) : null;
-    document.getElementById('oauthProviderStatus').textContent = '🟢 พร้อมล็อกอินผ่าน Google (Gmail) และ Outlook (Microsoft)';
+    const fbCfg = cfg.firebase || { apiKey: 'AIzaSyD3pp53cLGOut2etNYy8ykmt96Z8HVntP0', authDomain: 'ca-lab-bba4e.firebaseapp.com', projectId: 'ca-lab-bba4e', appId: '1:40558372973:web:8caf349eb240c6674d3764' };
+    const auth = getAuth(initializeApp(fbCfg));
+    oauthProviderStatus.textContent = '🟢 พร้อมล็อกอินผ่าน Google (Gmail) และ Outlook (Microsoft)';
     window.getFirebaseCurrentUserEmail = () => (auth?.currentUser?.email || '').trim().toLowerCase();
     window.signInWithProviderOAuth = async (providerKey, selectedRole) => {
       const provider = providerKey === 'google' ? new GoogleAuthProvider() : new OAuthProvider('microsoft.com');
@@ -549,7 +438,8 @@
   </script>
 
   <script>
-    const DEFAULT_SHEETS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbx4Azkj9J5ow4Ulxgp4xauH8otHRonjuCa__J345U0rnxayWYeCwzC2-8HsoBcvMNRxtg/exec';
+    const GH_BASE = 'https://raw.githubusercontent.com/Phromsiris/CA-Lab/main';
+    const DEFAULT_SHEETS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbyVokcp-ao-NJro4F012SY14OPYbMDRIEMANi8CCxOXDBHZykiSbu4PRPHBUECTVRAWEA/exec';
     const SHEETS_CFG_KEY = 'calab_sheets_config_v1', PROGRESS_KEY = 'calab_progress_v1', SPEAKERS_KEY = 'calab_speakers_v1', LOGIN_LOGS_KEY = 'calab_login_logs_v1';
     const LOCKED_OAUTH_PROVIDERS = new Set(['google', 'outlook']);
     const STORAGE_KEYS = { users: 'calab_users_v1', session: 'calab_session_v1', metrics: 'calab_metrics_v1', lessons: 'calab_lessons_v1', schedules: 'calab_schedules_v1', events: 'calab_events_v1', feedbacks: 'calab_feedbacks_v1', attendance: 'calab_attendance_v1', sharedFiles: 'calab_live_files_v1', chatLogs: 'calab_live_chat_v1' };
@@ -562,6 +452,8 @@
       { id: 'audio', name: 'เสียง & พอดแคสต์', engName: 'Audio', emoji: '🎧', badge: 'เสียง', desc: 'เสียงและพอดแคสต์' },
       { id: 'pr', name: 'ประชาสัมพันธ์ & แบรนด์', engName: 'PR', emoji: '📢', badge: 'กลยุทธ์', desc: 'ประชาสัมพันธ์' }
     ];
+    const GAZE_FRAMES = Array.from({ length: 8 }, (_, i) => `${GH_BASE}/gaze/${i + 1}.png`);
+    const FLAP_FRAMES = Array.from({ length: 7 }, (_, i) => `${GH_BASE}/flap/${i + 1}.png`);
 
     const loadJson = (k, f) => { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : f; } catch (_) { return f; } };
     const saveJson = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
@@ -571,17 +463,133 @@
     let currentUser = loadJson(STORAGE_KEYS.session, null);
     let metrics = loadJson(STORAGE_KEYS.metrics, { visits: 0, downloads: 0 });
     let disciplineLessons = loadJson(STORAGE_KEYS.lessons, { storytelling: [{ id: 'les_1', title: 'โครงสร้างการเล่าเรื่อง 3 องก์', kind: 'บทเรียน', author: 'อาจารย์พรหมศิริ สว่างแข', hasQuiz: true, learners: [] }], script: [], graphic: [{ id: 'les_2', title: 'หลักการจัดวางภาพ (Hierarchy)', kind: 'บทเรียน', author: 'อาจารย์พรหมศิริ สว่างแข', hasQuiz: false, learners: [] }], animation: [], film: [], audio: [], pr: [] });
-    let learningProgress = loadJson(PROGRESS_KEY, {});
-    let speakerRegistrations = loadJson(SPEAKERS_KEY, {});
-    let teachingSchedules = loadJson(STORAGE_KEYS.schedules, []);
-    let liveEvents = loadJson(STORAGE_KEYS.events, []);
-    let liveAttendance = loadJson(STORAGE_KEYS.attendance, []);
-    let liveSharedFiles = loadJson(STORAGE_KEYS.sharedFiles, []);
-    let liveChatLogs = loadJson(STORAGE_KEYS.chatLogs, []);
-    let siteFeedbacks = loadJson(STORAGE_KEYS.feedbacks, []);
+    let learningProgress = loadJson(PROGRESS_KEY, {}), speakerRegistrations = loadJson(SPEAKERS_KEY, {}), teachingSchedules = loadJson(STORAGE_KEYS.schedules, []), liveEvents = loadJson(STORAGE_KEYS.events, []), liveAttendance = loadJson(STORAGE_KEYS.attendance, []), liveSharedFiles = loadJson(STORAGE_KEYS.sharedFiles, []), liveChatLogs = loadJson(STORAGE_KEYS.chatLogs, []), siteFeedbacks = loadJson(STORAGE_KEYS.feedbacks, []);
     let authMode = 'login', pendingOAuthUser = null, currentDiscipline = null, selectedUploadKind = 'วิดีโอสอน', pickedUploadFileName = '';
     let liveCamStream = null, liveScreenStream = null, isMicEnabled = false, isLiveSessionActive = true;
+    let isFlapping = false, currentGazeIndex = 0, lastGazeTs = 0, flapTimer = null, featherTimer = null;
 
+    // --- REVOCATION CHECK (หากลบ user ใน Google Sheets จะเข้าใช้งานไม่ได้อีก) ---
+    function isUserInRemoteMap(usersMap, user) {
+      if (!user || !usersMap) return false;
+      const key = `${user.provider || 'local'}:${user.username}`;
+      if (usersMap[key]) return true;
+      const list = Object.values(usersMap);
+      return list.some(u =>
+        (user.email && String(u?.email || '').toLowerCase() === String(user.email).toLowerCase()) ||
+        (user.uid && String(u?.uid || '') === String(user.uid))
+      );
+    }
+
+    async function verifyUserAgainstSheets(user) {
+      const cfg = getBackendConfig();
+      if (!user || !cfg.sheetsUrl) return true;
+      try {
+        const q = new URLSearchParams({
+          action: 'checkUser',
+          key: `${user.provider || 'local'}:${user.username || ''}`,
+          email: user.email || '',
+          uid: user.uid || ''
+        });
+        const res = await fetch(`${cfg.sheetsUrl}?${q.toString()}`);
+        const json = await res.json();
+        if (json && json.ok && json.exists === false) return false;
+        return true;
+      } catch (_) {
+        return true;
+      }
+    }
+
+    async function forceRevokeSession(reasonMsg = 'บัญชีนี้ถูกลบออกจากระบบหลังบ้านแล้ว จึงไม่สามารถเข้าใช้งานได้อีก') {
+      try { await window.signOutFirebaseOAuth(); } catch (_) {}
+      const revoked = currentUser;
+      currentUser = null;
+      localStorage.removeItem(STORAGE_KEYS.session);
+      if (revoked) {
+        usersRegistry = usersRegistry.filter(u =>
+          !((revoked.email && String(u.email || '').toLowerCase() === String(revoked.email).toLowerCase()) ||
+            (u.provider === revoked.provider && u.username === revoked.username))
+        );
+        saveJson(STORAGE_KEYS.users, usersRegistry);
+      }
+      authNavBtn.classList.remove('hidden');
+      userProfilePill.classList.add('hidden');
+      navigateHome();
+      alert(reasonMsg);
+    }
+
+    // --- CROP AVATAR ---
+    let cropImg = null, cropZoom = 1, cropOffsetX = 0, cropOffsetY = 0, cropDragging = false, cropLastX = 0, cropLastY = 0;
+    function handleProfileAvatarUpload(e) {
+      const f = e.target.files?.[0]; if (!f || !currentUser) return;
+      const r = new FileReader();
+      r.onload = () => { cropImg = new Image(); cropImg.onload = () => { cropZoom = 1; cropOffsetX = 0; cropOffsetY = 0; cropZoomRange.value = 1; cropZoomLabel.textContent = '100%'; avatarCropModal.classList.remove('hidden'); drawCropCanvas(); }; cropImg.src = r.result; };
+      r.readAsDataURL(f); e.target.value = '';
+    }
+    function updateCropZoom(v) { cropZoom = Number(v) || 1; cropZoomLabel.textContent = `${Math.round(cropZoom * 100)}%`; drawCropCanvas(); }
+    function drawCropCanvas() {
+      if (!cropImg) return; const ctx = cropCanvas.getContext('2d'); const size = cropCanvas.width; ctx.clearRect(0, 0, size, size);
+      const scale = Math.max(size / cropImg.width, size / cropImg.height) * cropZoom; const w = cropImg.width * scale, h = cropImg.height * scale;
+      ctx.drawImage(cropImg, (size - w) / 2 + cropOffsetX, (size - h) / 2 + cropOffsetY, w, h);
+    }
+    function initCropEvents() {
+      cropCanvas.addEventListener('pointerdown', e => { cropDragging = true; cropLastX = e.clientX; cropLastY = e.clientY; cropCanvas.setPointerCapture(e.pointerId); });
+      cropCanvas.addEventListener('pointermove', e => { if (!cropDragging) return; cropOffsetX += e.clientX - cropLastX; cropOffsetY += e.clientY - cropLastY; cropLastX = e.clientX; cropLastY = e.clientY; drawCropCanvas(); });
+      cropCanvas.addEventListener('pointerup', () => { cropDragging = false; });
+    }
+    function closeAvatarCropModal() { avatarCropModal.classList.add('hidden'); }
+    function applyAvatarCrop() {
+      if (!cropImg || !currentUser) return; const out = document.createElement('canvas'); out.width = 256; out.height = 256; const ctx = out.getContext('2d');
+      const scale = Math.max(256 / cropImg.width, 256 / cropImg.height) * cropZoom; const w = cropImg.width * scale, h = cropImg.height * scale;
+      ctx.drawImage(cropImg, (256 - w) / 2 + cropOffsetX * (256 / 240), (256 - h) / 2 + cropOffsetY * (256 / 240), w, h);
+      currentUser.photoURL = out.toDataURL('image/jpeg', 0.88); saveJson(STORAGE_KEYS.session, currentUser);
+      const idx = usersRegistry.findIndex(u => u.username === currentUser.username && u.provider === currentUser.provider);
+      if (idx >= 0) { usersRegistry[idx].photoURL = currentUser.photoURL; saveJson(STORAGE_KEYS.users, usersRegistry); }
+      applyUserNavUI(currentUser); renderProfileView(); closeAvatarCropModal();
+    }
+    function resetProfileAvatarToLogo() { if (!currentUser) return; currentUser.photoURL = ''; saveJson(STORAGE_KEYS.session, currentUser); applyUserNavUI(currentUser); renderProfileView(); }
+
+    // --- PIGEON GAZE, FLAP & FEATHERS ---
+    function setPigeonMode(mode, src) { pigeonBotImg.dataset.pigeonMode = mode; if (src && pigeonBotImg.src !== src) pigeonBotImg.src = src; }
+    function initMouseGaze() {
+      window.addEventListener('mousemove', e => {
+        if (isFlapping) return; const now = performance.now(); if (now - lastGazeTs < 95) return;
+        const rect = pigeonBotImg.getBoundingClientRect(); if (!rect.width) return;
+        const angle = (Math.atan2(e.clientY - (rect.top + rect.height / 2), e.clientX - (rect.left + rect.width / 2)) * 180) / Math.PI;
+        let idx = 0;
+        if (angle >= -112.5 && angle < -67.5) idx = 0; else if (angle >= -157.5 && angle < -112.5) idx = 1; else if (angle >= 157.5 || angle < -157.5) idx = 2;
+        else if (angle >= 112.5 && angle < 157.5) idx = 3; else if (angle >= 67.5 && angle < 112.5) idx = 4; else if (angle >= 22.5 && angle < 67.5) idx = 5;
+        else if (angle >= -22.5 && angle < 22.5) idx = 6; else idx = 7;
+        currentGazeIndex = idx; lastGazeTs = now; setPigeonMode('gaze', GAZE_FRAMES[idx]);
+      });
+    }
+    function playPigeonFlap(durationMs = 780, featherCount = 8) {
+      if (flapTimer) clearInterval(flapTimer); isFlapping = true; heroScrollPendulum?.classList.add('is-drop-into-discipline'); spawnFeathers(null, featherCount);
+      let step = 0; setPigeonMode('flap', FLAP_FRAMES[0]);
+      flapTimer = setInterval(() => { step++; setPigeonMode('flap', FLAP_FRAMES[step % FLAP_FRAMES.length]); }, 85);
+      return new Promise(resolve => setTimeout(() => { clearInterval(flapTimer); flapTimer = null; isFlapping = false; heroScrollPendulum?.classList.remove('is-drop-into-discipline'); setPigeonMode('gaze', GAZE_FRAMES[currentGazeIndex]); resolve(); }, durationMs));
+    }
+    function spawnFeathers(e, count = 6) {
+      const rect = pigeonBotImg.getBoundingClientRect();
+      const ox = (e && e.clientX >= rect.left - 30 && e.clientX <= rect.right + 30) ? e.clientX : rect.left + rect.width * 0.5;
+      const oy = (e && e.clientY >= rect.top - 30 && e.clientY <= rect.bottom + 30) ? e.clientY : rect.top + rect.height * 0.48;
+      const palettes = [['#FFFFFF','#DDD6FE','#F5F3FF'],['#FFFFFF','#FBCFE8','#FDF2F8'],['#FFFFFF','#BAE6FD','#F0F9FF'],['#FAF5FF','#E9D5FF','#FFFFFF']];
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('div'); el.className = 'feather-particle'; el.style.width = '48px'; el.style.height = '18px';
+        const [b, s] = palettes[i % palettes.length];
+        el.innerHTML = `<svg viewBox="0 0 96 36"><path d="M8,19 C20,6 45,3 88,11 C70,19 46,24 8,19 Z" fill="${s}"/><path d="M3,20 Q45,17 90,11" stroke="${b}" stroke-width="2" fill="none"/></svg>`;
+        document.body.appendChild(el);
+        const angle = -Math.PI / 2 + (Math.random() - 0.5) * 2.3, speed = 110 + Math.random() * 130;
+        let vx = Math.cos(angle) * speed, vy = Math.sin(angle) * speed - 35, x = ox - 24 + (Math.random() - 0.5) * 36, y = oy - 9 + (Math.random() - 0.5) * 24;
+        const t0 = performance.now();
+        function step(now) { const dt = (now - t0) / 1000; if (dt > 2.2) return el.remove(); el.style.transform = `translate3d(${(x + vx * dt).toFixed(0)}px,${(y + vy * dt + 120 * dt * dt).toFixed(0)}px,0)`; el.style.opacity = String(Math.max(0, 1 - dt / 2.2)); requestAnimationFrame(step); }
+        requestAnimationFrame(step);
+      }
+    }
+    function startPigeonClickFeatherStream(e) { spawnFeathers(e, 3); featherTimer = setInterval(() => spawnFeathers(e, 3), 170); }
+    function stopPigeonClickFeatherStream() { clearInterval(featherTimer); }
+    function handlePigeonStageClick(e) { spawnFeathers(e, 5); setTimeout(stopPigeonClickFeatherStream, 600); }
+
+    // --- SHEETS & AUTH ---
     const getBackendConfig = () => { const c = loadJson(SHEETS_CFG_KEY, null); return { sheetsUrl: c?.sheetsUrl || DEFAULT_SHEETS_WEBAPP_URL, autoSync: c?.autoSync !== false, firebase: c?.firebase || {} }; };
     function openBackendAdminPortal() { if (!currentUser || currentUser.role !== 'อาจารย์') { alert('เฉพาะอาจารย์/แอดมิน'); return; } openSettingsModal(); }
     function openSettingsModal() { const c = getBackendConfig(); cfgSheetsUrl.value = c.sheetsUrl; cfgAutoSync.checked = c.autoSync; settingsModal.classList.remove('hidden'); }
@@ -589,34 +597,29 @@
     async function saveBackendSettings(e) { e.preventDefault(); saveJson(SHEETS_CFG_KEY, { sheetsUrl: cfgSheetsUrl.value.trim(), autoSync: cfgAutoSync.checked, firebase: { apiKey: cfgFbApiKey.value.trim(), authDomain: cfgFbAuthDomain.value.trim(), projectId: cfgFbProjectId.value.trim(), appId: cfgFbAppId.value.trim() } }); sheetsSyncStatus.textContent = 'บันทึกแล้ว'; }
     async function testAndInitSheets() { const r = await fetch(`${cfgSheetsUrl.value.trim()}?action=init`); const j = await r.json(); sheetsSyncStatus.textContent = j.ok ? `สำเร็จ (${j.tabs.length} แท็บ)` : j.error; }
     function collectAllStateForSheets() {
-      return {
-        metrics: { current: metrics },
-        users: Object.fromEntries(usersRegistry.map(u => [`${u.provider || 'local'}:${u.username}`, { ...u, photoURL: u.photoURL?.startsWith('data:') ? '[local_avatar]' : (u.photoURL || '') }])),
-        login_logs: { latest: loadJson(LOGIN_LOGS_KEY, []) },
-        progress: learningProgress,
-        lessons: disciplineLessons,
-        schedules: Object.fromEntries(teachingSchedules.map(s => [s.id, s])),
-        events: Object.fromEntries(liveEvents.map(ev => [ev.id, ev])),
-        feedbacks: Object.fromEntries(siteFeedbacks.map(fb => [String(fb.id), fb])),
-        attendance: { latest: liveAttendance },
-        live_files: { latest: liveSharedFiles },
-        live_chat: { latest: liveChatLogs }
-      };
+      return { metrics: { current: metrics }, users: Object.fromEntries(usersRegistry.map(u => [`${u.provider || 'local'}:${u.username}`, { ...u, photoURL: u.photoURL?.startsWith('data:') ? '[local_avatar]' : (u.photoURL || '') }])), login_logs: { latest: loadJson(LOGIN_LOGS_KEY, []) }, progress: learningProgress, lessons: disciplineLessons, schedules: Object.fromEntries(teachingSchedules.map(s => [s.id, s])), events: Object.fromEntries(liveEvents.map(ev => [ev.id, ev])), feedbacks: Object.fromEntries(siteFeedbacks.map(fb => [String(fb.id), fb])), attendance: { latest: liveAttendance }, live_files: { latest: liveSharedFiles }, live_chat: { latest: liveChatLogs } };
     }
     async function pushAllToSheets() { const r = await fetch(getBackendConfig().sheetsUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'syncAll', payload: collectAllStateForSheets() }) }); const j = await r.json(); sheetsSyncStatus.textContent = j.ok ? 'อัปโหลดสำเร็จ' : j.error; }
     async function pullAllFromSheets() {
       try {
         const r = await fetch(`${getBackendConfig().sheetsUrl}?action=pullAll`); const j = await r.json(); if (!j.ok || !j.data) return;
         const d = j.data;
-        if (d.users && Object.values(d.users).length) { usersRegistry = Object.values(d.users); saveJson(STORAGE_KEYS.users, usersRegistry); }
+        if (d.usersSynced) {
+          const remoteUsers = Object.values(d.users || {});
+          usersRegistry = remoteUsers;
+          saveJson(STORAGE_KEYS.users, usersRegistry);
+          if (currentUser && !isUserInRemoteMap(d.users, currentUser)) {
+            await forceRevokeSession('บัญชีของคุณถูกลบออกจาก Google Sheets แล้ว จึงไม่สามารถเข้าใช้งานระบบได้อีก');
+            return;
+          }
+        }
         if (d.progress) { learningProgress = { ...learningProgress, ...d.progress }; saveJson(PROGRESS_KEY, learningProgress); }
         if (d.lessons) { disciplineLessons = { ...disciplineLessons, ...d.lessons }; saveJson(STORAGE_KEYS.lessons, disciplineLessons); }
         if (d.feedbacks) { siteFeedbacks = Object.values(d.feedbacks).sort((a, b) => b.id - a.id); saveJson(STORAGE_KEYS.feedbacks, siteFeedbacks); }
       } catch (_) {}
     }
     async function syncTabRecordToSheets(tab, key, value) {
-      const cfg = getBackendConfig();
-      if (!cfg.sheetsUrl || !cfg.autoSync) return { ok: false, error: 'ไม่ได้ตั้งค่า Web App URL' };
+      const cfg = getBackendConfig(); if (!cfg.sheetsUrl || !cfg.autoSync) return { ok: false, error: 'ไม่ได้ตั้งค่า Web App URL' };
       const safeVal = (tab === 'users' && value?.photoURL?.startsWith('data:')) ? { ...value, photoURL: '[local_avatar]' } : value;
       try {
         const res = await fetch(cfg.sheetsUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'upsert', tab, key: String(key), value: safeVal, updatedAt: new Date().toISOString() }) });
@@ -628,29 +631,10 @@
     function showAuthError(m) { authErrorMsg.textContent = m; authErrorMsg.classList.toggle('hidden', !m); }
     function openAuthModal(mode = 'login') { switchAuthMode(mode); showAuthError(''); authModal.classList.remove('hidden'); }
     function closeAuthModal() { authModal.classList.add('hidden'); }
-    function switchAuthMode(mode) {
-      authMode = mode; const isReg = mode === 'register';
-      registerExtraFields.classList.toggle('hidden', !isReg);
-      authModalTitle.textContent = isReg ? 'สมัครสมาชิก CA-Lab' : 'เข้าสู่ระบบ CA-Lab';
-      authSubmitBtn.textContent = isReg ? 'สมัครสมาชิก' : 'เข้าสู่ระบบ';
-    }
-    function setOAuthEmailLockState(email, providerKey) {
-      const lock = LOCKED_OAUTH_PROVIDERS.has(providerKey) && Boolean(email);
-      oauthEmail.value = email || ''; oauthEmail.readOnly = lock; oauthEmail.classList.toggle('oauth-email-locked', lock);
-      oauthEmailLockBadge.classList.toggle('hidden', !lock); oauthEmailLockHint.classList.toggle('hidden', !lock);
-    }
-    function initOAuthEmailGuards() {
-      ['keydown', 'paste', 'drop', 'input'].forEach(ev => oauthEmail.addEventListener(ev, e => {
-        if (!pendingOAuthUser || !LOCKED_OAUTH_PROVIDERS.has(pendingOAuthUser.provider)) return;
-        e.preventDefault(); oauthEmail.value = pendingOAuthUser.email || '';
-      }));
-    }
-    function openOAuthCompleteModal(u) {
-      pendingOAuthUser = { ...u, email: (u.email || '').toLowerCase() };
-      oauthProviderLabel.textContent = u.provider === 'google' ? 'Google (Gmail)' : 'Outlook (Microsoft)';
-      setOAuthEmailLockState(pendingOAuthUser.email, pendingOAuthUser.provider);
-      closeAuthModal(); oauthCompleteModal.classList.remove('hidden');
-    }
+    function switchAuthMode(mode) { authMode = mode; const isReg = mode === 'register'; registerExtraFields.classList.toggle('hidden', !isReg); authModalTitle.textContent = isReg ? 'สมัครสมาชิก CA-Lab' : 'เข้าสู่ระบบ CA-Lab'; authSubmitBtn.textContent = isReg ? 'สมัครสมาชิก' : 'เข้าสู่ระบบ'; }
+    function setOAuthEmailLockState(email, providerKey) { const lock = LOCKED_OAUTH_PROVIDERS.has(providerKey) && Boolean(email); oauthEmail.value = email || ''; oauthEmail.readOnly = lock; oauthEmail.classList.toggle('oauth-email-locked', lock); oauthEmailLockBadge.classList.toggle('hidden', !lock); oauthEmailLockHint.classList.toggle('hidden', !lock); }
+    function initOAuthEmailGuards() { ['keydown', 'paste', 'drop', 'input'].forEach(ev => oauthEmail.addEventListener(ev, e => { if (!pendingOAuthUser || !LOCKED_OAUTH_PROVIDERS.has(pendingOAuthUser.provider)) return; e.preventDefault(); oauthEmail.value = pendingOAuthUser.email || ''; })); }
+    function openOAuthCompleteModal(u) { pendingOAuthUser = { ...u, email: (u.email || '').toLowerCase() }; oauthProviderLabel.textContent = u.provider === 'google' ? 'Google (Gmail)' : 'Outlook (Microsoft)'; setOAuthEmailLockState(pendingOAuthUser.email, pendingOAuthUser.provider); closeAuthModal(); oauthCompleteModal.classList.remove('hidden'); }
     function cancelOAuthComplete() { pendingOAuthUser = null; oauthCompleteModal.classList.add('hidden'); openAuthModal('login'); }
     async function submitOAuthCompleteProfile(e) {
       e.preventDefault(); if (!pendingOAuthUser) return;
@@ -658,19 +642,26 @@
       const email = locked ? (window.getFirebaseCurrentUserEmail() || pendingOAuthUser.email) : oauthEmail.value.trim().toLowerCase();
       const role = document.querySelector('input[name="oauthRole"]:checked')?.value || 'นักศึกษา';
       const fullName = `${oauthPrefix.value}${oauthFirstName.value.trim()} ${oauthLastName.value.trim()}`.trim();
-      const nowIso = new Date().toISOString();
-      const completed = { ...pendingOAuthUser, prefix: oauthPrefix.value, firstName: oauthFirstName.value.trim(), lastName: oauthLastName.value.trim(), fullName, email, emailLocked: locked, role, position: oauthPosition.value.trim() || (role === 'อาจารย์' ? 'อาจารย์ / ผู้สอน' : 'นักศึกษา / ผู้เรียน'), profileCompleted: true, registeredAt: nowIso };
-      usersRegistry.push(completed); saveJson(STORAGE_KEYS.users, usersRegistry);
-      pendingOAuthUser = null; oauthCompleteModal.classList.add('hidden');
-      await completeLogin(completed, { isNewRegistration: true });
+      const completed = { ...pendingOAuthUser, prefix: oauthPrefix.value, firstName: oauthFirstName.value.trim(), lastName: oauthLastName.value.trim(), fullName, email, emailLocked: locked, role, position: oauthPosition.value.trim() || (role === 'อาจารย์' ? 'อาจารย์ / ผู้สอน' : 'นักศึกษา / ผู้เรียน'), profileCompleted: true, registeredAt: new Date().toISOString() };
+      usersRegistry.push(completed); saveJson(STORAGE_KEYS.users, usersRegistry); pendingOAuthUser = null; oauthCompleteModal.classList.add('hidden'); await completeLogin(completed, { isNewRegistration: true });
     }
     async function handleOAuthLogin(providerKey) {
       const role = document.querySelector('input[name="authRole"]:checked')?.value || 'นักศึกษา';
       try {
         const u = await window.signInWithProviderOAuth(providerKey, role);
         const existing = usersRegistry.find(x => x.provider === u.provider && ((u.uid && x.uid === u.uid) || (u.email && x.email === u.email)));
-        if (existing?.profileCompleted) await completeLogin({ ...existing, ...u, email: u.email || existing.email }, { isNewRegistration: false });
-        else openOAuthCompleteModal({ ...(existing || {}), ...u });
+        if (existing?.profileCompleted) {
+          const active = await verifyUserAgainstSheets(existing);
+          if (!active) {
+            usersRegistry = usersRegistry.filter(x => x !== existing);
+            saveJson(STORAGE_KEYS.users, usersRegistry);
+            showAuthError('บัญชีนี้ถูกลบออกจาก Google Sheets แล้ว ไม่สามารถเข้าใช้งานได้อีก');
+            return;
+          }
+          await completeLogin({ ...existing, ...u, email: u.email || existing.email }, { isNewRegistration: false });
+        } else {
+          openOAuthCompleteModal({ ...(existing || {}), ...u });
+        }
       } catch (err) { showAuthError(err.message); }
     }
     async function handleEmailAuthSubmit(e) {
@@ -678,17 +669,20 @@
       const username = authUsername.value.trim(), pwHash = await hashPassword(authPassword.value), role = document.querySelector('input[name="authRole"]:checked')?.value || 'นักศึกษา';
       if (authMode === 'register') {
         if (usersRegistry.some(u => u.username.toLowerCase() === username.toLowerCase())) { showAuthError('Username นี้มีผู้ใช้งานแล้ว'); return; }
-        const nowIso = new Date().toISOString();
-        const userObj = { username, email: authEmail.value.trim().toLowerCase(), passwordHash: pwHash, prefix: authPrefix.value, firstName: authFirstName.value.trim() || username, lastName: authLastName.value.trim(), fullName: `${authPrefix.value}${authFirstName.value.trim() || username} ${authLastName.value.trim()}`.trim(), role, position: authPosition.value.trim() || (role === 'อาจารย์' ? 'อาจารย์ / ผู้สอน' : 'นักศึกษา / ผู้เรียน'), provider: 'local', profileCompleted: true, registeredAt: nowIso };
-        usersRegistry.push(userObj); saveJson(STORAGE_KEYS.users, usersRegistry);
-        await completeLogin(userObj, { isNewRegistration: true });
-        return;
+        const userObj = { username, email: authEmail.value.trim().toLowerCase(), passwordHash: pwHash, prefix: authPrefix.value, firstName: authFirstName.value.trim() || username, lastName: authLastName.value.trim(), fullName: `${authPrefix.value}${authFirstName.value.trim() || username} ${authLastName.value.trim()}`.trim(), role, position: authPosition.value.trim() || (role === 'อาจารย์' ? 'อาจารย์ / ผู้สอน' : 'นักศึกษา / ผู้เรียน'), provider: 'local', profileCompleted: true, registeredAt: new Date().toISOString() };
+        usersRegistry.push(userObj); saveJson(STORAGE_KEYS.users, usersRegistry); await completeLogin(userObj, { isNewRegistration: true }); return;
       }
       const found = usersRegistry.find(u => u.username.toLowerCase() === username.toLowerCase());
       if (!found) { showAuthError('ไม่พบบัญชีนี้ในระบบ กรุณากดแท็บ "สมัครสมาชิก" ก่อน'); return; }
       if (found.passwordHash && found.passwordHash !== pwHash) { showAuthError('รหัสผ่านไม่ถูกต้อง'); return; }
-      found.role = role; saveJson(STORAGE_KEYS.users, usersRegistry);
-      await completeLogin(found, { isNewRegistration: false });
+      const active = await verifyUserAgainstSheets(found);
+      if (!active) {
+        usersRegistry = usersRegistry.filter(x => x !== found);
+        saveJson(STORAGE_KEYS.users, usersRegistry);
+        showAuthError('บัญชีนี้ถูกลบออกจาก Google Sheets แล้ว ไม่สามารถเข้าใช้งานได้อีก');
+        return;
+      }
+      found.role = role; saveJson(STORAGE_KEYS.users, usersRegistry); await completeLogin(found, { isNewRegistration: false });
     }
     async function completeLogin(user, opts = {}) {
       const nowIso = new Date().toISOString(), nowThai = new Date().toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' });
@@ -699,17 +693,29 @@
       const r1 = await syncTabRecordToSheets('users', syncKey, currentUser);
       const logs = loadJson(LOGIN_LOGS_KEY, []);
       const entry = { key: syncKey, fullName: currentUser.fullName, email: currentUser.email, role: currentUser.role, position: currentUser.position, provider: currentUser.provider, loginAt: nowIso, loginAtThai: nowThai };
-      logs.unshift(entry); saveJson(LOGIN_LOGS_KEY, logs.slice(0, 200));
-      await syncTabRecordToSheets('login_logs', `${Date.now()}_${currentUser.username}`, entry);
+      logs.unshift(entry); saveJson(LOGIN_LOGS_KEY, logs.slice(0, 200)); await syncTabRecordToSheets('login_logs', `${Date.now()}_${currentUser.username}`, entry);
       applyUserNavUI(currentUser); closeAuthModal(); openProfileView();
       if (opts.isNewRegistration && !r1.ok) alert('บันทึกในเครื่องแล้ว แต่ส่งไป Google Sheets ไม่สำเร็จ: ' + r1.error);
     }
-    function applyUserNavUI(u) { authNavBtn.classList.add('hidden'); userProfilePill.classList.remove('hidden'); userProfilePill.classList.add('flex'); userDisplayName.textContent = u.fullName || u.username; }
+    function applyUserNavUI(u) {
+      authNavBtn.classList.add('hidden'); userProfilePill.classList.remove('hidden'); userProfilePill.classList.add('flex');
+      userDisplayName.textContent = u.fullName || u.username;
+      if (u.photoURL) { navAvatarImg.src = u.photoURL; navAvatarImg.classList.remove('hidden'); userAvatarEmoji.classList.add('hidden'); }
+      else { navAvatarImg.classList.add('hidden'); userAvatarEmoji.classList.remove('hidden'); }
+    }
     async function logoutUser() { try { await window.signOutFirebaseOAuth(); } catch (_) {} currentUser = null; localStorage.removeItem(STORAGE_KEYS.session); authNavBtn.classList.remove('hidden'); userProfilePill.classList.add('hidden'); navigateHome(); }
 
+    // --- VIEWS, LESSONS, LIVE, CAROUSEL, FEEDBACK ---
     function hideAllMainViews() { ['homeView', 'disciplineView', 'liveClassroomView', 'glossaryView', 'profileView', 'searchResultsSection'].forEach(id => document.getElementById(id)?.classList.add('hidden')); }
     function navigateHome() { currentDiscipline = null; hideAllMainViews(); homeView.classList.remove('hidden'); updateHeroLessonCount(); renderHomeDisciplinesGrid(); renderDisciplineTabBar(); renderFeedbackList(); }
-    function triggerDisciplineSelection(id) { const d = DISCIPLINES.find(x => x.id === id); if (!d) return; currentDiscipline = d; hideAllMainViews(); disciplineView.classList.remove('hidden'); discHeaderEmoji.textContent = d.emoji; discHeaderTitle.textContent = `${d.name} (${d.engName})`; discHeaderDesc.textContent = d.desc; renderDisciplineContent(d); renderDisciplineTabBar(); renderFeedbackList(); }
+    async function triggerDisciplineSelection(id) {
+      const d = DISCIPLINES.find(x => x.id === id); if (!d) return;
+      const homeVisible = !homeView.classList.contains('hidden');
+      if (homeVisible) await playPigeonFlap(780, 10);
+      currentDiscipline = d; hideAllMainViews(); disciplineView.classList.remove('hidden');
+      discHeaderEmoji.textContent = d.emoji; discHeaderTitle.textContent = `${d.name} (${d.engName})`; discHeaderDesc.textContent = d.desc;
+      renderDisciplineContent(d); renderDisciplineTabBar(); renderFeedbackList();
+    }
     function renderDisciplineContent(d) {
       const list = disciplineLessons[d.id] || [], isAdmin = currentUser?.role === 'อาจารย์';
       disciplineContentArea.innerHTML = list.length ? list.map(item => `<div class="p-4 rounded-2xl border border-bordergray bg-canvas flex justify-between items-center gap-3"><div><div class="text-[11px] font-bold text-accent">${item.kind || 'บทเรียน'} • ${item.hasQuiz ? 'มีแบบทดสอบ' : 'ไม่มีแบบทดสอบ'}</div><div class="font-bold text-ink">${item.title}</div><button onclick="markLessonCompleteAndQuiz('${d.id}','${item.id}')" class="text-xs text-emerald-700 font-bold mt-1">เรียน / ทำแบบทดสอบ</button></div>${isAdmin ? `<button onclick="deleteDisciplineLesson('${d.id}','${item.id}')" class="px-3 py-1.5 rounded-full bg-red-50 text-red-600 text-xs font-bold">ลบ</button>` : ''}</div>`).join('') : '<div class="text-center text-muted">ยังไม่มีบทเรียน</div>';
@@ -717,38 +723,31 @@
     function deleteDisciplineLesson(dId, lId) { disciplineLessons[dId] = (disciplineLessons[dId] || []).filter(x => x.id !== lId); saveJson(STORAGE_KEYS.lessons, disciplineLessons); syncTabRecordToSheets('lessons', dId, disciplineLessons[dId]); renderProfileView(); }
     async function markLessonCompleteAndQuiz(dId, lId) {
       if (!currentUser) return openAuthModal('login');
-      const uKey = currentUser.email || currentUser.username;
-      const map = learningProgress[uKey] || (learningProgress[uKey] = {});
-      const prev = map[lId] || { progress: 0, quizPassed: false, score: 0 };
-      const lesson = (disciplineLessons[dId] || []).find(x => x.id === lId);
-      const next = Math.min(100, (prev.progress || 0) + 50);
-      const passed = lesson?.hasQuiz && next >= 100 ? confirm(`ผ่านแบบทดสอบ "${lesson.title}" หรือไม่?`) : prev.quizPassed;
+      const uKey = currentUser.email || currentUser.username, map = learningProgress[uKey] || (learningProgress[uKey] = {});
+      const prev = map[lId] || { progress: 0, quizPassed: false, score: 0 }, lesson = (disciplineLessons[dId] || []).find(x => x.id === lId);
+      const next = Math.min(100, (prev.progress || 0) + 50), passed = lesson?.hasQuiz && next >= 100 ? confirm(`ผ่านแบบทดสอบ "${lesson.title}" หรือไม่?`) : prev.quizPassed;
       map[lId] = { dId, lId, lessonTitle: lesson?.title || '', fullName: currentUser.fullName, email: currentUser.email, progress: passed ? 100 : next, score: passed ? 100 : 0, quizPassed: passed, updatedAt: new Date().toISOString() };
       saveJson(PROGRESS_KEY, learningProgress); await syncTabRecordToSheets('progress', uKey, map); renderProfileView();
     }
-
-    function openProfileView() {
+    async function openProfileView() {
       if (!currentUser) return openAuthModal('login');
+      if (!(await verifyUserAgainstSheets(currentUser))) { await forceRevokeSession('บัญชีนี้ถูกลบออกจาก Google Sheets แล้ว จึงไม่สามารถเข้าใช้งานระบบได้อีก'); return; }
       currentDiscipline = null; hideAllMainViews(); profileView.classList.remove('hidden');
       const isInstructor = currentUser.role === 'อาจารย์';
-      profileAvatarImg.src = currentUser.photoURL || 'https://raw.githubusercontent.com/Phromsiris/CA-Lab/main/logo.png';
+      profileAvatarImg.src = currentUser.photoURL || `${GH_BASE}/logo.png`;
       profileRoleBadge.textContent = currentUser.role;
       profileProviderBadge.textContent = currentUser.provider === 'google' ? 'Google (Gmail)' : (currentUser.provider === 'outlook' ? 'Outlook (Microsoft)' : 'บัญชีทั่วไป');
       profileFullName.textContent = currentUser.fullName || currentUser.username;
       profileMetaLine.textContent = `อีเมล: ${currentUser.email || '-'} • ตำแหน่ง: ${currentUser.position || '-'} • สมัคร: ${(currentUser.registeredAt || '').slice(0, 10)} • เข้าใช้ล่าสุด: ${currentUser.lastLoginAtThai || '-'}`;
-      instructorUploadPanel.classList.toggle('hidden', !isInstructor);
-      instructorManageSection.classList.toggle('hidden', !isInstructor);
-      instructorAttendanceSection.classList.toggle('hidden', !isInstructor);
-      btnJoinSpeaker.classList.toggle('hidden', !isInstructor);
-      btnSpeakerCert.classList.toggle('hidden', !isInstructor);
+      instructorUploadPanel.classList.toggle('hidden', !isInstructor); instructorManageSection.classList.toggle('hidden', !isInstructor); instructorAttendanceSection.classList.toggle('hidden', !isInstructor);
+      btnJoinSpeaker.classList.toggle('hidden', !isInstructor); btnSpeakerCert.classList.toggle('hidden', !isInstructor);
       profLessonDisc.innerHTML = DISCIPLINES.map(d => `<option value="${d.id}">${d.emoji} ${d.name}</option>`).join('');
       const all = DISCIPLINES.flatMap(d => (disciplineLessons[d.id] || []).map(l => ({ ...l, dId: d.id, dName: d.name })));
       const map = learningProgress[currentUser.email || currentUser.username] || {};
       const pct = all.length ? Math.round(all.reduce((s, l) => s + (map[l.id]?.progress || 0), 0) / all.length) : 0;
       profileOverallPercentBadge.textContent = `ความคืบหน้ารวม ${pct}%`; profileOverallBar.style.width = `${pct}%`;
       profileProgressList.innerHTML = all.map(l => {
-        const st = map[l.id] || { progress: 0, quizPassed: false };
-        const canCert = st.progress >= 100 && l.hasQuiz && st.quizPassed;
+        const st = map[l.id] || { progress: 0, quizPassed: false }, canCert = st.progress >= 100 && l.hasQuiz && st.quizPassed;
         return `<div class="p-4 rounded-2xl bg-canvas border border-bordergray flex justify-between items-center gap-3"><div><div class="font-bold text-sm">${l.title} <span class="text-xs text-muted">(${l.dName})</span></div><div class="text-xs text-muted">${st.progress}% • ${l.hasQuiz ? (st.quizPassed ? 'ผ่านแบบทดสอบ' : 'รอแบบทดสอบ') : 'ไม่มีแบบทดสอบ'}</div></div>${canCert ? `<button onclick="openCertificateModal('learner','${l.title}')" class="px-3.5 py-1.5 rounded-xl bg-emerald-100 text-emerald-700 font-bold text-xs">รับใบ Cert</button>` : `<button onclick="markLessonCompleteAndQuiz('${l.dId}','${l.id}')" class="px-3.5 py-1.5 rounded-xl bg-primaryLight text-primaryDark font-bold text-xs">เรียนต่อ</button>`}</div>`;
       }).join('');
       if (isInstructor) {
@@ -760,36 +759,17 @@
     }
     function selectUploadKind(k) { selectedUploadKind = k; profLessonFile.click(); }
     function handleProfLessonFilePicked(e) { pickedUploadFileName = e.target.files?.[0]?.name || ''; profPickedFileLabel.textContent = pickedUploadFileName || 'ยังไม่ได้เลือกไฟล์แนบ'; }
-    async function handleProfileLessonUpload(e) {
-      e.preventDefault(); if (currentUser?.role !== 'อาจารย์') return;
-      const dId = profLessonDisc.value;
-      const item = { id: 'les_' + Date.now(), title: pickedUploadFileName ? `${profLessonTitle.value.trim()} (${pickedUploadFileName})` : profLessonTitle.value.trim(), kind: selectedUploadKind, url: profLessonUrl.value.trim(), author: currentUser.fullName, hasQuiz: profLessonHasQuiz.checked, learners: [] };
-      (disciplineLessons[dId] || (disciplineLessons[dId] = [])).unshift(item);
-      saveJson(STORAGE_KEYS.lessons, disciplineLessons); await syncTabRecordToSheets('lessons', dId, disciplineLessons[dId]);
-      e.target.reset(); pickedUploadFileName = ''; renderProfileView();
-    }
-    function handleProfileAvatarUpload(e) { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { currentUser.photoURL = r.result; saveJson(STORAGE_KEYS.session, currentUser); renderProfileView(); }; r.readAsDataURL(f); }
-    function resetProfileAvatarToLogo() { currentUser.photoURL = ''; saveJson(STORAGE_KEYS.session, currentUser); renderProfileView(); }
-    function openCertificateModal(mode, title = '') {
-      const sp = mode === 'speaker';
-      certEmblemLearner.classList.toggle('hidden', sp); certEmblemSpeaker.classList.toggle('hidden', !sp);
-      certHeading.textContent = sp ? 'ใบรับรองการเป็นวิทยากรออนไลน์' : 'ใบรับรองการสำเร็จหลักสูตร';
-      certRecipientName.textContent = currentUser.fullName;
-      const info = speakerRegistrations[currentUser.email || currentUser.username];
-      certBodyText.textContent = sp ? `ปฏิบัติหน้าที่วิทยากรออนไลน์ หัวข้อ "${info?.topic || '-'}" วันที่ ${info?.date || '-'}` : `สำเร็จการศึกษาและผ่านแบบทดสอบ "${title || 'หลักสูตร CA-Lab'}"`;
-      certModal.classList.remove('hidden');
-    }
+    async function handleProfileLessonUpload(e) { e.preventDefault(); if (currentUser?.role !== 'อาจารย์') return; const dId = profLessonDisc.value; const item = { id: 'les_' + Date.now(), title: pickedUploadFileName ? `${profLessonTitle.value.trim()} (${pickedUploadFileName})` : profLessonTitle.value.trim(), kind: selectedUploadKind, url: profLessonUrl.value.trim(), author: currentUser.fullName, hasQuiz: profLessonHasQuiz.checked, learners: [] }; (disciplineLessons[dId] || (disciplineLessons[dId] = [])).unshift(item); saveJson(STORAGE_KEYS.lessons, disciplineLessons); await syncTabRecordToSheets('lessons', dId, disciplineLessons[dId]); e.target.reset(); pickedUploadFileName = ''; renderProfileView(); }
+    function openCertificateModal(mode, title = '') { const sp = mode === 'speaker'; certEmblemLearner.classList.toggle('hidden', sp); certEmblemSpeaker.classList.toggle('hidden', !sp); certHeading.textContent = sp ? 'ใบรับรองการเป็นวิทยากรออนไลน์' : 'ใบรับรองการสำเร็จหลักสูตร'; certRecipientName.textContent = currentUser.fullName; const info = speakerRegistrations[currentUser.email || currentUser.username]; certBodyText.textContent = sp ? `ปฏิบัติหน้าที่วิทยากรออนไลน์ หัวข้อ "${info?.topic || '-'}" วันที่ ${info?.date || '-'}` : `สำเร็จการศึกษาและผ่านแบบทดสอบ "${title || 'หลักสูตร CA-Lab'}"`; certModal.classList.remove('hidden'); }
     function closeCertificateModal() { certModal.classList.add('hidden'); }
     function openSpeakerModal() { if (currentUser?.role === 'อาจารย์') speakerModal.classList.remove('hidden'); }
     function closeSpeakerModal() { speakerModal.classList.add('hidden'); }
     function submitSpeakerRegistration(e) { e.preventDefault(); speakerRegistrations[currentUser.email || currentUser.username] = { topic: speakerTopicInput.value.trim(), date: speakerDateInput.value }; saveJson(SPEAKERS_KEY, speakerRegistrations); closeSpeakerModal(); openCertificateModal('speaker'); }
-
-    function openLiveClassroom() {
+    async function openLiveClassroom() {
       if (!currentUser) return openAuthModal('login');
+      if (!(await verifyUserAgainstSheets(currentUser))) { await forceRevokeSession('บัญชีนี้ถูกลบออกจาก Google Sheets แล้ว จึงไม่สามารถเข้าใช้งานระบบได้อีก'); return; }
       currentDiscipline = null; hideAllMainViews(); liveClassroomView.classList.remove('hidden');
-      const isInstructor = currentUser.role === 'อาจารย์';
-      btnLiveModeTeach.classList.toggle('hidden', !isInstructor);
-      switchLiveMode(isInstructor ? 'teach' : 'event');
+      const isInstructor = currentUser.role === 'อาจารย์'; btnLiveModeTeach.classList.toggle('hidden', !isInstructor); switchLiveMode(isInstructor ? 'teach' : 'event');
       liveAttendance.unshift({ user: currentUser.fullName, role: currentUser.role, time: new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) });
       saveJson(STORAGE_KEYS.attendance, liveAttendance); syncTabRecordToSheets('attendance', 'latest', liveAttendance);
       renderTeachingSchedules(); renderLiveEventsList(); renderLiveChatLogs(); renderAttendanceList(); renderDisciplineTabBar(); renderFeedbackList();
@@ -809,28 +789,14 @@
     function renderLiveChatLogs() { liveChatMessages.innerHTML = liveChatLogs.map(m => `<div class="bg-primaryLight/60 rounded-2xl p-3"><b>${m.sender}:</b> ${m.text}</div>`).join(''); }
     function handleLiveFileUpload(e) { const f = e.target.files?.[0]; if (!f) return; liveSharedFiles.unshift({ name: f.name, by: currentUser.fullName }); saveJson(STORAGE_KEYS.sharedFiles, liveSharedFiles); liveSharedFilesList.innerHTML = liveSharedFiles.map(x => `<div>📄 ${x.name}</div>`).join(''); }
     function renderAttendanceList() { liveAttendanceList.innerHTML = liveAttendance.map(a => `<div class="flex justify-between"><span>${a.user}</span><span>${a.time}</span></div>`).join(''); }
-
-    function renderDisciplineTabBar() {
-      const liveOpen = !liveClassroomView.classList.contains('hidden'), glossOpen = !glossaryView.classList.contains('hidden');
-      disciplineTabBar.innerHTML = `<button onclick="navigateHome()" class="px-3.5 py-1.5 rounded-full font-semibold ${!currentDiscipline && !liveOpen && !glossOpen ? 'bg-primary text-white' : 'bg-canvas'}">🏠 รวมทุกศาสตร์</button><button onclick="openLiveClassroom()" class="px-3.5 py-1.5 rounded-full font-semibold bg-red-50 text-red-600 border border-red-200">🔴 ห้องเรียนสด</button><button onclick="openGlossaryView()" class="px-3.5 py-1.5 rounded-full font-semibold bg-white border border-bordergray">📖 คำศัพท์</button>` + DISCIPLINES.map(d => `<button onclick="triggerDisciplineSelection('${d.id}')" class="px-3.5 py-1.5 rounded-full font-medium border ${currentDiscipline?.id === d.id ? 'bg-gradient-to-r from-primary to-accent text-white' : 'bg-white border-bordergray'}">${d.emoji} ${d.name}</button>`).join('');
-    }
-    function renderHomeDisciplinesGrid() {
-      homeDisciplinesGrid.innerHTML = DISCIPLINES.map(d => `<div onclick="triggerDisciplineSelection('${d.id}')" class="cursor-pointer bg-white rounded-[1.75rem] p-5 border border-bordergray hover:border-primary shadow-soft space-y-2"><div class="flex justify-between"><span class="text-2xl">${d.emoji}</span><span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-canvas">${d.badge}</span></div><h3 class="font-bold text-lg">${d.name}</h3><p class="text-xs text-muted">${d.desc}</p><div class="text-xs font-semibold text-primary">${(disciplineLessons[d.id] || []).length} บทเรียน</div></div>`).join('');
-    }
+    function renderDisciplineTabBar() { const liveOpen = !liveClassroomView.classList.contains('hidden'), glossOpen = !glossaryView.classList.contains('hidden'); disciplineTabBar.innerHTML = `<button onclick="navigateHome()" class="px-3.5 py-1.5 rounded-full font-semibold ${!currentDiscipline && !liveOpen && !glossOpen ? 'bg-primary text-white' : 'bg-canvas'}">🏠 รวมทุกศาสตร์</button><button onclick="openLiveClassroom()" class="px-3.5 py-1.5 rounded-full font-semibold bg-red-50 text-red-600 border border-red-200">🔴 ห้องเรียนสด</button><button onclick="openGlossaryView()" class="px-3.5 py-1.5 rounded-full font-semibold bg-white border border-bordergray">📖 คำศัพท์</button>` + DISCIPLINES.map(d => `<button onclick="triggerDisciplineSelection('${d.id}')" class="px-3.5 py-1.5 rounded-full font-medium border ${currentDiscipline?.id === d.id ? 'bg-gradient-to-r from-primary to-accent text-white' : 'bg-white border-bordergray'}">${d.emoji} ${d.name}</button>`).join(''); }
+    function renderHomeDisciplinesGrid() { homeDisciplinesGrid.innerHTML = DISCIPLINES.map(d => `<div onclick="triggerDisciplineSelection('${d.id}')" class="cursor-pointer bg-white rounded-[1.75rem] p-5 border border-bordergray hover:border-primary shadow-soft space-y-2"><div class="flex justify-between"><span class="text-2xl">${d.emoji}</span><span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-canvas">${d.badge}</span></div><h3 class="font-bold text-lg">${d.name}</h3><p class="text-xs text-muted">${d.desc}</p><div class="text-xs font-semibold text-primary">${(disciplineLessons[d.id] || []).length} บทเรียน</div></div>`).join(''); }
     let cOff = 0, cEls = [], cIdx = 0;
-    function initEmblemCarousel() {
-      emblemCarouselStage.innerHTML = '';
-      cEls = DISCIPLINES.map(d => { const el = document.createElement('div'); el.className = 'emblem-item'; el.innerHTML = `<div class="emblem-item-ring"><img src="https://raw.githubusercontent.com/Phromsiris/CA-Lab/main/emblems/${d.id}.png" /></div>`; el.onclick = () => triggerDisciplineSelection(d.id); emblemCarouselStage.appendChild(el); return el; });
-      requestAnimationFrame(tickEmblemCarousel);
-    }
+    function initEmblemCarousel() { emblemCarouselStage.innerHTML = ''; cEls = DISCIPLINES.map(d => { const el = document.createElement('div'); el.className = 'emblem-item'; el.innerHTML = `<div class="emblem-item-ring"><img src="${GH_BASE}/emblems/${d.id}.png" /></div>`; el.onclick = () => triggerDisciplineSelection(d.id); emblemCarouselStage.appendChild(el); return el; }); requestAnimationFrame(tickEmblemCarousel); }
     function stepEmblemCarousel(delta) { cOff = (cOff + delta + DISCIPLINES.length) % DISCIPLINES.length; }
     function openActiveCarouselDiscipline() { triggerDisciplineSelection(DISCIPLINES[cIdx].id); }
-    function tickEmblemCarousel() {
-      const n = DISCIPLINES.length; cOff = (cOff + 0.004) % n; cIdx = Math.round(cOff) % n;
-      cEls.forEach((el, i) => { let rel = ((i - cOff) % n + n) % n; if (rel > n / 2) rel -= n; el.style.opacity = Math.abs(rel) > 1.35 ? '0' : '1'; el.style.transform = `translate3d(0,${(rel * 134).toFixed(1)}px,0) scale(${Math.max(0.75, 1.12 - Math.abs(rel) * 0.3).toFixed(2)})`; });
-      emblemActivePill.textContent = `${DISCIPLINES[cIdx].emoji} ${DISCIPLINES[cIdx].name} • ${cIdx + 1} / ${n}`;
-      requestAnimationFrame(tickEmblemCarousel);
-    }
+    function tickEmblemCarousel() { const n = DISCIPLINES.length; cOff = (cOff + 0.004) % n; cIdx = Math.round(cOff) % n; cEls.forEach((el, i) => { let rel = ((i - cOff) % n + n) % n; if (rel > n / 2) rel -= n; el.style.opacity = Math.abs(rel) > 1.35 ? '0' : '1'; el.style.transform = `translate3d(0,${(rel * 134).toFixed(1)}px,0) scale(${Math.max(0.75, 1.12 - Math.abs(rel) * 0.3).toFixed(2)})`; }); emblemActivePill.textContent = `${DISCIPLINES[cIdx].emoji} ${DISCIPLINES[cIdx].name} • ${cIdx + 1} / ${n}`; requestAnimationFrame(tickEmblemCarousel); }
+    function updateHeroLessonCount() { heroLessonCount.textContent = `${DISCIPLINES.reduce((s, d) => s + (disciplineLessons[d.id] || []).length, 0)} บทเรียน`; }
     function toggleAiChat() { aiChatWindow.classList.toggle('hidden'); }
     function openAiChat() { aiChatWindow.classList.remove('hidden'); }
     function handleAiChatSubmit(e) { e.preventDefault(); const t = aiChatInput.value.trim(); if (!t) return; aiChatInput.value = ''; aiChatMessages.innerHTML += `<div class="text-right"><span class="inline-block bg-primary text-white px-3 py-2 rounded-2xl">${t}</span></div>`; }
@@ -839,44 +805,18 @@
     function handleGlobalSearch(q) { const s = q.trim().toLowerCase(); clearSearchBtn.classList.toggle('hidden', !s); if (!s) return clearGlobalSearch(); hideAllMainViews(); searchResultsSection.classList.remove('hidden'); searchQueryLabel.textContent = q; const m = DISCIPLINES.filter(d => d.name.toLowerCase().includes(s) || d.engName.toLowerCase().includes(s)); searchCountLabel.textContent = m.length; searchResultsGrid.innerHTML = m.map(d => `<div onclick="triggerDisciplineSelection('${d.id}')" class="cursor-pointer bg-white rounded-3xl p-5 border"><b>${d.emoji} ${d.name}</b></div>`).join(''); }
     function clearGlobalSearch() { globalSearchInput.value = ''; clearSearchBtn.classList.add('hidden'); searchResultsSection.classList.add('hidden'); homeView.classList.remove('hidden'); }
     function openGlossaryView() { currentDiscipline = null; hideAllMainViews(); glossaryView.classList.remove('hidden'); glossaryCountBadge.textContent = '1 คำ'; glossaryTableBody.innerHTML = '<tr><td class="p-4 font-bold">Storytelling</td><td class="p-4">การเล่าเรื่อง</td><td class="p-4">Storytelling</td><td class="p-4">ศิลปะการร้อยเรียงเรื่องราว</td></tr>'; renderDisciplineTabBar(); renderFeedbackList(); }
-    function renderFeedbackList() {
-      const isAdmin = currentUser?.role === 'อาจารย์';
-      feedbackList.innerHTML = siteFeedbacks.length ? siteFeedbacks.map(fb => `<div class="bg-canvas rounded-3xl border p-5 space-y-2"><div class="flex gap-2"><b>${fb.author}</b><span class="text-[10px] px-2 py-0.5 rounded-full bg-primaryLight">${fb.role}</span></div><p class="text-sm">${fb.text}</p>${fb.reply ? `<div class="p-3 rounded-2xl bg-white border text-xs"><b>🛡️ แอดมิน:</b> ${fb.reply}</div>` : isAdmin ? `<form onsubmit="replySiteFeedback(event,${fb.id})" class="flex gap-2"><input id="rep_${fb.id}" required class="flex-1 px-3 py-2 rounded-full bg-white border text-xs" /><button class="px-4 py-2 rounded-full bg-primary text-white text-xs font-bold">ตอบกลับ</button></form>` : ''}</div>`).join('') : '<div class="text-center text-muted text-sm">ยังไม่มีความคิดเห็น</div>';
-    }
+    function renderFeedbackList() { const isAdmin = currentUser?.role === 'อาจารย์'; feedbackList.innerHTML = siteFeedbacks.length ? siteFeedbacks.map(fb => `<div class="bg-canvas rounded-3xl border p-5 space-y-2"><div class="flex gap-2"><b>${fb.author}</b><span class="text-[10px] px-2 py-0.5 rounded-full bg-primaryLight">${fb.role}</span></div><p class="text-sm">${fb.text}</p>${fb.reply ? `<div class="p-3 rounded-2xl bg-white border text-xs"><b>🛡️ แอดมิน:</b> ${fb.reply}</div>` : isAdmin ? `<form onsubmit="replySiteFeedback(event,${fb.id})" class="flex gap-2"><input id="rep_${fb.id}" required class="flex-1 px-3 py-2 rounded-full bg-white border text-xs" /><button class="px-4 py-2 rounded-full bg-primary text-white text-xs font-bold">ตอบกลับ</button></form>` : ''}</div>`).join('') : '<div class="text-center text-muted text-sm">ยังไม่มีความคิดเห็น</div>'; }
     async function submitSiteFeedback(e) { e.preventDefault(); if (!currentUser) return openAuthModal('login'); const fb = { id: Date.now(), author: currentUser.fullName, role: currentUser.role, text: feedbackInput.value.trim(), reply: '' }; siteFeedbacks.unshift(fb); saveJson(STORAGE_KEYS.feedbacks, siteFeedbacks); await syncTabRecordToSheets('feedbacks', String(fb.id), fb); feedbackInput.value = ''; renderFeedbackList(); }
     async function replySiteFeedback(e, id) { e.preventDefault(); const fb = siteFeedbacks.find(x => x.id === id); if (!fb) return; fb.reply = document.getElementById(`rep_${id}`).value.trim(); saveJson(STORAGE_KEYS.feedbacks, siteFeedbacks); await syncTabRecordToSheets('feedbacks', String(fb.id), fb); renderFeedbackList(); }
 
-    function spawnFeathers(e, count = 6) {
-      const rect = pigeonBotImg.getBoundingClientRect();
-      const ox = (e && e.clientX >= rect.left - 30 && e.clientX <= rect.right + 30) ? e.clientX : rect.left + rect.width * 0.5;
-      const oy = (e && e.clientY >= rect.top - 30 && e.clientY <= rect.bottom + 30) ? e.clientY : rect.top + rect.height * 0.48;
-      const palettes = [['#FFFFFF','#DDD6FE','#F5F3FF'],['#FFFFFF','#FBCFE8','#FDF2F8'],['#FFFFFF','#BAE6FD','#F0F9FF'],['#FAF5FF','#E9D5FF','#FFFFFF']];
-      for (let i = 0; i < count; i++) {
-        const el = document.createElement('div'); el.className = 'feather-particle'; el.style.width = '48px'; el.style.height = '18px';
-        const [b, s, t] = palettes[i % palettes.length];
-        el.innerHTML = `<svg viewBox="0 0 96 36"><path d="M8,19 C20,6 45,3 88,11 C70,19 46,24 8,19 Z" fill="${s}"/><path d="M3,20 Q45,17 90,11" stroke="${b}" stroke-width="2" fill="none"/></svg>`;
-        document.body.appendChild(el);
-        const angle = -Math.PI / 2 + (Math.random() - 0.5) * 2.3, speed = 110 + Math.random() * 130;
-        let vx = Math.cos(angle) * speed, vy = Math.sin(angle) * speed - 35, x = ox - 24 + (Math.random() - 0.5) * 36, y = oy - 9 + (Math.random() - 0.5) * 24;
-        const t0 = performance.now();
-        function step(now) { const dt = (now - t0) / 1000; if (dt > 2.2) return el.remove(); el.style.transform = `translate3d(${(x + vx * dt).toFixed(0)}px,${(y + vy * dt + 120 * dt * dt).toFixed(0)}px,0)`; el.style.opacity = String(Math.max(0, 1 - dt / 2.2)); requestAnimationFrame(step); }
-        requestAnimationFrame(step);
-      }
-    }
-    let featherTimer = null;
-    function startPigeonClickFeatherStream(e) { spawnFeathers(e, 3); featherTimer = setInterval(() => spawnFeathers(e, 3), 170); }
-    function stopPigeonClickFeatherStream() { clearInterval(featherTimer); }
-    function handlePigeonStageClick(e) { spawnFeathers(e, 5); setTimeout(stopPigeonClickFeatherStream, 600); }
-
     window.addEventListener('DOMContentLoaded', async () => {
-      initOAuthEmailGuards();
+      initOAuthEmailGuards(); initCropEvents(); initMouseGaze();
       if (!sessionStorage.getItem('calab_session_counted')) { metrics.visits++; saveJson(STORAGE_KEYS.metrics, metrics); sessionStorage.setItem('calab_session_counted', '1'); syncTabRecordToSheets('metrics', 'current', metrics); }
       visitorCounter.textContent = metrics.visits; downloadCounter.textContent = metrics.downloads;
-      heroScrollImg.src = 'https://raw.githubusercontent.com/Phromsiris/CA-Lab/main/scroll.png';
-      pigeonBotImg.src = 'https://raw.githubusercontent.com/Phromsiris/CA-Lab/main/gaze/1.png';
-      document.querySelectorAll('.js-bird-icon').forEach(img => img.src = 'https://raw.githubusercontent.com/Phromsiris/CA-Lab/main/gaze/1.png');
+      heroScrollImg.src = `${GH_BASE}/scroll.png`; setPigeonMode('gaze', GAZE_FRAMES[0]);
+      document.querySelectorAll('.js-bird-icon').forEach(img => img.src = GAZE_FRAMES[0]);
       if (currentUser) applyUserNavUI(currentUser);
-      renderDisciplineTabBar(); renderHomeDisciplinesGrid(); initEmblemCarousel(); renderFeedbackList();
+      updateHeroLessonCount(); renderDisciplineTabBar(); renderHomeDisciplinesGrid(); initEmblemCarousel(); renderFeedbackList();
       if (new URLSearchParams(location.search).get('admin') === '1') openBackendAdminPortal();
       await pullAllFromSheets();
     });
