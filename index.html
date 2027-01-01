@@ -922,9 +922,10 @@
     </div>
   </section>
 
-  <!-- FIREBASE AUTH SDK (MODULAR ES MODULE FOR GOOGLE, APPLE, MICROSOFT/OUTLOOK) -->
+  <!-- FIREBASE AUTH + ANALYTICS SDK (MODULAR ES MODULE FOR GOOGLE, APPLE, MICROSOFT/OUTLOOK) -->
   <script type="module">
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+    import { getAnalytics } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics.js';
     import {
       getAuth,
       GoogleAuthProvider,
@@ -933,17 +934,30 @@
       signOut
     } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: 'AIzaSyD3pp53cLGOut2etNYy8ykmt96Z8HVntP0',
+      authDomain: 'ca-lab-bba4e.firebaseapp.com',
+      projectId: 'ca-lab-bba4e',
+      storageBucket: 'ca-lab-bba4e.firebasestorage.app',
+      messagingSenderId: '40558372973',
+      appId: '1:40558372973:web:8caf349eb240c6674d3764',
+      measurementId: 'G-6611D4D95J'
+    };
+
     const savedCfg = (() => {
       try { return JSON.parse(localStorage.getItem('calab_sheets_config_v1') || '{}'); } catch (_) { return {}; }
     })();
 
     const AUTH_PROVIDERS_CONFIG = {
-      demoFallback: true,
+      demoFallback: false,
       firebase: {
-        apiKey: savedCfg.firebase?.apiKey || '',
-        authDomain: savedCfg.firebase?.authDomain || '',
-        projectId: savedCfg.firebase?.projectId || '',
-        appId: savedCfg.firebase?.appId || ''
+        apiKey: savedCfg.firebase?.apiKey || DEFAULT_FIREBASE_CONFIG.apiKey,
+        authDomain: savedCfg.firebase?.authDomain || DEFAULT_FIREBASE_CONFIG.authDomain,
+        projectId: savedCfg.firebase?.projectId || DEFAULT_FIREBASE_CONFIG.projectId,
+        storageBucket: savedCfg.firebase?.storageBucket || DEFAULT_FIREBASE_CONFIG.storageBucket,
+        messagingSenderId: savedCfg.firebase?.messagingSenderId || DEFAULT_FIREBASE_CONFIG.messagingSenderId,
+        appId: savedCfg.firebase?.appId || DEFAULT_FIREBASE_CONFIG.appId,
+        measurementId: savedCfg.firebase?.measurementId || DEFAULT_FIREBASE_CONFIG.measurementId
       }
     };
 
@@ -957,15 +971,16 @@
     if (hasFirebaseConfig) {
       const app = initializeApp(AUTH_PROVIDERS_CONFIG.firebase);
       firebaseAuth = getAuth(app);
+      try { getAnalytics(app); } catch (_) {}
     }
 
     function updateProviderStatusBanner() {
       const el = document.getElementById('oauthProviderStatus');
       if (!el) return;
       if (hasFirebaseConfig) {
-        el.textContent = '🟢 เชื่อมต่อ Firebase Auth แล้ว: พร้อมล็อกอินผ่าน Google, Apple และ Outlook (Microsoft)';
+        el.textContent = '🟢 เชื่อมต่อ Firebase Auth (ca-lab-bba4e) แล้ว: พร้อมล็อกอินผ่าน Google, Apple และ Outlook (Microsoft)';
       } else {
-        el.textContent = '⚙️ ยังไม่ได้กรอก Firebase Config — เปิดเมนู "⚙️ ตั้งค่า" เพื่อกรอกค่าจริงหรือใช้โหมดบันทึกเซสชันชั่วคราว';
+        el.textContent = '⚙️ ยังไม่ได้กรอก Firebase Config — เปิดเมนู "⚙️ ตั้งค่า" เพื่อกรอกค่าจริง';
       }
     }
 
@@ -978,51 +993,36 @@
 
       if (!meta) return;
 
-      if (firebaseAuth) {
-        let provider;
-        if (providerKey === 'google') {
-          provider = new GoogleAuthProvider();
-          meta.scopes.forEach(s => provider.addScope(s));
-        } else if (providerKey === 'apple') {
-          provider = new OAuthProvider('apple.com');
-          meta.scopes.forEach(s => provider.addScope(s));
-        } else {
-          provider = new OAuthProvider('microsoft.com');
-          meta.scopes.forEach(s => provider.addScope(s));
-          provider.setCustomParameters({ prompt: 'select_account' });
-        }
-
-        const cred = await signInWithPopup(firebaseAuth, provider);
-        const fbUser = cred.user;
-        return {
-          uid: fbUser.uid,
-          provider: providerKey,
-          username: (fbUser.email || fbUser.uid).split('@')[0],
-          email: fbUser.email || '',
-          fullName: fbUser.displayName || fbUser.email || meta.label,
-          name: fbUser.displayName || fbUser.email || meta.label,
-          photoURL: fbUser.photoURL || '',
-          role: selectedRole || 'นักศึกษา',
-          emoji: meta.emoji,
-          purpose: `เข้าสู่ระบบผ่าน ${meta.label} (Firebase OAuth)`
-        };
-      }
-
-      if (!AUTH_PROVIDERS_CONFIG.demoFallback) {
+      if (!firebaseAuth) {
         throw new Error('กรุณาตั้งค่า Firebase Config ก่อนใช้งาน OAuth');
       }
 
+      let provider;
+      if (providerKey === 'google') {
+        provider = new GoogleAuthProvider();
+        meta.scopes.forEach(s => provider.addScope(s));
+      } else if (providerKey === 'apple') {
+        provider = new OAuthProvider('apple.com');
+        meta.scopes.forEach(s => provider.addScope(s));
+      } else {
+        provider = new OAuthProvider('microsoft.com');
+        meta.scopes.forEach(s => provider.addScope(s));
+        provider.setCustomParameters({ prompt: 'select_account' });
+      }
+
+      const cred = await signInWithPopup(firebaseAuth, provider);
+      const fbUser = cred.user;
       return {
-        uid: `local_${providerKey}_${Date.now()}`,
+        uid: fbUser.uid,
         provider: providerKey,
-        username: `${providerKey}_user`,
-        email: '',
-        fullName: `${meta.label} Account`,
-        name: `${meta.label} Account`,
-        photoURL: '',
+        username: (fbUser.email || fbUser.uid).split('@')[0],
+        email: fbUser.email || '',
+        fullName: fbUser.displayName || fbUser.email || meta.label,
+        name: fbUser.displayName || fbUser.email || meta.label,
+        photoURL: fbUser.photoURL || '',
         role: selectedRole || 'นักศึกษา',
         emoji: meta.emoji,
-        purpose: `เข้าสู่ระบบผ่าน ${meta.label} (โหมดรอตั้งค่า Firebase)`
+        purpose: `เข้าสู่ระบบผ่าน ${meta.label} (Firebase OAuth)`
       };
     };
 
@@ -1097,7 +1097,15 @@
       return loadJson(SHEETS_CFG_KEY, {
         sheetsUrl: '',
         autoSync: true,
-        firebase: { apiKey: '', authDomain: '', projectId: '', appId: '' }
+        firebase: {
+          apiKey: 'AIzaSyD3pp53cLGOut2etNYy8ykmt96Z8HVntP0',
+          authDomain: 'ca-lab-bba4e.firebaseapp.com',
+          projectId: 'ca-lab-bba4e',
+          storageBucket: 'ca-lab-bba4e.firebasestorage.app',
+          messagingSenderId: '40558372973',
+          appId: '1:40558372973:web:8caf349eb240c6674d3764',
+          measurementId: 'G-6611D4D95J'
+        }
       });
     }
     function openSettingsModal() {
@@ -1119,6 +1127,7 @@
     }
     async function saveBackendSettings(e) {
       e.preventDefault();
+      const prev = getBackendConfig();
       const cfg = {
         sheetsUrl: document.getElementById('cfgSheetsUrl').value.trim(),
         autoSync: document.getElementById('cfgAutoSync').checked,
@@ -1126,7 +1135,10 @@
           apiKey: document.getElementById('cfgFbApiKey').value.trim(),
           authDomain: document.getElementById('cfgFbAuthDomain').value.trim(),
           projectId: document.getElementById('cfgFbProjectId').value.trim(),
-          appId: document.getElementById('cfgFbAppId').value.trim()
+          storageBucket: prev.firebase?.storageBucket || 'ca-lab-bba4e.firebasestorage.app',
+          messagingSenderId: prev.firebase?.messagingSenderId || '40558372973',
+          appId: document.getElementById('cfgFbAppId').value.trim(),
+          measurementId: prev.firebase?.measurementId || 'G-6611D4D95J'
         }
       };
       saveJson(SHEETS_CFG_KEY, cfg);
