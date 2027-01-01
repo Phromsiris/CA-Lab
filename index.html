@@ -63,7 +63,7 @@
       position: relative;
       width: 248px;
       height: 438px;
-      overflow: hidden;
+      overflow: visible;
       padding: 18px 0;
       -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.45) 14%, #000 32%, #000 68%, rgba(0,0,0,0.45) 86%, transparent 100%);
       mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.45) 14%, #000 32%, #000 68%, rgba(0,0,0,0.45) 86%, transparent 100%);
@@ -92,7 +92,7 @@
       --pigeon-x: 0px;
       --pigeon-y: 0px;
       position: relative;
-      z-index: 60;
+      z-index: 120;
       width: 100%;
       height: 436px;
       flex: 0 0 436px;
@@ -106,15 +106,15 @@
     .pigeon-stage-box:hover #pigeonBotImg:not([data-pigeon-mode="sleep"]) {
       --pigeon-scale: var(--pigeon-hover-scale);
     }
-    .pigeon-sprite-wrap { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; animation: pigeonBreathe 3.2s ease-in-out infinite; }
+    .pigeon-sprite-wrap { position: relative; z-index: 130; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; overflow: visible; animation: pigeonBreathe 3.2s ease-in-out infinite; }
     .pigeon-sprite-wrap.is-sleeping { animation: pigeonBreathe 4.2s ease-in-out infinite; }
     .pigeon-sprite-wrap.is-sleep-transition #pigeonBotImg { opacity: 0.82; filter: blur(0.8px); }
-    .pigeon-sprite-wrap.is-flapping-zoom { animation: none !important; z-index: 95; }
+    .pigeon-sprite-wrap.is-flapping-zoom { animation: none !important; z-index: 150; }
     .pigeon-sprite-wrap.is-flapping-zoom #pigeonBotImg { animation: pigeonFlapInPlace 0.92s ease-in-out 1 forwards !important; filter: drop-shadow(0 0 22px rgba(250, 204, 21, 0.68)); }
 
     #pigeonBotImg {
       position: relative;
-      z-index: 100;
+      z-index: 160;
       width: 100%;
       height: 100%;
       max-width: 396px;
@@ -123,6 +123,7 @@
       object-position: center center;
       transform-origin: center center;
       display: block;
+      overflow: visible;
       transform: translate3d(var(--pigeon-x, 0px), var(--pigeon-y, 0px), 0) scale(var(--pigeon-scale, 1.48));
       transition: transform 0.22s ease, opacity 0.28s ease, filter 0.28s ease;
     }
@@ -132,16 +133,32 @@
     #pigeonBotImg[data-pigeon-mode="fly"]   { --pigeon-x: 0px; --pigeon-y: -2px; --pigeon-scale: 1.48; --pigeon-hover-scale: 1.54; }
 
     .pigeon-panel {
+      position: relative;
+      z-index: 25;
       background: linear-gradient(180deg, rgba(46, 16, 101, 0.58) 0%, rgba(76, 29, 149, 0.42) 100%);
       border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 130px 28px 28px 130px;
       height: 580px;
+      min-height: 580px;
+      max-height: 580px;
       width: 100%;
       max-width: 420px;
       margin-left: auto;
-      overflow: hidden;
+      overflow: visible;
+    }
+    @media (max-width: 1023px) {
+      .pigeon-panel {
+        border-radius: 28px;
+        height: 560px;
+        min-height: 560px;
+        max-height: 560px;
+        max-width: 100%;
+        margin-left: 0;
+      }
     }
     #heroSpeechBubble {
+      position: relative;
+      z-index: 45;
       width: 290px;
       max-width: 290px;
       min-width: 290px;
@@ -151,9 +168,10 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+      transform: translateX(10px);
       transition: opacity 0.28s ease, transform 0.28s ease;
     }
-    #heroSpeechBubble.is-fading { opacity: 0; transform: translateY(-4px); }
+    #heroSpeechBubble.is-fading { opacity: 0; transform: translate3d(10px, -4px, 0); }
     .feather-particle { position: fixed; pointer-events: none; z-index: 9999; will-change: transform, opacity; filter: drop-shadow(0 4px 10px rgba(30, 10, 65, 0.22)); }
     .upload-dropzone { border: 1.5px dashed #C4B5FD; border-radius: 1rem; padding: 0.75rem; text-align: center; cursor: pointer; }
     .upload-dropzone.is-selected { border-style: solid; border-color: #7C3AED; background-color: #EDE9FE; }
@@ -257,22 +275,22 @@
           </div>
         </div>
 
-        <div class="lg:col-span-3 flex flex-col items-center justify-center relative py-2">
-          <button type="button" onclick="stepEmblemCarousel(-1)" class="w-8 h-8 rounded-full bg-white/15 text-white text-xs mb-1.5">▲</button>
+        <div class="lg:col-span-3 flex flex-col items-center justify-center relative z-30 py-2 overflow-visible">
+          <button type="button" onclick="stepEmblemCarousel(-1)" class="w-8 h-8 rounded-full bg-white/15 text-white text-xs mb-1.5 z-40">▲</button>
           <div id="emblemCarouselStage" class="emblem-stage select-none"></div>
-          <button type="button" onclick="stepEmblemCarousel(1)" class="w-8 h-8 rounded-full bg-white/15 text-white text-xs mt-1.5">▼</button>
-          <button type="button" id="emblemActivePill" onclick="openActiveCarouselDiscipline()" class="mt-2.5 px-3.5 py-1.5 rounded-full bg-white text-primaryDark text-[11px] font-bold shadow-md">📖 การเล่าเรื่อง • 1 / 7</button>
+          <button type="button" onclick="stepEmblemCarousel(1)" class="w-8 h-8 rounded-full bg-white/15 text-white text-xs mt-1.5 z-40">▼</button>
+          <button type="button" id="emblemActivePill" onclick="openActiveCarouselDiscipline()" class="mt-2.5 px-3.5 py-1.5 rounded-full bg-white text-primaryDark text-[11px] font-bold shadow-md z-40">📖 การเล่าเรื่อง • 1 / 7</button>
         </div>
 
-        <div class="lg:col-span-4 pigeon-panel p-5 flex flex-col items-center justify-between gap-2">
-          <button type="button" onclick="openAiChat()" class="text-xs font-bold px-4 py-1 rounded-full bg-white/15 border border-white/20 text-white shrink-0">พิราบแชทบอท</button>
+        <div class="lg:col-span-4 pigeon-panel p-5 flex flex-col items-center justify-between gap-2 group">
+          <button type="button" onclick="openAiChat()" class="relative z-40 text-xs font-bold px-4 py-1 rounded-full bg-white/15 border border-white/20 text-white shrink-0 translate-x-[10px]">พิราบแชทบอท</button>
           <div id="heroSpeechBubble" onclick="openAiChat()" class="cursor-pointer w-[290px] max-w-[290px] px-4 py-1.5 rounded-2xl bg-white text-primaryDark text-xs font-semibold text-center shadow-md truncate">สวัสดี! พิราบแชทบอทพร้อมช่วยแล้ว ✨</div>
           <div class="pigeon-stage-box select-none cursor-pointer" onmousedown="startPigeonClickFeatherStream(event)" onmouseup="stopPigeonClickFeatherStream()" onmouseleave="stopPigeonClickFeatherStream()" onclick="handlePigeonStageClick(event)">
             <div id="pigeonSpriteWrap" class="pigeon-sprite-wrap">
               <img id="pigeonBotImg" src="" alt="" data-pigeon-mode="gaze" class="select-none pointer-events-none" />
             </div>
           </div>
-          <button type="button" onclick="openAiChat()" class="w-full max-w-[245px] py-2 px-4 rounded-full bg-gradient-to-r from-[#8B5CF6] to-[#F472B6] text-white font-bold text-xs shadow-md shrink-0">💬 เปิดแชทกับพิราบ AI</button>
+          <button type="button" onclick="openAiChat()" class="relative z-50 w-full max-w-[245px] py-2 px-4 rounded-full bg-gradient-to-r from-[#8B5CF6] to-[#F472B6] text-white font-bold text-xs shadow-md shrink-0 translate-x-[10px]">💬 เปิดแชทกับพิราบ AI</button>
         </div>
       </div>
     </section>
@@ -509,7 +527,8 @@
     const cfg = (() => { try { return JSON.parse(localStorage.getItem('calab_sheets_config_v1') || '{}'); } catch (_) { return {}; } })();
     const fbCfg = cfg.firebase || { apiKey: 'AIzaSyD3pp53cLGOut2etNYy8ykmt96Z8HVntP0', authDomain: 'ca-lab-bba4e.firebaseapp.com', projectId: 'ca-lab-bba4e', appId: '1:40558372973:web:8caf349eb240c6674d3764' };
     const auth = getAuth(initializeApp(fbCfg));
-    oauthProviderStatus.textContent = '🟢 พร้อมล็อกอินผ่าน Google (Gmail) และ Outlook (Microsoft)';
+    const statusEl = document.getElementById('oauthProviderStatus');
+    if (statusEl) statusEl.textContent = '🟢 พร้อมล็อกอินผ่าน Google (Gmail) และ Outlook (Microsoft)';
     window.getFirebaseCurrentUserEmail = () => (auth?.currentUser?.email || '').trim().toLowerCase();
     window.signInWithProviderOAuth = async (providerKey, selectedRole) => {
       const provider = providerKey === 'google' ? new GoogleAuthProvider() : new OAuthProvider('microsoft.com');
@@ -523,7 +542,7 @@
 
   <script>
     const GH_BASE = 'https://raw.githubusercontent.com/Phromsiris/CA-Lab/main';
-    const DEFAULT_SHEETS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbxjoMjcEWmXtymEht0M5_sIHx9llkHamNPEgGbpf3UWDUSC-YMv4thGwlJiZjovgw5ZOQ/exec';
+    const DEFAULT_SHEETS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbx3hFG7KB57WHMrHrXBtVIx_uNn5b3M8HCX6qKiL1ucEMWSZ0KDR7Zs9gqMkzSN3jxn1A/exec';
     const SHEETS_CFG_KEY = 'calab_sheets_config_v1', PROGRESS_KEY = 'calab_progress_v1', SPEAKERS_KEY = 'calab_speakers_v1', LOGIN_LOGS_KEY = 'calab_login_logs_v1';
     const LOCKED_OAUTH_PROVIDERS = new Set(['google', 'outlook']);
     const STORAGE_KEYS = { users: 'calab_users_v1', session: 'calab_session_v1', metrics: 'calab_metrics_v1', lessons: 'calab_lessons_v1', schedules: 'calab_schedules_v1', events: 'calab_events_v1', feedbacks: 'calab_feedbacks_v1', attendance: 'calab_attendance_v1', sharedFiles: 'calab_live_files_v1', chatLogs: 'calab_live_chat_v1' };
@@ -596,7 +615,9 @@
       try { await window.signOutFirebaseOAuth(); } catch (_) {}
       const revoked = currentUser; currentUser = null; localStorage.removeItem(STORAGE_KEYS.session);
       if (revoked) { usersRegistry = usersRegistry.filter(u => !((revoked.email && String(u.email || '').toLowerCase() === String(revoked.email).toLowerCase()) || (u.provider === revoked.provider && u.username === revoked.username))); saveJson(STORAGE_KEYS.users, usersRegistry); }
-      authNavBtn.classList.remove('hidden'); userProfilePill.classList.add('hidden'); navigateHome(); alert(reasonMsg);
+      document.getElementById('authNavBtn')?.classList.remove('hidden');
+      document.getElementById('userProfilePill')?.classList.add('hidden');
+      navigateHome(); alert(reasonMsg);
     }
 
     let cropImg = null, cropZoom = 1, cropOffsetX = 0, cropOffsetY = 0, cropDragging = false, cropLastX = 0, cropLastY = 0;
@@ -653,7 +674,8 @@
     function playSleepSequence() {
       const wrap = document.getElementById('pigeonSpriteWrap');
       const img = document.getElementById('pigeonBotImg');
-      if (!img || isFlapping || !aiChatWindow.classList.contains('hidden') || isSleeping || isSleepSequenceRunning) return;
+      const chatWin = document.getElementById('aiChatWindow');
+      if (!img || isFlapping || (chatWin && !chatWin.classList.contains('hidden')) || isSleeping || isSleepSequenceRunning) return;
       isSleepSequenceRunning = true; let idx = 0;
       wrap?.classList.add('is-sleeping', 'is-sleep-transition');
       setPigeonMode('sleep', SLEEP_FRAMES[0]);
