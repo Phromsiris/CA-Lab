@@ -789,7 +789,7 @@
       </div>
     </div>
   </div>
-  <div id="floatingPigeonWidget" class="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-3"><div id="aiChatWindow" class="hidden w-[340px] h-[420px] bg-white rounded-3xl border border-bordergray shadow-chat flex flex-col overflow-hidden"><div class="bg-gradient-to-r from-primary to-accent p-4 text-white flex justify-between"><span class="font-bold text-sm">พิราบแชทบอท</span><button onclick="toggleAiChat()">✕</button></div><div id="aiChatMessages" class="flex-1 p-4 overflow-y-auto space-y-2 text-xs"><div class="bg-canvas p-3 rounded-2xl">สวัสดีครับ!</div></div><form onsubmit="handleAiChatSubmit(event)" class="p-3 border-t flex gap-2"><input id="aiChatInput" class="flex-1 px-3 py-2 rounded-full bg-canvas border text-xs" /><button class="px-3 rounded-full bg-primary text-white text-xs">➤</button></form></div><button onclick="toggleAiChat()" class="w-16 h-16 rounded-full bg-gradient-to-br from-primary to-accent text-white shadow-hover border-4 border-white overflow-hidden p-1.5"><img class="js-bird-icon w-full h-full object-contain" alt="" /></button></div>
+  <div id="floatingPigeonWidget" class="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-3"><div id="aiChatWindow" class="hidden w-[340px] h-[420px] bg-white rounded-3xl border border-bordergray shadow-chat flex flex-col overflow-hidden"><div class="bg-gradient-to-r from-primary to-accent p-4 text-white flex items-center justify-between gap-2"><span class="font-bold text-sm">พิราบแชทบอท</span><div class="flex items-center gap-2"><button type="button" onclick="toggleAiChat()">✕</button></div></div><div id="aiChatMessages" class="flex-1 p-4 overflow-y-auto space-y-2 text-xs"><div class="bg-canvas p-3 rounded-2xl">สวัสดีครับ!</div></div><form onsubmit="handleAiChatSubmit(event)" class="p-3 border-t flex gap-2"><input id="aiChatInput" class="flex-1 px-3 py-2 rounded-full bg-canvas border text-xs" /><button class="px-3 rounded-full bg-primary text-white text-xs">➤</button></form></div><button onclick="toggleAiChat()" class="w-16 h-16 rounded-full bg-gradient-to-br from-primary to-accent text-white shadow-hover border-4 border-white overflow-hidden p-1.5"><img class="js-bird-icon w-full h-full object-contain" alt="" /></button></div>
   <section id="feedbackSection" class="mt-12 bg-white border-t border-bordergray"><div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-6"><h2 class="text-2xl font-bold text-center">💬 ความคิดเห็นและข้อเสนอแนะเกี่ยวกับเว็บไซต์</h2><form onsubmit="submitSiteFeedback(event)" class="bg-canvas rounded-3xl p-5 border border-bordergray space-y-3"><textarea id="feedbackInput" rows="2" required placeholder="แสดงความคิดเห็น..." class="w-full px-4 py-3 rounded-2xl bg-white border border-bordergray text-sm"></textarea><div class="flex justify-end"><button type="submit" class="px-6 py-2.5 rounded-full bg-gradient-to-r from-primary to-accent text-white text-xs font-bold">ส่งความคิดเห็น</button></div></form><div id="feedbackList" class="space-y-4"></div></div></section>
   <footer class="bg-white border-t border-bordergray"><div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row justify-between gap-2 text-xs text-muted"><div><b class="text-primary">CA-Lab</b> • คลังความรู้และสื่อสร้างสรรค์ด้านนิเทศศาสตร์ มหาวิทยาลัยหาดใหญ่</div><div>รองรับทั้งบทเรียน วิดีโอสอน ห้องเรียนสด พจนานุกรม โซนดาวน์โหลดไฟล์ และผู้ช่วย AI</div></div></footer>
 
@@ -814,7 +814,7 @@
 
   <script>
     const GH_BASE = 'https://raw.githubusercontent.com/Phromsiris/CA-Lab/main';
-    const DEFAULT_SHEETS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbx3hFG7KB57WHMrHrXBtVIx_uNn5b3M8HCX6qKiL1ucEMWSZ0KDR7Zs9gqMkzSN3jxn1A/exec';
+    const DEFAULT_SHEETS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbyGeRhsRV-kygp4AWAevJjpjEy9eb9ksv7ZF1dB_qrJWUMKj1a912x_B5ZiUQHyaSrE9g/exec';
     const SHEETS_CFG_KEY = 'calab_sheets_config_v1', PROGRESS_KEY = 'calab_progress_v1', SPEAKERS_KEY = 'calab_speakers_v1', LOGIN_LOGS_KEY = 'calab_login_logs_v1';
     const LOCKED_OAUTH_PROVIDERS = new Set(['google', 'outlook']);
     const STORAGE_KEYS = { users: 'calab_users_v1', session: 'calab_session_v1', metrics: 'calab_metrics_v1', lessons: 'calab_lessons_v1', schedules: 'calab_schedules_v1', events: 'calab_events_v1', feedbacks: 'calab_feedbacks_v1', attendance: 'calab_attendance_v1', sharedFiles: 'calab_live_files_v1', chatLogs: 'calab_live_chat_v1' };
@@ -1374,48 +1374,48 @@
     function updateHeroLessonCount() { heroLessonCount.textContent = `${DISCIPLINES.reduce((s, d) => s + (disciplineLessons[d.id] || []).length, 0)} บทเรียน`; }
     function toggleAiChat() { aiChatWindow.classList.toggle('hidden'); if (!aiChatWindow.classList.contains('hidden')) wakePigeonFromSleep(); else scheduleSleepAfterIdle(); }
     function openAiChat() { aiChatWindow.classList.remove('hidden'); wakePigeonFromSleep(); }
-    function handleAiChatSubmit(e) { e.preventDefault(); const t = aiChatInput.value.trim(); if (!t) return; aiChatInput.value = ''; aiChatMessages.innerHTML += `<div class="text-right"><span class="inline-block bg-primary text-white px-3 py-2 rounded-2xl">${t}</span></div>`; }
-    function openContactModal() { contactModal.classList.remove('hidden'); }
-    function closeContactModal() { contactModal.classList.add('hidden'); }
-    function handleGlobalSearch(q) { const s = q.trim().toLowerCase(); clearSearchBtn.classList.toggle('hidden', !s); if (!s) return clearGlobalSearch(); hideAllMainViews(); searchResultsSection.classList.remove('hidden'); searchQueryLabel.textContent = q; const m = DISCIPLINES.filter(d => d.name.toLowerCase().includes(s) || d.engName.toLowerCase().includes(s)); searchCountLabel.textContent = m.length; searchResultsGrid.innerHTML = m.map(d => `<div onclick="triggerDisciplineSelection('${d.id}')" class="cursor-pointer bg-white rounded-3xl p-5 border"><b>${d.emoji} ${d.name}</b></div>`).join(''); }
-    function clearGlobalSearch() { globalSearchInput.value = ''; clearSearchBtn.classList.add('hidden'); searchResultsSection.classList.add('hidden'); homeView.classList.remove('hidden'); }
-    function openGlossaryView() { currentDiscipline = null; hideAllMainViews(); glossaryView.classList.remove('hidden'); glossaryCountBadge.textContent = '1 คำ'; glossaryTableBody.innerHTML = '<tr><td class="p-4 font-bold">Storytelling</td><td class="p-4">การเล่าเรื่อง</td><td class="p-4">Storytelling</td><td class="p-4">ศิลปะการร้อยเรียงเรื่องราว</td></tr>'; renderDisciplineTabBar(); renderFeedbackList(); }
-    function renderFeedbackList() { const isAdmin = currentUser?.role === 'อาจารย์'; feedbackList.innerHTML = siteFeedbacks.length ? siteFeedbacks.map(fb => `<div class="bg-canvas rounded-3xl border p-5 space-y-2"><div class="flex gap-2"><b>${fb.author}</b><span class="text-[10px] px-2 py-0.5 rounded-full bg-primaryLight">${fb.role}</span></div><p class="text-sm">${fb.text}</p>${fb.reply ? `<div class="p-3 rounded-2xl bg-white border text-xs"><b>🛡️ แอดมิน:</b> ${fb.reply}</div>` : isAdmin ? `<form onsubmit="replySiteFeedback(event,${fb.id})" class="flex gap-2"><input id="rep_${fb.id}" required class="flex-1 px-3 py-2 rounded-full bg-white border text-xs" /><button class="px-4 py-2 rounded-full bg-primary text-white text-xs font-bold">ตอบกลับ</button></form>` : ''}</div>`).join('') : '<div class="text-center text-muted text-sm">ยังไม่มีความคิดเห็น</div>'; }
-    async function submitSiteFeedback(e) { e.preventDefault(); if (!currentUser) return openAuthModal('login'); const fb = { id: Date.now(), author: currentUser.fullName, role: currentUser.role, text: feedbackInput.value.trim(), reply: '' }; siteFeedbacks.unshift(fb); saveJson(STORAGE_KEYS.feedbacks, siteFeedbacks); await syncTabRecordToSheets('feedbacks', String(fb.id), fb); feedbackInput.value = ''; renderFeedbackList(); }
-    async function replySiteFeedback(e, id) { e.preventDefault(); const fb = siteFeedbacks.find(x => x.id === id); if (!fb) return; fb.reply = document.getElementById(`rep_${id}`).value.trim(); saveJson(STORAGE_KEYS.feedbacks, siteFeedbacks); await syncTabRecordToSheets('feedbacks', String(fb.id), fb); renderFeedbackList(); }
+    const PIGEON_APPS_SCRIPT_URL = DEFAULT_SHEETS_WEBAPP_URL;
+    const pigeonChatHistory = [];
 
-    
-    function applyViewportAutoScale() {
-      const vw = window.innerWidth || document.documentElement.clientWidth || 1280;
-      const root = document.documentElement;
-      const scale = vw < 1280 ? Math.max(0.62, Math.min(1, vw / 1280)) : 1;
-      if ('zoom' in root.style) {
-        root.style.zoom = scale < 1 ? String(scale.toFixed(3)) : '';
-      } else {
-        root.style.fontSize = scale < 1 ? `${(scale * 16).toFixed(2)}px` : '';
+    async function askAppsScriptPigeon(userText) {
+      const res = await fetch(PIGEON_APPS_SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'pigeonChat',
+          message: userText,
+          history: pigeonChatHistory.slice(-6),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || `HTTP ${res.status}`);
       }
-      const scrollAnchor = document.getElementById('heroScrollAnchor');
-      if (scrollAnchor) {
-        if (vw < 1024) {
-          scrollAnchor.style.left = '34%';
-          scrollAnchor.style.width = `${Math.max(76, Math.min(130, vw * 0.14)).toFixed(0)}px`;
-        } else {
-          scrollAnchor.style.left = '31.8%';
-          scrollAnchor.style.width = '256px';
-        }
+      return data.reply;
+    }
+
+    async function handleAiChatSubmit(e) {
+      e.preventDefault();
+      const t = aiChatInput.value.trim();
+      if (!t) return;
+      aiChatInput.value = '';
+      aiChatMessages.innerHTML += `<div class="text-right"><span class="inline-block bg-primary text-white px-3 py-2 rounded-2xl">${t}</span></div>`;
+      pigeonChatHistory.push({ role: 'user', text: t });
+
+      const typingId = 'pigeonTyping_' + Date.now();
+      aiChatMessages.innerHTML += `<div id="${typingId}" class="bg-canvas border border-bordergray px-3 py-2 rounded-2xl text-muted">พิราบกำลังคิด...</div>`;
+      aiChatMessages.scrollTop = aiChatMessages.scrollHeight;
+
+      try {
+        const reply = await askAppsScriptPigeon(t);
+        pigeonChatHistory.push({ role: 'model', text: reply });
+        const typingEl = document.getElementById(typingId);
+        if (typingEl) typingEl.outerHTML = `<div class="bg-primaryLight/60 text-ink px-3 py-2 rounded-2xl whitespace-pre-wrap">${reply}</div>`;
+      } catch (err) {
+        const typingEl = document.getElementById(typingId);
+        if (typingEl) typingEl.outerHTML = `<div class="bg-red-50 border border-red-200 text-red-700 px-3 py-2 rounded-2xl">เรียก Apps Script ไม่สำเร็จ: ${err.message}</div>`;
       }
-      const heroGrid = document.querySelector('.hero-unified .grid');
-      if (heroGrid) {
-        if (vw < 1024) {
-          heroGrid.style.gridTemplateColumns = 'repeat(3, minmax(0, 1fr))';
-          heroGrid.style.alignItems = 'start';
-          heroGrid.style.gap = '0.75rem';
-        } else {
-          heroGrid.style.gridTemplateColumns = '';
-          heroGrid.style.alignItems = '';
-          heroGrid.style.gap = '';
-        }
-      }
+      aiChatMessages.scrollTop = aiChatMessages.scrollHeight;
     }
     window.addEventListener('resize', () => { clearTimeout(window.__caScaleTimer); window.__caScaleTimer = setTimeout(applyViewportAutoScale, 60); });
 
