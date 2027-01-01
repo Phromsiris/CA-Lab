@@ -79,27 +79,58 @@
 
     @keyframes pigeonBreathe { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-3px); } }
     @keyframes pigeonFlapInPlace {
-      0%   { transform: translate3d(var(--pigeon-x, 0px), var(--pigeon-y, -6px), 0) scale(var(--pigeon-scale, 1.32)); }
-      25%  { transform: translate3d(var(--pigeon-x, 0px), calc(var(--pigeon-y, -6px) - 8px), 0) scale(calc(var(--pigeon-scale, 1.32) + 0.015)); }
-      50%  { transform: translate3d(var(--pigeon-x, 0px), var(--pigeon-y, -6px), 0) scale(var(--pigeon-scale, 1.32)); }
-      75%  { transform: translate3d(var(--pigeon-x, 0px), calc(var(--pigeon-y, -6px) - 8px), 0) scale(calc(var(--pigeon-scale, 1.32) + 0.015)); }
-      100% { transform: translate3d(var(--pigeon-x, 0px), var(--pigeon-y, -6px), 0) scale(var(--pigeon-scale, 1.32)); }
+      0%   { transform: translate3d(var(--pigeon-x, 0px), var(--pigeon-y, 0px), 0) scale(var(--pigeon-scale, 1.48)); }
+      25%  { transform: translate3d(var(--pigeon-x, 0px), calc(var(--pigeon-y, 0px) - 8px), 0) scale(calc(var(--pigeon-scale, 1.48) + 0.02)); }
+      50%  { transform: translate3d(var(--pigeon-x, 0px), var(--pigeon-y, 0px), 0) scale(var(--pigeon-scale, 1.48)); }
+      75%  { transform: translate3d(var(--pigeon-x, 0px), calc(var(--pigeon-y, 0px) - 8px), 0) scale(calc(var(--pigeon-scale, 1.48) + 0.02)); }
+      100% { transform: translate3d(var(--pigeon-x, 0px), var(--pigeon-y, 0px), 0) scale(var(--pigeon-scale, 1.48)); }
     }
-    @keyframes pigeonSleepWhoosh {
-      0%   { transform: translate3d(0px, -6px, 0) scale(1.32); filter: blur(0px); opacity: 1; }
-      45%  { transform: translate3d(18px, 6px, 0) scale(1.16); filter: blur(2.2px); opacity: 0.72; }
-      100% { transform: translate3d(0px, 4px, 0) scale(1.08); filter: blur(0px); opacity: 1; }
+
+    .pigeon-stage-box {
+      --pigeon-scale: 1.48;
+      --pigeon-hover-scale: 1.54;
+      --pigeon-x: 0px;
+      --pigeon-y: 0px;
+      position: relative;
+      z-index: 60;
+      width: 100%;
+      height: 436px;
+      flex: 0 0 436px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: visible;
+      padding: 18px 14px;
+      box-sizing: border-box;
     }
-    .pigeon-stage-box { --pigeon-scale: 1.32; --pigeon-x: 0px; --pigeon-y: -6px; position: relative; z-index: 60; width: 100%; height: 436px; display: flex; align-items: center; justify-content: center; overflow: visible; }
+    .pigeon-stage-box:hover #pigeonBotImg:not([data-pigeon-mode="sleep"]) {
+      --pigeon-scale: var(--pigeon-hover-scale);
+    }
     .pigeon-sprite-wrap { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; animation: pigeonBreathe 3.2s ease-in-out infinite; }
     .pigeon-sprite-wrap.is-sleeping { animation: pigeonBreathe 4.2s ease-in-out infinite; }
-    .pigeon-sprite-wrap.is-sleep-whoosh #pigeonBotImg { animation: pigeonSleepWhoosh 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .pigeon-sprite-wrap.is-sleep-transition #pigeonBotImg { opacity: 0.82; filter: blur(0.8px); }
     .pigeon-sprite-wrap.is-flapping-zoom { animation: none !important; z-index: 95; }
     .pigeon-sprite-wrap.is-flapping-zoom #pigeonBotImg { animation: pigeonFlapInPlace 0.92s ease-in-out 1 forwards !important; filter: drop-shadow(0 0 22px rgba(250, 204, 21, 0.68)); }
-    #pigeonBotImg { width: 100%; height: 100%; max-width: 400px; max-height: 424px; object-fit: contain; transform-origin: center center; display: block; transition: transform 0.14s ease; }
-    #pigeonBotImg[data-pigeon-mode="sleep"] { transform: translate3d(0px, 4px, 0) scale(1.08); }
-    #pigeonBotImg[data-pigeon-mode="gaze"]  { transform: translate3d(0px, -6px, 0) scale(1.32); }
-    #pigeonBotImg[data-pigeon-mode="flap"]  { transform: translate3d(0px, -10px, 0) scale(1.38); }
+
+    #pigeonBotImg {
+      position: relative;
+      z-index: 100;
+      width: 100%;
+      height: 100%;
+      max-width: 396px;
+      max-height: 400px;
+      object-fit: contain;
+      object-position: center center;
+      transform-origin: center center;
+      display: block;
+      transform: translate3d(var(--pigeon-x, 0px), var(--pigeon-y, 0px), 0) scale(var(--pigeon-scale, 1.48));
+      transition: transform 0.22s ease, opacity 0.28s ease, filter 0.28s ease;
+    }
+    #pigeonBotImg[data-pigeon-mode="gaze"]  { --pigeon-x: 0px; --pigeon-y: 0px; --pigeon-scale: 1.48; --pigeon-hover-scale: 1.54; }
+    #pigeonBotImg[data-pigeon-mode="sleep"] { --pigeon-x: 0px; --pigeon-y: 2px; --pigeon-scale: 1.48; --pigeon-hover-scale: 1.48; }
+    #pigeonBotImg[data-pigeon-mode="flap"]  { --pigeon-x: 0px; --pigeon-y: -4px; --pigeon-scale: 1.52; --pigeon-hover-scale: 1.56; }
+    #pigeonBotImg[data-pigeon-mode="fly"]   { --pigeon-x: 0px; --pigeon-y: -2px; --pigeon-scale: 1.48; --pigeon-hover-scale: 1.54; }
+
     .pigeon-panel {
       background: linear-gradient(180deg, rgba(46, 16, 101, 0.58) 0%, rgba(76, 29, 149, 0.42) 100%);
       border: 1px solid rgba(255, 255, 255, 0.14);
@@ -492,7 +523,7 @@
 
   <script>
     const GH_BASE = 'https://raw.githubusercontent.com/Phromsiris/CA-Lab/main';
-    const DEFAULT_SHEETS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbyhPbWMLmAwhkRaKCMTChGPdJBHut-zzbGfEWMXnTDkNbzjbrGR9Ps4duHw-fOCy51FpA/exec';
+    const DEFAULT_SHEETS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbxjoMjcEWmXtymEht0M5_sIHx9llkHamNPEgGbpf3UWDUSC-YMv4thGwlJiZjovgw5ZOQ/exec';
     const SHEETS_CFG_KEY = 'calab_sheets_config_v1', PROGRESS_KEY = 'calab_progress_v1', SPEAKERS_KEY = 'calab_speakers_v1', LOGIN_LOGS_KEY = 'calab_login_logs_v1';
     const LOCKED_OAUTH_PROVIDERS = new Set(['google', 'outlook']);
     const STORAGE_KEYS = { users: 'calab_users_v1', session: 'calab_session_v1', metrics: 'calab_metrics_v1', lessons: 'calab_lessons_v1', schedules: 'calab_schedules_v1', events: 'calab_events_v1', feedbacks: 'calab_feedbacks_v1', attendance: 'calab_attendance_v1', sharedFiles: 'calab_live_files_v1', chatLogs: 'calab_live_chat_v1' };
@@ -508,6 +539,12 @@
     const GAZE_FRAMES = Array.from({ length: 8 }, (_, i) => `${GH_BASE}/gaze/${i + 1}.png`);
     const FLAP_FRAMES = Array.from({ length: 7 }, (_, i) => `${GH_BASE}/flap/${i + 1}.png`);
     const SLEEP_FRAMES = Array.from({ length: 10 }, (_, i) => `${GH_BASE}/sleep/${i + 1}.png`);
+    const PIGEON_FRAME_CALIBRATION = {
+      gaze:  { scale: 1.48, x: 0, y: 0 },
+      sleep: { scale: 1.48, x: 0, y: 2 },
+      flap:  { scale: 1.52, x: 0, y: -4 },
+      fly:   { scale: 1.48, x: 0, y: -2 }
+    };
     const PIGEON_PROMPTS = [
       'สวัสดี! พิราบแชทบอทพร้อมช่วยแล้ว ✨',
       'อยากเริ่มเรียนศาสตร์ไหน ทักมาถามได้เลย 💬',
@@ -535,10 +572,10 @@
     let liveCamStream = null, liveScreenStream = null, isMicEnabled = false, isLiveSessionActive = true;
     let isFlapping = false, disciplineTransitionLock = false, isSleeping = false, isSleepSequenceRunning = false, sleepIdleTimer = null, sleepFrameTimer = null;
     let currentGazeIndex = 0, lastGazeTs = 0, flapTimer = null, featherTimer = null;
-    const SLEEP_IDLE_DELAY = 3000, SLEEP_FRAME_MS = 140;
+    const SLEEP_IDLE_DELAY = 3000, SLEEP_FRAME_MS = 220;
 
-    function preloadFlapAssets() {
-      FLAP_FRAMES.forEach((url) => { const im = new Image(); im.src = url; });
+    function preloadPigeonAssets() {
+      [...GAZE_FRAMES, ...FLAP_FRAMES, ...SLEEP_FRAMES].forEach((url) => { const im = new Image(); im.src = url; });
     }
 
     function isUserInRemoteMap(usersMap, user) {
@@ -587,11 +624,26 @@
     }
     function resetProfileAvatarToLogo() { if (!currentUser) return; currentUser.photoURL = ''; saveJson(STORAGE_KEYS.session, currentUser); applyUserNavUI(currentUser); renderProfileView(); }
 
+    function applyPigeonFrameScale(mode) {
+      const img = document.getElementById('pigeonBotImg');
+      const stage = document.querySelector('.pigeon-stage-box');
+      const cfg = PIGEON_FRAME_CALIBRATION[mode] || PIGEON_FRAME_CALIBRATION.gaze;
+      if (img) img.dataset.pigeonMode = mode;
+      if (stage) {
+        stage.style.setProperty('--pigeon-scale', String(cfg.scale));
+        stage.style.setProperty('--pigeon-x', `${cfg.x}px`);
+        stage.style.setProperty('--pigeon-y', `${cfg.y}px`);
+      }
+    }
     function setPigeonMode(mode, src) {
       const img = document.getElementById('pigeonBotImg');
       if (!img) return;
-      img.dataset.pigeonMode = mode;
-      if (src && img.src !== src) img.src = src;
+      applyPigeonFrameScale(mode);
+      if (src && img.src !== src) {
+        img.style.opacity = '0.88';
+        img.src = src;
+        requestAnimationFrame(() => { img.style.opacity = '1'; });
+      }
     }
     function clearSleepTimers() {
       if (sleepIdleTimer) { clearTimeout(sleepIdleTimer); sleepIdleTimer = null; }
@@ -600,25 +652,27 @@
     }
     function playSleepSequence() {
       const wrap = document.getElementById('pigeonSpriteWrap');
-      if (isFlapping || !aiChatWindow.classList.contains('hidden') || isSleeping || isSleepSequenceRunning) return;
+      const img = document.getElementById('pigeonBotImg');
+      if (!img || isFlapping || !aiChatWindow.classList.contains('hidden') || isSleeping || isSleepSequenceRunning) return;
       isSleepSequenceRunning = true; let idx = 0;
-      wrap?.classList.add('is-sleeping', 'is-sleep-whoosh');
+      wrap?.classList.add('is-sleeping', 'is-sleep-transition');
       setPigeonMode('sleep', SLEEP_FRAMES[0]);
-      setTimeout(() => wrap?.classList.remove('is-sleep-whoosh'), 450);
+      setTimeout(() => wrap?.classList.remove('is-sleep-transition'), 320);
       sleepFrameTimer = setInterval(() => {
         idx++;
-        if (idx >= SLEEP_FRAMES.length - 1) {
+        if (idx >= SLEEP_FRAMES.length) {
           clearInterval(sleepFrameTimer); sleepFrameTimer = null; isSleepSequenceRunning = false; isSleeping = true;
           setPigeonMode('sleep', SLEEP_FRAMES[SLEEP_FRAMES.length - 1]); return;
         }
-        setPigeonMode('sleep', SLEEP_FRAMES[idx]);
+        applyPigeonFrameScale('sleep');
+        img.src = SLEEP_FRAMES[idx];
       }, SLEEP_FRAME_MS);
     }
     function scheduleSleepAfterIdle() { clearSleepTimers(); sleepIdleTimer = setTimeout(playSleepSequence, SLEEP_IDLE_DELAY); }
     function wakePigeonFromSleep(gazeIdx = currentGazeIndex) {
       const wrap = document.getElementById('pigeonSpriteWrap');
       const wasSleeping = isSleeping; clearSleepTimers(); isSleeping = false;
-      wrap?.classList.remove('is-sleeping', 'is-sleep-whoosh');
+      wrap?.classList.remove('is-sleeping', 'is-sleep-transition');
       if (wasSleeping && !isFlapping) setPigeonMode('gaze', GAZE_FRAMES[gazeIdx]);
       scheduleSleepAfterIdle();
     }
@@ -949,7 +1003,7 @@
     async function replySiteFeedback(e, id) { e.preventDefault(); const fb = siteFeedbacks.find(x => x.id === id); if (!fb) return; fb.reply = document.getElementById(`rep_${id}`).value.trim(); saveJson(STORAGE_KEYS.feedbacks, siteFeedbacks); await syncTabRecordToSheets('feedbacks', String(fb.id), fb); renderFeedbackList(); }
 
     window.addEventListener('DOMContentLoaded', async () => {
-      preloadFlapAssets(); initOAuthEmailGuards(); initCropEvents(); initMouseGaze();
+      preloadPigeonAssets(); initOAuthEmailGuards(); initCropEvents(); initMouseGaze();
       if (!sessionStorage.getItem('calab_session_counted')) { metrics.visits++; saveJson(STORAGE_KEYS.metrics, metrics); sessionStorage.setItem('calab_session_counted', '1'); syncTabRecordToSheets('metrics', 'current', metrics); }
       visitorCounter.textContent = metrics.visits; downloadCounter.textContent = metrics.downloads;
       heroScrollImg.src = `${GH_BASE}/scroll.png`; setPigeonMode('gaze', GAZE_FRAMES[0]);
