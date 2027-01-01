@@ -58,10 +58,25 @@
     }
     .scroll-pendulum { transform-origin: 50% 0%; animation: scrollSwing 5.6s ease-in-out infinite; filter: drop-shadow(0 20px 32px rgba(17, 7, 46, 0.58)); }
     .scroll-pendulum.is-drop-into-discipline { animation: scrollShakeHardThenDrop 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-    .emblem-stage { position: relative; width: 248px; height: 438px; overflow: hidden; padding: 10px 0; }
-    .emblem-item { position: absolute; left: 50%; top: 50%; width: 170px; height: 170px; margin-left: -85px; margin-top: -85px; border-radius: 9999px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+
+    .emblem-stage {
+      position: relative;
+      width: 248px;
+      height: 438px;
+      overflow: hidden;
+      padding: 18px 0;
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.45) 14%, #000 32%, #000 68%, rgba(0,0,0,0.45) 86%, transparent 100%);
+      mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.45) 14%, #000 32%, #000 68%, rgba(0,0,0,0.45) 86%, transparent 100%);
+    }
+    .emblem-item { position: absolute; left: 50%; top: 50%; width: 170px; height: 170px; margin-left: -85px; margin-top: -85px; border-radius: 9999px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: filter 0.25s ease; }
     .emblem-item-ring { width: 100%; height: 100%; border-radius: 9999px; padding: 3.5px; background: linear-gradient(145deg, rgba(253,224,71,0.92), rgba(217,119,6,0.72)); overflow: hidden; }
+    .emblem-item.is-active .emblem-item-ring {
+      padding: 4.5px;
+      background: linear-gradient(145deg, #FEF08A, #F59E0B, #F472B6);
+      box-shadow: 0 22px 48px rgba(15, 6, 40, 0.58), 0 0 30px rgba(250, 204, 21, 0.92);
+    }
     .emblem-item-ring img { width: 100%; height: 100%; border-radius: 9999px; object-fit: cover; background: #fff; display: block; }
+
     @keyframes pigeonBreathe { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-3px); } }
     @keyframes pigeonFlapInPlace {
       0%   { transform: translate3d(var(--pigeon-x, 0px), var(--pigeon-y, -6px), 0) scale(var(--pigeon-scale, 1.32)); }
@@ -72,6 +87,7 @@
     }
     .pigeon-stage-box { --pigeon-scale: 1.32; --pigeon-x: 0px; --pigeon-y: -6px; position: relative; z-index: 60; width: 100%; height: 436px; display: flex; align-items: center; justify-content: center; overflow: visible; }
     .pigeon-sprite-wrap { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; animation: pigeonBreathe 3.2s ease-in-out infinite; }
+    .pigeon-sprite-wrap.is-sleeping { animation: pigeonBreathe 4.2s ease-in-out infinite; }
     .pigeon-sprite-wrap.is-flapping-zoom { animation: none !important; z-index: 95; }
     .pigeon-sprite-wrap.is-flapping-zoom #pigeonBotImg { animation: pigeonFlapInPlace 0.92s ease-in-out 1 forwards !important; filter: drop-shadow(0 0 22px rgba(250, 204, 21, 0.68)); }
     #pigeonBotImg { width: 100%; height: 100%; max-width: 400px; max-height: 424px; object-fit: contain; transform-origin: center center; display: block; transition: transform 0.08s linear; }
@@ -79,6 +95,8 @@
     #pigeonBotImg[data-pigeon-mode="gaze"]  { transform: translate3d(0px, -6px, 0) scale(1.32); }
     #pigeonBotImg[data-pigeon-mode="flap"]  { transform: translate3d(0px, -10px, 0) scale(1.38); }
     .pigeon-panel { background: linear-gradient(180deg, rgba(46, 16, 101, 0.58) 0%, rgba(76, 29, 149, 0.42) 100%); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 130px 28px 28px 130px; height: 580px; width: 100%; max-width: 420px; margin-left: auto; overflow: visible; }
+    #heroSpeechBubble { transition: opacity 0.28s ease, transform 0.28s ease; }
+    #heroSpeechBubble.is-fading { opacity: 0; transform: translateY(-4px); }
     .feather-particle { position: fixed; pointer-events: none; z-index: 9999; will-change: transform, opacity; filter: drop-shadow(0 4px 10px rgba(30, 10, 65, 0.22)); }
     .upload-dropzone { border: 1.5px dashed #C4B5FD; border-radius: 1rem; padding: 0.75rem; text-align: center; cursor: pointer; }
     .upload-dropzone.is-selected { border-style: solid; border-color: #7C3AED; background-color: #EDE9FE; }
@@ -443,7 +461,7 @@
 
   <script>
     const GH_BASE = 'https://raw.githubusercontent.com/Phromsiris/CA-Lab/main';
-    const DEFAULT_SHEETS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbyVokcp-ao-NJro4F012SY14OPYbMDRIEMANi8CCxOXDBHZykiSbu4PRPHBUECTVRAWEA/exec';
+    const DEFAULT_SHEETS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbyR0dVkwG2tHc9FvvHYICVBZFaKsiVtTLE0Jsx_1Zv7WhhlfDpT0gK--krw5BVdG9Gs8A/exec';
     const SHEETS_CFG_KEY = 'calab_sheets_config_v1', PROGRESS_KEY = 'calab_progress_v1', SPEAKERS_KEY = 'calab_speakers_v1', LOGIN_LOGS_KEY = 'calab_login_logs_v1';
     const LOCKED_OAUTH_PROVIDERS = new Set(['google', 'outlook']);
     const STORAGE_KEYS = { users: 'calab_users_v1', session: 'calab_session_v1', metrics: 'calab_metrics_v1', lessons: 'calab_lessons_v1', schedules: 'calab_schedules_v1', events: 'calab_events_v1', feedbacks: 'calab_feedbacks_v1', attendance: 'calab_attendance_v1', sharedFiles: 'calab_live_files_v1', chatLogs: 'calab_live_chat_v1' };
@@ -458,6 +476,19 @@
     ];
     const GAZE_FRAMES = Array.from({ length: 8 }, (_, i) => `${GH_BASE}/gaze/${i + 1}.png`);
     const FLAP_FRAMES = Array.from({ length: 7 }, (_, i) => `${GH_BASE}/flap/${i + 1}.png`);
+    const SLEEP_FRAMES = Array.from({ length: 10 }, (_, i) => `${GH_BASE}/sleep/${i + 1}.png`);
+    const PIGEON_PROMPTS = [
+      'สวัสดี! พิราบแชทบอทพร้อมช่วยแล้ว ✨',
+      'อยากเริ่มเรียนศาสตร์ไหน ทักมาถามได้เลย 💬',
+      'ติดตรงเขียนบทหรือเล่าเรื่อง? มาคุยกันนะ ✍️',
+      'ลองแวะดูเทคนิคกราฟิก & แอนิเมชันไหม 🎨',
+      'มีคำศัพท์นิเทศฯ ที่สงสัย ให้ช่วยแปลไหม 📖',
+      'กำลังตัดต่อหรือจัดแสง? ถามพิราบ AI ได้เลย 🎬',
+      'อยากได้ไอเดียทำพอดแคสต์หรือเสียงประกอบไหม 🎧',
+      'ปรึกษาเรื่อง PR และปั้นแบรนด์กันเถอะ 📢',
+      'กดเลือกศาสตร์ด้านบน แล้วมาลุยพร้อมกันนะ 🚀',
+      'พร้อมติวเข้มหรือยัง? คลิกแชทได้เลย 🕊️'
+    ];
     const cardLatestIdx = {};
 
     const loadJson = (k, f) => { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : f; } catch (_) { return f; } };
@@ -471,7 +502,9 @@
     let learningProgress = loadJson(PROGRESS_KEY, {}), speakerRegistrations = loadJson(SPEAKERS_KEY, {}), teachingSchedules = loadJson(STORAGE_KEYS.schedules, []), liveEvents = loadJson(STORAGE_KEYS.events, []), liveAttendance = loadJson(STORAGE_KEYS.attendance, []), liveSharedFiles = loadJson(STORAGE_KEYS.sharedFiles, []), liveChatLogs = loadJson(STORAGE_KEYS.chatLogs, []), siteFeedbacks = loadJson(STORAGE_KEYS.feedbacks, []);
     let authMode = 'login', pendingOAuthUser = null, currentDiscipline = null, selectedUploadKind = 'วิดีโอสอน', pickedUploadFileName = '';
     let liveCamStream = null, liveScreenStream = null, isMicEnabled = false, isLiveSessionActive = true;
-    let isFlapping = false, currentGazeIndex = 0, lastGazeTs = 0, flapTimer = null, featherTimer = null;
+    let isFlapping = false, isSleeping = false, isSleepSequenceRunning = false, sleepIdleTimer = null, sleepFrameTimer = null;
+    let currentGazeIndex = 0, lastGazeTs = 0, flapTimer = null, featherTimer = null;
+    const SLEEP_IDLE_DELAY = 3000, SLEEP_FRAME_MS = 140;
 
     function isUserInRemoteMap(usersMap, user) {
       if (!user || !usersMap) return false;
@@ -520,22 +553,55 @@
     function resetProfileAvatarToLogo() { if (!currentUser) return; currentUser.photoURL = ''; saveJson(STORAGE_KEYS.session, currentUser); applyUserNavUI(currentUser); renderProfileView(); }
 
     function setPigeonMode(mode, src) { pigeonBotImg.dataset.pigeonMode = mode; if (src && pigeonBotImg.src !== src) pigeonBotImg.src = src; }
+    function clearSleepTimers() {
+      if (sleepIdleTimer) { clearTimeout(sleepIdleTimer); sleepIdleTimer = null; }
+      if (sleepFrameTimer) { clearInterval(sleepFrameTimer); sleepFrameTimer = null; }
+      isSleepSequenceRunning = false;
+    }
+    function playSleepSequence() {
+      if (isFlapping || !aiChatWindow.classList.contains('hidden') || isSleeping || isSleepSequenceRunning) return;
+      isSleepSequenceRunning = true;
+      let idx = 0;
+      pigeonSpriteWrap?.classList.add('is-sleeping');
+      setPigeonMode('sleep', SLEEP_FRAMES[0]);
+      sleepFrameTimer = setInterval(() => {
+        idx++;
+        if (idx >= SLEEP_FRAMES.length - 1) {
+          clearInterval(sleepFrameTimer); sleepFrameTimer = null; isSleepSequenceRunning = false; isSleeping = true;
+          setPigeonMode('sleep', SLEEP_FRAMES[SLEEP_FRAMES.length - 1]);
+          return;
+        }
+        setPigeonMode('sleep', SLEEP_FRAMES[idx]);
+      }, SLEEP_FRAME_MS);
+    }
+    function scheduleSleepAfterIdle() { clearSleepTimers(); sleepIdleTimer = setTimeout(playSleepSequence, SLEEP_IDLE_DELAY); }
+    function wakePigeonFromSleep(gazeIdx = currentGazeIndex) {
+      const wasSleeping = isSleeping; clearSleepTimers(); isSleeping = false;
+      pigeonSpriteWrap?.classList.remove('is-sleeping');
+      if (wasSleeping && !isFlapping) setPigeonMode('gaze', GAZE_FRAMES[gazeIdx]);
+      scheduleSleepAfterIdle();
+    }
     function initMouseGaze() {
       window.addEventListener('mousemove', e => {
-        if (isFlapping) return; const now = performance.now(); if (now - lastGazeTs < 95) return;
+        if (isFlapping || isSleepSequenceRunning) return;
+        const now = performance.now(); if (now - lastGazeTs < 95) return;
         const rect = pigeonBotImg.getBoundingClientRect(); if (!rect.width) return;
         const angle = (Math.atan2(e.clientY - (rect.top + rect.height / 2), e.clientX - (rect.left + rect.width / 2)) * 180) / Math.PI;
         let idx = 0;
         if (angle >= -112.5 && angle < -67.5) idx = 0; else if (angle >= -157.5 && angle < -112.5) idx = 1; else if (angle >= 157.5 || angle < -157.5) idx = 2;
         else if (angle >= 112.5 && angle < 157.5) idx = 3; else if (angle >= 67.5 && angle < 112.5) idx = 4; else if (angle >= 22.5 && angle < 67.5) idx = 5;
         else if (angle >= -22.5 && angle < 22.5) idx = 6; else idx = 7;
-        currentGazeIndex = idx; lastGazeTs = now; setPigeonMode('gaze', GAZE_FRAMES[idx]);
+        const changed = idx !== currentGazeIndex;
+        currentGazeIndex = idx; lastGazeTs = now;
+        if (isSleeping) wakePigeonFromSleep(idx);
+        else { scheduleSleepAfterIdle(); if (changed) setPigeonMode('gaze', GAZE_FRAMES[idx]); }
       });
     }
     function createRealisticFeatherSVG(id, baseColor, shadeColor, tintColor) {
       return `<svg viewBox="0 0 96 36" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="fgrad-${id}" x1="0%" y1="50%" x2="100%" y2="50%"><stop offset="0%" stop-color="${baseColor}" /><stop offset="55%" stop-color="${tintColor}" /><stop offset="100%" stop-color="${shadeColor}" /></linearGradient></defs><path d="M5,19 C10,12 17,11 23,15 C18,17 13,18 9,19 Z" fill="${baseColor}" opacity="0.92"/><path d="M6,20 C12,26 18,26 24,22 C19,21 14,20 9,20 Z" fill="${shadeColor}" opacity="0.8"/><path d="M8,19 C20,6 45,3 88,11 C79,15 70,17 60,18 C43,20 26,21 8,19 Z" fill="url(#fgrad-${id})"/><path d="M8,19 C22,29 46,32 82,20 C70,19 58,19 46,19 C32,19 20,19 8,19 Z" fill="${shadeColor}" opacity="0.72"/><path d="M36,24 L39,28 M48,24 L52,28 M60,23 L64,26 M71,21 L75,23" stroke="${baseColor}" stroke-width="1.2" stroke-linecap="round" opacity="0.75"/><path d="M3,20 Q45,17 90,11" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" opacity="0.95"/></svg>`;
     }
     function playPigeonFlap(durationMs = 920, featherCount = 10) {
+      wakePigeonFromSleep();
       if (flapTimer) clearInterval(flapTimer); isFlapping = true;
       pigeonSpriteWrap?.classList.remove('is-flapping-zoom'); void pigeonSpriteWrap?.offsetWidth; pigeonSpriteWrap?.classList.add('is-flapping-zoom');
       heroScrollPendulum?.classList.remove('is-drop-into-discipline'); void heroScrollPendulum?.offsetWidth; heroScrollPendulum?.classList.add('is-drop-into-discipline');
@@ -545,7 +611,7 @@
       return new Promise(resolve => setTimeout(() => {
         clearInterval(flapTimer); flapTimer = null; isFlapping = false;
         pigeonSpriteWrap?.classList.remove('is-flapping-zoom'); heroScrollPendulum?.classList.remove('is-drop-into-discipline');
-        setPigeonMode('gaze', GAZE_FRAMES[currentGazeIndex]); resolve();
+        setPigeonMode('gaze', GAZE_FRAMES[currentGazeIndex]); scheduleSleepAfterIdle(); resolve();
       }, durationMs));
     }
     function spawnFeathers(e, count = 6) {
@@ -577,9 +643,18 @@
         requestAnimationFrame(step);
       }
     }
-    function startPigeonClickFeatherStream(e) { spawnFeathers(e, 3); featherTimer = setInterval(() => spawnFeathers(e, 3), 170); }
+    function startPigeonClickFeatherStream(e) { wakePigeonFromSleep(); spawnFeathers(e, 3); featherTimer = setInterval(() => spawnFeathers(e, 3), 170); }
     function stopPigeonClickFeatherStream() { clearInterval(featherTimer); }
-    function handlePigeonStageClick(e) { spawnFeathers(e, 5); setTimeout(stopPigeonClickFeatherStream, 600); }
+    function handlePigeonStageClick(e) { wakePigeonFromSleep(); spawnFeathers(e, 5); setTimeout(stopPigeonClickFeatherStream, 600); }
+    function startSpeechBubbleRotation() {
+      const bubble = document.getElementById('heroSpeechBubble'); if (!bubble) return;
+      let idx = 0; bubble.textContent = PIGEON_PROMPTS[idx];
+      setInterval(() => {
+        if (isFlapping) return;
+        bubble.classList.add('is-fading');
+        setTimeout(() => { idx = (idx + 1) % PIGEON_PROMPTS.length; bubble.textContent = PIGEON_PROMPTS[idx]; bubble.classList.remove('is-fading'); }, 280);
+      }, 4000);
+    }
 
     const getBackendConfig = () => { const c = loadJson(SHEETS_CFG_KEY, null); return { sheetsUrl: c?.sheetsUrl || DEFAULT_SHEETS_WEBAPP_URL, autoSync: c?.autoSync !== false, firebase: c?.firebase || {} }; };
     function openBackendAdminPortal() { if (!currentUser || currentUser.role !== 'อาจารย์') { alert('เฉพาะอาจารย์/แอดมิน'); return; } openSettingsModal(); }
@@ -678,7 +753,7 @@
     async function logoutUser() { try { await window.signOutFirebaseOAuth(); } catch (_) {} currentUser = null; localStorage.removeItem(STORAGE_KEYS.session); authNavBtn.classList.remove('hidden'); userProfilePill.classList.add('hidden'); navigateHome(); }
 
     function hideAllMainViews() { ['homeView', 'disciplineView', 'liveClassroomView', 'glossaryView', 'profileView', 'searchResultsSection'].forEach(id => document.getElementById(id)?.classList.add('hidden')); }
-    function navigateHome() { currentDiscipline = null; hideAllMainViews(); homeView.classList.remove('hidden'); updateHeroLessonCount(); renderHomeDisciplinesGrid(); renderDisciplineTabBar(); renderFeedbackList(); }
+    function navigateHome() { currentDiscipline = null; hideAllMainViews(); homeView.classList.remove('hidden'); updateHeroLessonCount(); renderHomeDisciplinesGrid(); renderDisciplineTabBar(); renderFeedbackList(); scheduleSleepAfterIdle(); }
     async function triggerDisciplineSelection(id, highlightedLessonId = null) {
       const d = DISCIPLINES.find(x => x.id === id); if (!d) return;
       if (!homeView.classList.contains('hidden')) await playPigeonFlap(920, 10);
@@ -773,10 +848,24 @@
     function initEmblemCarousel() { emblemCarouselStage.innerHTML = ''; cEls = DISCIPLINES.map(d => { const el = document.createElement('div'); el.className = 'emblem-item'; el.innerHTML = `<div class="emblem-item-ring"><img src="${GH_BASE}/emblems/${d.id}.png" /></div>`; el.onclick = () => triggerDisciplineSelection(d.id); emblemCarouselStage.appendChild(el); return el; }); requestAnimationFrame(tickEmblemCarousel); }
     function stepEmblemCarousel(delta) { cOff = (cOff + delta + DISCIPLINES.length) % DISCIPLINES.length; }
     function openActiveCarouselDiscipline() { triggerDisciplineSelection(DISCIPLINES[cIdx].id); }
-    function tickEmblemCarousel() { const n = DISCIPLINES.length; cOff = (cOff + 0.004) % n; cIdx = Math.round(cOff) % n; cEls.forEach((el, i) => { let rel = ((i - cOff) % n + n) % n; if (rel > n / 2) rel -= n; el.style.opacity = Math.abs(rel) > 1.35 ? '0' : '1'; el.style.transform = `translate3d(0,${(rel * 134).toFixed(1)}px,0) scale(${Math.max(0.75, 1.12 - Math.abs(rel) * 0.3).toFixed(2)})`; }); emblemActivePill.textContent = `${DISCIPLINES[cIdx].emoji} ${DISCIPLINES[cIdx].name} • ${cIdx + 1} / ${n}`; requestAnimationFrame(tickEmblemCarousel); }
+    function tickEmblemCarousel() {
+      const n = DISCIPLINES.length; cOff = (cOff + 0.004) % n; cIdx = Math.round(cOff) % n;
+      cEls.forEach((el, i) => {
+        let rel = ((i - cOff) % n + n) % n; if (rel > n / 2) rel -= n;
+        const absRel = Math.abs(rel);
+        if (absRel > 1.45) { el.style.opacity = '0'; el.style.pointerEvents = 'none'; el.classList.remove('is-active'); return; }
+        const focus = Math.max(0, 1 - Math.min(1, absRel));
+        const fadeOpacity = focus > 0.72 ? 1 : Math.max(0.12, Math.pow(focus / 0.72, 1.35));
+        el.classList.toggle('is-active', absRel < 0.35);
+        el.style.opacity = fadeOpacity.toFixed(3); el.style.pointerEvents = 'auto';
+        el.style.transform = `translate3d(0,${(rel * 134).toFixed(1)}px,0) scale(${(0.76 + focus * 0.34).toFixed(3)})`;
+      });
+      emblemActivePill.textContent = `${DISCIPLINES[cIdx].emoji} ${DISCIPLINES[cIdx].name} • ${cIdx + 1} / ${n}`;
+      requestAnimationFrame(tickEmblemCarousel);
+    }
     function updateHeroLessonCount() { heroLessonCount.textContent = `${DISCIPLINES.reduce((s, d) => s + (disciplineLessons[d.id] || []).length, 0)} บทเรียน`; }
-    function toggleAiChat() { aiChatWindow.classList.toggle('hidden'); }
-    function openAiChat() { aiChatWindow.classList.remove('hidden'); }
+    function toggleAiChat() { aiChatWindow.classList.toggle('hidden'); if (!aiChatWindow.classList.contains('hidden')) wakePigeonFromSleep(); else scheduleSleepAfterIdle(); }
+    function openAiChat() { aiChatWindow.classList.remove('hidden'); wakePigeonFromSleep(); }
     function handleAiChatSubmit(e) { e.preventDefault(); const t = aiChatInput.value.trim(); if (!t) return; aiChatInput.value = ''; aiChatMessages.innerHTML += `<div class="text-right"><span class="inline-block bg-primary text-white px-3 py-2 rounded-2xl">${t}</span></div>`; }
     function openContactModal() { contactModal.classList.remove('hidden'); }
     function closeContactModal() { contactModal.classList.add('hidden'); }
@@ -794,7 +883,8 @@
       heroScrollImg.src = `${GH_BASE}/scroll.png`; setPigeonMode('gaze', GAZE_FRAMES[0]);
       document.querySelectorAll('.js-bird-icon').forEach(img => img.src = GAZE_FRAMES[0]);
       if (currentUser) applyUserNavUI(currentUser);
-      updateHeroLessonCount(); renderDisciplineTabBar(); renderHomeDisciplinesGrid(); initEmblemCarousel(); renderFeedbackList();
+      updateHeroLessonCount(); renderDisciplineTabBar(); renderHomeDisciplinesGrid(); initEmblemCarousel();
+      scheduleSleepAfterIdle(); startSpeechBubbleRotation(); renderFeedbackList();
       if (new URLSearchParams(location.search).get('admin') === '1') openBackendAdminPortal();
       await pullAllFromSheets();
     });
