@@ -85,17 +85,43 @@
       75%  { transform: translate3d(var(--pigeon-x, 0px), calc(var(--pigeon-y, -6px) - 8px), 0) scale(calc(var(--pigeon-scale, 1.32) + 0.015)); }
       100% { transform: translate3d(var(--pigeon-x, 0px), var(--pigeon-y, -6px), 0) scale(var(--pigeon-scale, 1.32)); }
     }
+    @keyframes pigeonSleepWhoosh {
+      0%   { transform: translate3d(0px, -6px, 0) scale(1.32); filter: blur(0px); opacity: 1; }
+      45%  { transform: translate3d(18px, 6px, 0) scale(1.16); filter: blur(2.2px); opacity: 0.72; }
+      100% { transform: translate3d(0px, 4px, 0) scale(1.08); filter: blur(0px); opacity: 1; }
+    }
     .pigeon-stage-box { --pigeon-scale: 1.32; --pigeon-x: 0px; --pigeon-y: -6px; position: relative; z-index: 60; width: 100%; height: 436px; display: flex; align-items: center; justify-content: center; overflow: visible; }
     .pigeon-sprite-wrap { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; animation: pigeonBreathe 3.2s ease-in-out infinite; }
     .pigeon-sprite-wrap.is-sleeping { animation: pigeonBreathe 4.2s ease-in-out infinite; }
+    .pigeon-sprite-wrap.is-sleep-whoosh #pigeonBotImg { animation: pigeonSleepWhoosh 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
     .pigeon-sprite-wrap.is-flapping-zoom { animation: none !important; z-index: 95; }
     .pigeon-sprite-wrap.is-flapping-zoom #pigeonBotImg { animation: pigeonFlapInPlace 0.92s ease-in-out 1 forwards !important; filter: drop-shadow(0 0 22px rgba(250, 204, 21, 0.68)); }
     #pigeonBotImg { width: 100%; height: 100%; max-width: 400px; max-height: 424px; object-fit: contain; transform-origin: center center; display: block; transition: transform 0.14s ease; }
-    #pigeonBotImg[data-pigeon-mode="sleep"] { transform: translate3d(0px, 2px, 0) scale(1.32); }
+    #pigeonBotImg[data-pigeon-mode="sleep"] { transform: translate3d(0px, 4px, 0) scale(1.08); }
     #pigeonBotImg[data-pigeon-mode="gaze"]  { transform: translate3d(0px, -6px, 0) scale(1.32); }
     #pigeonBotImg[data-pigeon-mode="flap"]  { transform: translate3d(0px, -10px, 0) scale(1.38); }
-    .pigeon-panel { background: linear-gradient(180deg, rgba(46, 16, 101, 0.58) 0%, rgba(76, 29, 149, 0.42) 100%); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 130px 28px 28px 130px; height: 580px; width: 100%; max-width: 420px; margin-left: auto; overflow: visible; }
-    #heroSpeechBubble { transition: opacity 0.28s ease, transform 0.28s ease; }
+    .pigeon-panel {
+      background: linear-gradient(180deg, rgba(46, 16, 101, 0.58) 0%, rgba(76, 29, 149, 0.42) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 130px 28px 28px 130px;
+      height: 580px;
+      width: 100%;
+      max-width: 420px;
+      margin-left: auto;
+      overflow: hidden;
+    }
+    #heroSpeechBubble {
+      width: 290px;
+      max-width: 290px;
+      min-width: 290px;
+      height: 44px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
     #heroSpeechBubble.is-fading { opacity: 0; transform: translateY(-4px); }
     .feather-particle { position: fixed; pointer-events: none; z-index: 9999; will-change: transform, opacity; filter: drop-shadow(0 4px 10px rgba(30, 10, 65, 0.22)); }
     .upload-dropzone { border: 1.5px dashed #C4B5FD; border-radius: 1rem; padding: 0.75rem; text-align: center; cursor: pointer; }
@@ -208,14 +234,14 @@
         </div>
 
         <div class="lg:col-span-4 pigeon-panel p-5 flex flex-col items-center justify-between gap-2">
-          <button type="button" onclick="openAiChat()" class="text-xs font-bold px-4 py-1 rounded-full bg-white/15 border border-white/20 text-white">พิราบแชทบอท</button>
-          <div id="heroSpeechBubble" onclick="openAiChat()" class="cursor-pointer w-full max-w-[290px] px-4 py-1.5 rounded-2xl bg-white text-primaryDark text-xs font-semibold text-center shadow-md">สวัสดี! พิราบแชทบอทพร้อมช่วยแล้ว ✨</div>
+          <button type="button" onclick="openAiChat()" class="text-xs font-bold px-4 py-1 rounded-full bg-white/15 border border-white/20 text-white shrink-0">พิราบแชทบอท</button>
+          <div id="heroSpeechBubble" onclick="openAiChat()" class="cursor-pointer w-[290px] max-w-[290px] px-4 py-1.5 rounded-2xl bg-white text-primaryDark text-xs font-semibold text-center shadow-md truncate">สวัสดี! พิราบแชทบอทพร้อมช่วยแล้ว ✨</div>
           <div class="pigeon-stage-box select-none cursor-pointer" onmousedown="startPigeonClickFeatherStream(event)" onmouseup="stopPigeonClickFeatherStream()" onmouseleave="stopPigeonClickFeatherStream()" onclick="handlePigeonStageClick(event)">
             <div id="pigeonSpriteWrap" class="pigeon-sprite-wrap">
               <img id="pigeonBotImg" src="" alt="" data-pigeon-mode="gaze" class="select-none pointer-events-none" />
             </div>
           </div>
-          <button type="button" onclick="openAiChat()" class="w-full max-w-[245px] py-2 px-4 rounded-full bg-gradient-to-r from-[#8B5CF6] to-[#F472B6] text-white font-bold text-xs shadow-md">💬 เปิดแชทกับพิราบ AI</button>
+          <button type="button" onclick="openAiChat()" class="w-full max-w-[245px] py-2 px-4 rounded-full bg-gradient-to-r from-[#8B5CF6] to-[#F472B6] text-white font-bold text-xs shadow-md shrink-0">💬 เปิดแชทกับพิราบ AI</button>
         </div>
       </div>
     </section>
@@ -466,7 +492,7 @@
 
   <script>
     const GH_BASE = 'https://raw.githubusercontent.com/Phromsiris/CA-Lab/main';
-    const DEFAULT_SHEETS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbyyz04N5MGhDTRa4xq4KOQCkK0PBD8rzz5kIL85_LhErISWQ2LI9Cyjk4D50CdtT5F3/exec';
+    const DEFAULT_SHEETS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbyhPbWMLmAwhkRaKCMTChGPdJBHut-zzbGfEWMXnTDkNbzjbrGR9Ps4duHw-fOCy51FpA/exec';
     const SHEETS_CFG_KEY = 'calab_sheets_config_v1', PROGRESS_KEY = 'calab_progress_v1', SPEAKERS_KEY = 'calab_speakers_v1', LOGIN_LOGS_KEY = 'calab_login_logs_v1';
     const LOCKED_OAUTH_PROVIDERS = new Set(['google', 'outlook']);
     const STORAGE_KEYS = { users: 'calab_users_v1', session: 'calab_session_v1', metrics: 'calab_metrics_v1', lessons: 'calab_lessons_v1', schedules: 'calab_schedules_v1', events: 'calab_events_v1', feedbacks: 'calab_feedbacks_v1', attendance: 'calab_attendance_v1', sharedFiles: 'calab_live_files_v1', chatLogs: 'calab_live_chat_v1' };
@@ -576,7 +602,9 @@
       const wrap = document.getElementById('pigeonSpriteWrap');
       if (isFlapping || !aiChatWindow.classList.contains('hidden') || isSleeping || isSleepSequenceRunning) return;
       isSleepSequenceRunning = true; let idx = 0;
-      wrap?.classList.add('is-sleeping'); setPigeonMode('sleep', SLEEP_FRAMES[0]);
+      wrap?.classList.add('is-sleeping', 'is-sleep-whoosh');
+      setPigeonMode('sleep', SLEEP_FRAMES[0]);
+      setTimeout(() => wrap?.classList.remove('is-sleep-whoosh'), 450);
       sleepFrameTimer = setInterval(() => {
         idx++;
         if (idx >= SLEEP_FRAMES.length - 1) {
@@ -590,7 +618,7 @@
     function wakePigeonFromSleep(gazeIdx = currentGazeIndex) {
       const wrap = document.getElementById('pigeonSpriteWrap');
       const wasSleeping = isSleeping; clearSleepTimers(); isSleeping = false;
-      wrap?.classList.remove('is-sleeping');
+      wrap?.classList.remove('is-sleeping', 'is-sleep-whoosh');
       if (wasSleeping && !isFlapping) setPigeonMode('gaze', GAZE_FRAMES[gazeIdx]);
       scheduleSleepAfterIdle();
     }
